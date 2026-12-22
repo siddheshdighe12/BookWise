@@ -1,14 +1,12 @@
 FROM node:20-alpine AS base
 WORKDIR /app
 RUN npm install -g pnpm@9 || true
-
 FROM base AS dependencies
 WORKDIR /app
-COPY package*.json ./
+COPY package.json package-lock.json ./
 COPY packages/shared/package*.json ./packages/shared/
 COPY apps/api/package*.json ./apps/api/
 RUN npm install
-
 FROM base AS builder
 WORKDIR /app
 COPY --from=dependencies /app/node_modules ./node_modules
