@@ -1,3 +1,4 @@
+
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
 
 process.env.NEXT_DISABLE_TRACING = '1';
@@ -6,7 +7,7 @@ process.env.NEXT_DISABLE_TRACING = '1';
 const nextConfig = (phase) => ({
   reactStrictMode: true,
   optimizeFonts: false,
-  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next_dev' : '.next_build',
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next_dev' : '.next',
   transpilePackages: ['@bookwise/shared'],
   images: {
     remotePatterns: [
