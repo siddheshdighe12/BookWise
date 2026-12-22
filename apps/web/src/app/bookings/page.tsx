@@ -1,0 +1,991 @@
+'use client';
+
+import * as React from 'react';
+import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  CheckCircle2,
+  AlertCircle,
+  XCircle,
+  RotateCcw,
+  ChevronRight,
+  ExternalLink,
+  ShieldCheck,
+  Plus,
+  Search,
+  CreditCard,
+  FileText,
+  MessageSquare,
+  Star,
+  RefreshCw,
+  Eye,
+} from 'lucide-react';
+import { Logo } from '@/components/brand/logo';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { Modal } from '@/components/ui/modal';
+import { Input } from '@/components/ui/input';
+import { Tabs } from '@/components/ui/tabs';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { NotificationBell } from '@/components/notifications/notification-bell';
+import { BookingChatModal } from '@/components/chat/booking-chat-modal';
+import { WriteReviewModal } from '@/components/reviews/write-review-modal';
+import { Footer } from '@/components/layout/footer';
+import { useAuthStore } from '@/stores/authStore';
+import { useBookingsStore, BookingItem } from '@/stores/bookingsStore';
+import { ApiClient } from '@/lib/api';
+import { RazorpayCheckoutModal } from '@/components/payments/razorpay-checkout-modal';
+import {
+  addMinutesToUtcIso,
+  formatIstDate,
+  formatIstDateTime,
+  formatIstTimeRange,
+  toUtcIsoFromIst,
+} from '@/lib/dateTime';
+import { formatCancellationActorLabel, formatCancellationSummary } from '@/lib/cancellationDisplay';
+
+interface AvailableSlotOption {
+  startTime: string;
+  endTime: string;
+  startTs: string;
+  endTs: string;
+  available: boolean;
+}
+
+const formatDateTime = formatIstDateTime;
+
+export default function BookingsHubPage() {
+  const { user, isAuthenticated, isLoading: isAuthLoading, checkSession } = useAuthStore();
+  const { bookings, loading, error, fetchBookings, clearBookings, updateBookingLocal } = useBookingsStore();
+  const [activeTab, setActiveTab] = React.useState<string>('upcoming');
+
+  // Booking Detail Modal State
+  const [detailModalOpen, setDetailModalOpen] = React.useState<boolean>(false);
+  const [selectedBookingForDetail, setSelectedBookingForDetail] = React.useState<BookingItem | null>(null);
+
+  // Cancellation Modal State
+  const [cancelModalOpen, setCancelModalOpen] = React.useState<boolean>(false);
+  const [selectedBookingForCancel, setSelectedBookingForCancel] = React.useState<BookingItem | null>(null);
+  const [cancelReason, setCancelReason] = React.useState<string>('');
+  const [cancelError, setCancelError] = React.useState<string | null>(null);
+  const [cancelling, setCancelling] = React.useState<boolean>(false);
+
+  // Reschedule Modal State
+  const [rescheduleModalOpen, setRescheduleModalOpen] = React.useState<boolean>(false);
+  const [selectedBookingForReschedule, setSelectedBookingForReschedule] = React.useState<BookingItem | null>(null);
+  const [newDate, setNewDate] = React.useState<string>(new Date().toISOString().split('T')[0]);
+  const [availableSlots, setAvailableSlots] = React.useState<AvailableSlotOption[]>([]);
+  const [slotsLoading, setSlotsLoading] = React.useState<boolean>(false);
+  const [slotsError, setSlotsError] = React.useState<string | null>(null);
+  const [selectedRescheduleSlot, setSelectedRescheduleSlot] = React.useState<AvailableSlotOption | null>(null);
+  const [rescheduleReason, setRescheduleReason] = React.useState<string>('');
+  const [rescheduleError, setRescheduleError] = React.useState<string | null>(null);
+  const [rescheduling, setRescheduling] = React.useState<boolean>(false);
+
+  // Razorpay Payment Modal State
+  const [payModalOpen, setPayModalOpen] = React.useState<boolean>(false);
+  const [selectedBookingForPay, setSelectedBookingForPay] = React.useState<BookingItem | null>(null);
+
+  // Chat Modal State
+  const [chatModalOpen, setChatModalOpen] = React.useState<boolean>(false);
+  const [selectedBookingForChat, setSelectedBookingForChat] = React.useState<BookingItem | null>(null);
+
+  // Review Modal State
+  const [reviewModalOpen, setReviewModalOpen] = React.useState<boolean>(false);
+  const [selectedBookingForReview, setSelectedBookingForReview] = React.useState<BookingItem | null>(null);
+
+  // Refund State
+  const [refundingId, setRefundingId] = React.useState<string | null>(null);
+
+  // Toast message
+  const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  const handlePaymentSuccess = (paymentData: any) => {
+    if (!selectedBookingForPay) return;
+    updateBookingLocal(selectedBookingForPay.id, { status: 'confirmed' });
+    setPayModalOpen(false);
+    showToast(`Payment of ₹${paymentData.amount} captured via Razorpay! Invoice: ${paymentData.invoiceNumber}`);
+    fetchBookings();
+  };
+
+  const handleRequestRefund = async (booking: BookingItem) => {
+    setRefundingId(booking.id);
+    try {
+      const res = await ApiClient.post(`/payments/${booking.id}/refund`, {
+        reason: 'Customer initiated cancellation refund',
+      });
+      if (res.success) {
+        showToast('100% Refund processed back to original payment method via Razorpay!');
+        fetchBookings();
+      } else {
+        showToast(res.error?.message || 'Unable to process refund.');
+      }
+    } catch {
+      showToast('Unable to process refund. Please try again.');
+    } finally {
+      setRefundingId(null);
+    }
+  };
+
+  React.useEffect(() => {
+    checkSession();
+  }, [checkSession]);
+
+  React.useEffect(() => {
+    if (isAuthLoading) return;
+    if (isAuthenticated) {
+      fetchBookings();
+    } else {
+      clearBookings();
+    }
+  }, [isAuthLoading, isAuthenticated, fetchBookings, clearBookings]);
+
+  React.useEffect(() => {
+    const handleFocus = () => {
+      if (isAuthenticated) {
+        fetchBookings();
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [isAuthenticated, fetchBookings]);
+
+  const filteredBookings = React.useMemo(() => {
+    if (activeTab === 'upcoming') {
+      return bookings.filter((b) => ['pending', 'confirmed', 'in_progress'].includes(b.status));
+    }
+    if (activeTab === 'completed') {
+      return bookings.filter((b) => b.status === 'completed');
+    }
+    if (activeTab === 'cancelled') {
+      return bookings.filter((b) => b.status === 'cancelled');
+    }
+    return bookings;
+  }, [bookings, activeTab]);
+
+  const upcomingReminderBooking = React.useMemo(() => {
+    const now = Date.now();
+    const in24Hours = now + 24 * 60 * 60 * 1000;
+    return bookings.find((b) => {
+      if (b.status !== 'confirmed') return false;
+      const start = new Date(b.startTs).getTime();
+      return start > now && start <= in24Hours;
+    });
+  }, [bookings]);
+
+  // Fetch real available slots when reschedule modal is open
+  React.useEffect(() => {
+    if (!rescheduleModalOpen || !selectedBookingForReschedule || !newDate) return;
+    let isMounted = true;
+    async function loadAvailableSlots() {
+      if (!selectedBookingForReschedule) return;
+      setSlotsLoading(true);
+      setSlotsError(null);
+      setSelectedRescheduleSlot(null);
+      try {
+        const params = new URLSearchParams({
+          date: newDate,
+          serviceId: selectedBookingForReschedule.service.id,
+          durationMinutes: String(selectedBookingForReschedule.service.durationMinutes || 60),
+        });
+        const res = await ApiClient.get<{ slots: AvailableSlotOption[] }>(
+          `/providers/${selectedBookingForReschedule.provider.id}/availability?${params.toString()}`
+        );
+        if (!isMounted) return;
+        if (res.success && res.data?.slots) {
+          const openSlots = res.data.slots.filter((s) => s.available);
+          setAvailableSlots(openSlots);
+        } else {
+          setAvailableSlots([]);
+          setSlotsError(res.error?.message || 'Unable to load available slots for this date.');
+        }
+      } catch {
+        if (isMounted) {
+          setAvailableSlots([]);
+          setSlotsError('Unable to reach availability service. Please try again.');
+        }
+      } finally {
+        if (isMounted) setSlotsLoading(false);
+      }
+    }
+    loadAvailableSlots();
+    return () => {
+      isMounted = false;
+    };
+  }, [rescheduleModalOpen, selectedBookingForReschedule, newDate]);
+
+  const handleCancelBooking = async () => {
+    if (!selectedBookingForCancel || cancelling) return;
+    const trimmedReason = cancelReason.trim();
+    if (trimmedReason.length < 5) {
+      setCancelError('Please provide a cancellation reason (at least 5 characters).');
+      return;
+    }
+
+    setCancelling(true);
+    setCancelError(null);
+
+    try {
+      const res = await ApiClient.post<{
+        cancelledByRole?: 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
+        cancelledByName?: string;
+      }>(`/bookings/${selectedBookingForCancel.id}/cancel`, {
+        reason: trimmedReason,
+      });
+      if (res.success) {
+        updateBookingLocal(selectedBookingForCancel.id, {
+          status: 'cancelled',
+          cancellationReason: trimmedReason,
+          cancelledByRole: res.data?.cancelledByRole ?? null,
+          cancelledByName: res.data?.cancelledByName ?? null,
+        });
+        showToast('Booking cancelled successfully.');
+        setCancelModalOpen(false);
+        setCancelReason('');
+        fetchBookings();
+      } else {
+        setCancelError(res.error?.message || 'Unable to cancel booking.');
+      }
+    } catch {
+      setCancelError('Unable to cancel booking. Please check your connection and try again.');
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const handleRescheduleBooking = async () => {
+    if (!selectedBookingForReschedule || !selectedRescheduleSlot || rescheduling) return;
+    setRescheduling(true);
+    setRescheduleError(null);
+
+    const durationMinutes = selectedBookingForReschedule.service?.durationMinutes || 60;
+    const newStartTs =
+      selectedRescheduleSlot.startTs ||
+      toUtcIsoFromIst(newDate, selectedRescheduleSlot.startTime);
+    const newEndTs =
+      selectedRescheduleSlot.endTs || addMinutesToUtcIso(newStartTs, durationMinutes);
+
+    try {
+      const res = await ApiClient.post(`/bookings/${selectedBookingForReschedule.id}/reschedule`, {
+        newStartTs,
+        newEndTs,
+        reason: rescheduleReason.trim() || 'Customer requested reschedule',
+      });
+      if (res.success) {
+        updateBookingLocal(selectedBookingForReschedule.id, {
+          startTs: newStartTs,
+          endTs: newEndTs,
+        });
+        showToast('Appointment rescheduled successfully!');
+        setRescheduleModalOpen(false);
+        setRescheduleReason('');
+        setSelectedRescheduleSlot(null);
+        fetchBookings();
+      } else {
+        setRescheduleError(res.error?.message || 'Unable to reschedule booking.');
+      }
+    } catch {
+      setRescheduleError('Unable to reschedule booking. Please check your connection and try again.');
+    } finally {
+      setRescheduling(false);
+    }
+  };
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case 'confirmed':
+        return 'success';
+      case 'pending':
+        return 'warning';
+      case 'in_progress':
+        return 'brand';
+      case 'cancelled':
+        return 'destructive';
+      case 'completed':
+        return 'default';
+      default:
+        return 'default';
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Logo size="sm" />
+            <Badge variant="brand" size="sm" className="hidden sm:inline-flex">
+              Bookings Hub
+            </Badge>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link href="/providers">
+              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                Find Services
+              </Button>
+            </Link>
+            <Link href="/messages">
+              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                Messages
+              </Button>
+            </Link>
+            <Link href="/providers">
+              <Button variant="primary" size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />}>
+                Book New Service
+              </Button>
+            </Link>
+            <NotificationBell />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Bookings Container */}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-8 flex-1 w-full">
+        {/* Toast Notification */}
+        <AnimatePresence>
+          {toastMessage && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xl flex items-center gap-2.5 text-xs font-bold"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>{toastMessage}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Header Title */}
+        <div className="mb-6">
+          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white">
+            My Service Bookings
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Track upcoming doorstep visits, reschedule time slots, or view past service receipts.
+          </p>
+        </div>
+
+        {/* Appointment Reminder Alert Banner */}
+        {upcomingReminderBooking && (
+          <div className="mb-6 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-slate-900 border border-amber-300/60 dark:border-amber-800/60 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="p-2.5 rounded-2xl bg-amber-500 text-white shadow-md shadow-amber-500/20 shrink-0">
+                <Clock className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h4 className="font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+                    Upcoming Service Appointment Today / Tomorrow
+                  </h4>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full border border-amber-300 dark:border-amber-700/60">
+                    Confirmed
+                  </span>
+                </div>
+                <p className="text-xs text-amber-800/80 dark:text-amber-300/80 mt-0.5">
+                  <strong>{upcomingReminderBooking.service.title}</strong> with{' '}
+                  {upcomingReminderBooking.provider.businessName} on{' '}
+                  {formatDateTime(upcomingReminderBooking.startTs)}.
+                </p>
+              </div>
+            </div>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setSelectedBookingForChat(upcomingReminderBooking);
+                setChatModalOpen(true);
+              }}
+              leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
+              className="bg-amber-600 hover:bg-amber-700 text-white shrink-0 self-start sm:self-auto font-bold shadow-sm min-h-[44px] touch-manipulation"
+            >
+              Chat with Provider
+            </Button>
+          </div>
+        )}
+
+        {/* Filter Tabs */}
+        <div className="mb-6">
+          <Tabs
+            tabs={[
+              { id: 'upcoming', label: 'Upcoming Visits' },
+              { id: 'completed', label: 'Past Completed' },
+              { id: 'cancelled', label: 'Cancelled' },
+              { id: 'all', label: 'All Bookings' },
+            ]}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
+        </div>
+
+        {/* Bookings List */}
+        {loading ? (
+          <div className="text-center py-20">
+            <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+            <p className="text-xs text-slate-500">Loading your bookings...</p>
+          </div>
+        ) : error ? (
+          <div className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50 rounded-3xl p-10 text-center">
+            <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
+            <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base">
+              Unable to Load Your Bookings
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+              {error}
+            </p>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4 min-h-[44px] sm:min-h-0"
+              leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+              onClick={() => fetchBookings()}
+            >
+              Retry
+            </Button>
+          </div>
+        ) : filteredBookings.length === 0 ? (
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center">
+            <Calendar className="w-10 h-10 text-slate-400 mx-auto mb-3" />
+            <h3 className="font-heading font-bold text-slate-800 dark:text-slate-200 text-base">
+              No bookings found in this view
+            </h3>
+            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              You don't have any appointments matching this category. Need help with repairs or home services?
+            </p>
+            <Link href="/providers">
+              <Button variant="primary" size="sm" className="mt-4">
+                Explore Available Providers
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {filteredBookings.map((b) => (
+              <Card
+                key={b.id}
+                className="p-5 sm:p-6 border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 font-extrabold flex items-center justify-center text-sm shrink-0">
+                      {b.provider.businessName.charAt(0)}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">
+                          {b.bookingNumber}
+                        </span>
+                        <Badge variant={getStatusBadgeVariant(b.status) as any} size="sm">
+                          {b.status}
+                        </Badge>
+                      </div>
+                      <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base mt-0.5">
+                        {b.service.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="text-left sm:text-right shrink-0">
+                    <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                      ₹{b.totalAmount}
+                    </div>
+                    <span className="text-[10px] text-slate-400">Fixed Upfront Rate</span>
+                  </div>
+                </div>
+
+                {/* Details Row */}
+                <div className="py-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-semibold">
+                      <Clock className="w-3.5 h-3.5 text-brand-500 shrink-0" />
+                      <span>
+                        {formatIstDate(b.startTs)} &bull; {formatIstTimeRange(b.startTs, b.endTs)}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-slate-500">
+                      <MapPin className="w-3.5 h-3.5 text-accent-500" />
+                      <span className="truncate">{b.customerAddress}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-slate-500 sm:text-right">
+                    <div>
+                      Provider: <strong className="text-slate-800 dark:text-slate-200">{b.provider.businessName}</strong>
+                    </div>
+                    {b.notes && (
+                      <div className="italic text-[11px] text-slate-400">
+                        Notes: "{b.notes}"
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Actions Row */}
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold">
+                    {b.status === 'pending' ? (
+                      <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                        <span>Payment Pending &bull; Slot held safely</span>
+                      </span>
+                    ) : b.status === 'cancelled' ? (
+                      <span className="text-rose-500 flex items-center gap-1">
+                        <XCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{formatCancellationSummary(b)}</span>
+                      </span>
+                    ) : (
+                      <span className="text-emerald-600 flex items-center gap-1">
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        <span>Protected by zero double-booking lock</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* View Booking Details */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setSelectedBookingForDetail(b);
+                        setDetailModalOpen(true);
+                      }}
+                      leftIcon={<Eye className="w-3.5 h-3.5 text-slate-500" />}
+                      className="min-h-[44px] sm:min-h-0 touch-manipulation"
+                    >
+                      Details
+                    </Button>
+
+                    {/* Pay Online Button for Pending Bookings */}
+                    {b.status === 'pending' && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedBookingForPay(b);
+                          setPayModalOpen(true);
+                        }}
+                        leftIcon={<CreditCard className="w-3.5 h-3.5" />}
+                        className="bg-brand-600 hover:bg-brand-700 text-white font-bold min-h-[44px] sm:min-h-0 touch-manipulation"
+                      >
+                        Pay Online (Razorpay / UPI)
+                      </Button>
+                    )}
+
+                    {/* GST Tax Invoice for Confirmed & Completed */}
+                    {['confirmed', 'completed', 'in_progress'].includes(b.status) && (
+                      <Link href={`/bookings/${b.id}/invoice`}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          leftIcon={<FileText className="w-3.5 h-3.5 text-brand-500" />}
+                          className="min-h-[44px] sm:min-h-0 touch-manipulation"
+                        >
+                          GST Invoice
+                        </Button>
+                      </Link>
+                    )}
+
+                    {/* Write a Review for Completed Bookings */}
+                    {b.status === 'completed' && (
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedBookingForReview(b);
+                          setReviewModalOpen(true);
+                        }}
+                        leftIcon={<Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />}
+                        className="bg-amber-600 hover:bg-amber-700 text-white font-bold min-h-[44px] sm:min-h-0 touch-manipulation"
+                      >
+                        Write Review
+                      </Button>
+                    )}
+
+                    {/* Chat with Provider */}
+                    {['pending', 'confirmed', 'in_progress', 'completed'].includes(b.status) && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedBookingForChat(b);
+                          setChatModalOpen(true);
+                        }}
+                        leftIcon={<MessageSquare className="w-3.5 h-3.5 text-brand-600" />}
+                        className="min-h-[44px] sm:min-h-0 touch-manipulation"
+                      >
+                        Chat
+                      </Button>
+                    )}
+
+                    {/* Reschedule Button */}
+                    {['pending', 'confirmed'].includes(b.status) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedBookingForReschedule(b);
+                          setNewDate(new Date(b.startTs).toISOString().split('T')[0]);
+                          setRescheduleError(null);
+                          setRescheduleReason('');
+                          setRescheduleModalOpen(true);
+                        }}
+                        leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                        className="min-h-[44px] sm:min-h-0 touch-manipulation"
+                      >
+                        Reschedule
+                      </Button>
+                    )}
+
+                    {/* Cancel Button */}
+                    {['pending', 'confirmed'].includes(b.status) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedBookingForCancel(b);
+                          setCancelError(null);
+                          setCancelReason('');
+                          setCancelModalOpen(true);
+                        }}
+                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 min-h-[44px] sm:min-h-0 touch-manipulation"
+                        leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                      >
+                        Cancel
+                      </Button>
+                    )}
+
+                    {/* Refund Button only when payment was actually completed */}
+                    {b.status === 'cancelled' && b.payment?.status === 'completed' && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleRequestRefund(b)}
+                        disabled={refundingId === b.id}
+                        leftIcon={<RotateCcw className="w-3.5 h-3.5 text-emerald-500" />}
+                        className="text-emerald-700 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                      >
+                        {refundingId === b.id ? 'Refunding...' : 'Request Razorpay Refund'}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* Booking Detail Modal */}
+      <Modal
+        isOpen={detailModalOpen}
+        onClose={() => setDetailModalOpen(false)}
+        title={`Booking ${selectedBookingForDetail?.bookingNumber || ''}`}
+      >
+        {selectedBookingForDetail && (
+          <div className="space-y-4 text-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <div className="font-bold text-sm text-slate-900 dark:text-white">
+                  {selectedBookingForDetail.service.title}
+                </div>
+                <div className="text-slate-500 mt-0.5">
+                  {selectedBookingForDetail.provider.businessName} &bull;{' '}
+                  {selectedBookingForDetail.service.durationMinutes} mins
+                </div>
+              </div>
+              <Badge variant={getStatusBadgeVariant(selectedBookingForDetail.status) as any}>
+                {selectedBookingForDetail.status}
+              </Badge>
+            </div>
+
+            <div className="space-y-2 text-slate-600 dark:text-slate-300">
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white">Appointment (IST):</span>{' '}
+                {formatIstDate(selectedBookingForDetail.startTs)} &bull;{' '}
+                {formatIstTimeRange(selectedBookingForDetail.startTs, selectedBookingForDetail.endTs)}
+              </div>
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white">Service Address:</span>{' '}
+                {selectedBookingForDetail.customerAddress}
+              </div>
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white">Provider Location:</span>{' '}
+                {selectedBookingForDetail.provider.address}, {selectedBookingForDetail.provider.city}
+              </div>
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white">Booking Amount:</span>{' '}
+                ₹{Number(selectedBookingForDetail.totalAmount).toLocaleString('en-IN')}
+              </div>
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white">Payment Status:</span>{' '}
+                {selectedBookingForDetail.payment?.status
+                  ? selectedBookingForDetail.payment.status.toUpperCase()
+                  : 'Pay on Service / Pending Payment'}
+              </div>
+              {selectedBookingForDetail.notes && (
+                <div>
+                  <span className="font-semibold text-slate-900 dark:text-white">Notes:</span>{' '}
+                  {selectedBookingForDetail.notes}
+                </div>
+              )}
+              {(selectedBookingForDetail.status === 'cancelled' || selectedBookingForDetail.cancellationReason) && (
+                <div className="text-rose-600 dark:text-rose-400 space-y-0.5">
+                  {formatCancellationActorLabel(selectedBookingForDetail.cancelledByRole) && (
+                    <div className="font-semibold">
+                      {formatCancellationActorLabel(selectedBookingForDetail.cancelledByRole)}
+                      {selectedBookingForDetail.cancelledByName
+                        ? ` (${selectedBookingForDetail.cancelledByName})`
+                        : ''}
+                    </div>
+                  )}
+                  {selectedBookingForDetail.cancellationReason && (
+                    <div>
+                      <span className="font-semibold">Cancellation Reason:</span>{' '}
+                      {selectedBookingForDetail.cancellationReason}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2">
+              {['confirmed', 'completed', 'in_progress'].includes(selectedBookingForDetail.status) && (
+                <Link href={`/bookings/${selectedBookingForDetail.id}/invoice`}>
+                  <Button variant="outline" size="sm">View Receipt / Invoice</Button>
+                </Link>
+              )}
+              <Button variant="primary" size="sm" onClick={() => setDetailModalOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Cancel Modal */}
+      <Modal
+        isOpen={cancelModalOpen}
+        onClose={() => {
+          if (!cancelling) setCancelModalOpen(false);
+        }}
+        title="Cancel Appointment"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Are you sure you want to cancel booking{' '}
+            <strong className="text-slate-900 dark:text-white">
+              {selectedBookingForCancel?.bookingNumber}
+            </strong>? The slot will be returned to the provider&apos;s open availability.
+          </p>
+
+          <Input
+            label="Reason for Cancellation (min. 5 characters)"
+            placeholder="e.g. Change of plans, problem resolved earlier..."
+            value={cancelReason}
+            onChange={(e) => {
+              setCancelReason(e.target.value);
+              if (cancelError) setCancelError(null);
+            }}
+            required
+          />
+
+          {cancelError && (
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+              {cancelError}
+            </div>
+          )}
+
+          <div className="pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <Button
+              variant="ghost"
+              disabled={cancelling}
+              onClick={() => setCancelModalOpen(false)}
+              className="min-h-[44px] touch-manipulation"
+            >
+              Keep Booking
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={cancelling || cancelReason.trim().length < 5}
+              onClick={handleCancelBooking}
+              className="min-h-[44px] touch-manipulation"
+            >
+              {cancelling ? 'Cancelling...' : 'Confirm Cancellation'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Reschedule Modal */}
+      <Modal
+        isOpen={rescheduleModalOpen}
+        onClose={() => {
+          if (!rescheduling) setRescheduleModalOpen(false);
+        }}
+        title="Reschedule Appointment Slot"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            Select a new date and available IST slot for{' '}
+            <strong>{selectedBookingForReschedule?.service.title}</strong> (
+            {selectedBookingForReschedule?.service.durationMinutes || 60} mins):
+          </p>
+
+          <Input
+            label="New Date"
+            type="date"
+            min={new Date().toISOString().split('T')[0]}
+            value={newDate}
+            onChange={(e) => {
+              setNewDate(e.target.value);
+              setRescheduleError(null);
+            }}
+            required
+          />
+
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Available Time Slots (IST)
+            </label>
+            {slotsLoading ? (
+              <div className="py-4 text-center text-xs text-slate-500">
+                Checking provider availability...
+              </div>
+            ) : slotsError ? (
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs">
+                {slotsError}
+              </div>
+            ) : availableSlots.length === 0 ? (
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-center">
+                No open slots available on this date. Please select another date.
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
+                {availableSlots.map((slot) => {
+                  const isSelected = selectedRescheduleSlot?.startTs === slot.startTs;
+                  return (
+                    <button
+                      key={slot.startTs}
+                      type="button"
+                      onClick={() => {
+                        setSelectedRescheduleSlot(slot);
+                        setRescheduleError(null);
+                      }}
+                      className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all min-h-[44px] ${
+                        isSelected
+                          ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
+                      }`}
+                    >
+                      {formatIstTimeRange(slot.startTs, slot.endTs)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <Input
+            label="Reason for Reschedule (optional)"
+            placeholder="e.g. Need an afternoon slot"
+            value={rescheduleReason}
+            onChange={(e) => setRescheduleReason(e.target.value)}
+          />
+
+          {rescheduleError && (
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+              {rescheduleError}
+            </div>
+          )}
+
+          <div className="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-xs flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>The selected slot is validated against live provider availability.</span>
+          </div>
+
+          <div className="pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2">
+            <Button
+              variant="ghost"
+              disabled={rescheduling}
+              onClick={() => setRescheduleModalOpen(false)}
+              className="min-h-[44px] touch-manipulation"
+            >
+              Keep Current Time
+            </Button>
+            <Button
+              variant="primary"
+              disabled={rescheduling || !selectedRescheduleSlot}
+              onClick={handleRescheduleBooking}
+              className="min-h-[44px] touch-manipulation"
+            >
+              {rescheduling ? 'Rescheduling...' : 'Confirm Reschedule'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Razorpay Interactive Checkout Modal */}
+      {selectedBookingForPay && (
+        <RazorpayCheckoutModal
+          isOpen={payModalOpen}
+          onClose={() => setPayModalOpen(false)}
+          bookingId={selectedBookingForPay.id}
+          bookingNumber={selectedBookingForPay.bookingNumber}
+          serviceTitle={selectedBookingForPay.service.title}
+          providerName={selectedBookingForPay.provider.businessName}
+          amount={selectedBookingForPay.totalAmount}
+          onPaymentSuccess={handlePaymentSuccess}
+        />
+      )}
+
+      {/* Booking Chat Modal */}
+      {selectedBookingForChat && (
+        <BookingChatModal
+          isOpen={chatModalOpen}
+          onClose={() => {
+            setChatModalOpen(false);
+            setSelectedBookingForChat(null);
+          }}
+          bookingId={selectedBookingForChat.id}
+          bookingNumber={selectedBookingForChat.bookingNumber}
+          counterpartyName={selectedBookingForChat.provider.businessName}
+          serviceTitle={selectedBookingForChat.service.title}
+        />
+      )}
+
+      {/* Customer Write Review Modal */}
+      {selectedBookingForReview && (
+        <WriteReviewModal
+          isOpen={reviewModalOpen}
+          onClose={() => {
+            setReviewModalOpen(false);
+            setSelectedBookingForReview(null);
+          }}
+          bookingId={selectedBookingForReview.id}
+          providerName={selectedBookingForReview.provider.businessName}
+          serviceTitle={selectedBookingForReview.service.title}
+          onReviewSubmitted={(review) => {
+            showToast('Thank you! Your verified review has been published.');
+          }}
+        />
+      )}
+
+      {/* Footer */}
+      <Footer />
+    </div>
+  );
+}

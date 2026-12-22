@@ -1,0 +1,45 @@
+{
+  "name": "bookwise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bookwise - Local Service Booking Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@bookwise/api run dev",
+    "dev:web": "npm --workspace=@bookwise/web run dev",
+    "build:shared": "npm --workspace=@bookwise/shared run build",
+    "build:api": "npm --workspace=@bookwise/api run build",
+    "build:web": "npm --workspace=@bookwise/web run build",
+    "db:generate": "npm --workspace=@bookwise/api run prisma:generate",
+    "db:migrate": "npm --workspace=@bookwise/api run prisma:migrate",
+    "db:seed": "npm --workspace=@bookwise/api run prisma:seed",
+    "db:seed:categories": "npm --workspace=@bookwise/api run prisma:seed:categories",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm --workspace=@bookwise/api run test",
+    "test:unit": "npm --workspace=@bookwise/api run test:unit",
+    "test:integration": "npm --workspace=@bookwise/api run test:integration",
+    "test:api": "npm --workspace=@bookwise/api run test:api",
+    "test:security": "npm --workspace=@bookwise/api run test:security",
+    "test:coverage": "npm --workspace=@bookwise/api run test:coverage",
+    "test:all": "npm --workspace=@bookwise/api run test:all"
+  },
+  "keywords": [
+    "services",
+    "booking",
+    "india",
+    "nextjs",
+    "express",
+    "prisma",
+    "postgis"
+  ],
+  "author": "Bookwise Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "playwright": "^1.65.1",
+    "playwright-core": "^1.65.1"
+  }
+}

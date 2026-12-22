@@ -1,0 +1,1020 @@
+[
+  {
+    "page": "landing",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": true,
+      "docWidth": 360,
+      "bodyWidth": 530,
+      "overflowingElements": [
+        {
+          "tag": "div",
+          "className": "absolute top-1/3 left-1/2 -translate-x-1/2 -transl",
+          "right": 530,
+          "docWidth": 360
+        },
+        {
+          "tag": "div",
+          "className": "flex w-max animate-marquee hover:[animation-play-s",
+          "right": 4432,
+          "docWidth": 360
+        },
+        {
+          "tag": "div",
+          "className": "flex items-center gap-2 px-3.5 py-1.5 rounded-full",
+          "right": 446,
+          "docWidth": 360
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Mumbai",
+        "w": 106,
+        "h": 30
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      }
+    ]
+  },
+  {
+    "page": "providers-search",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": true,
+      "docWidth": 360,
+      "bodyWidth": 371,
+      "overflowingElements": [
+        {
+          "tag": "div",
+          "className": "flex items-center gap-2 sm:gap-2.5",
+          "right": 371,
+          "docWidth": 360
+        },
+        {
+          "tag": "button",
+          "className": "md:hidden p-2 rounded-xl text-slate-600 dark:text-",
+          "right": 371,
+          "docWidth": 360
+        },
+        {
+          "tag": "svg",
+          "className": "[object SVGAnimatedString]",
+          "right": 362,
+          "docWidth": 360
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 144,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Andheri",
+        "w": 105,
+        "h": 30
+      },
+      {
+        "tag": "button",
+        "text": "Toggle navigation menu",
+        "w": 38,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "page": "provider-detail",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      }
+    ]
+  },
+  {
+    "page": "checkout",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Back",
+        "w": 51,
+        "h": 16
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 126,
+        "h": 28
+      },
+      {
+        "tag": "select",
+        "text": "Andheri (PIN: 400053)\nBandra (",
+        "w": 278,
+        "h": 39
+      }
+    ]
+  },
+  {
+    "page": "confirmation",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 126,
+        "h": 28
+      },
+      {
+        "tag": "a",
+        "text": "My Bookings",
+        "w": 100,
+        "h": 32
+      },
+      {
+        "tag": "button",
+        "text": "My Bookings",
+        "w": 100,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "my-bookings",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": true,
+      "docWidth": 360,
+      "bodyWidth": 366,
+      "overflowingElements": [
+        {
+          "tag": "div",
+          "className": "flex items-center gap-3",
+          "right": 366,
+          "docWidth": 360
+        },
+        {
+          "tag": "button",
+          "className": "relative w-9 h-9 flex items-center justify-center ",
+          "right": 366,
+          "docWidth": 360
+        },
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 412,
+          "docWidth": 360
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 126,
+        "h": 28
+      },
+      {
+        "tag": "a",
+        "text": "Book New Service",
+        "w": 151,
+        "h": 32
+      },
+      {
+        "tag": "button",
+        "text": "Book New Service",
+        "w": 151,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "messages",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 144,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "My Bookings",
+        "w": 63,
+        "h": 32
+      },
+      {
+        "tag": "a",
+        "text": "Find Services",
+        "w": 66,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "dashboard-provider",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": true,
+      "docWidth": 360,
+      "bodyWidth": 375,
+      "overflowingElements": [
+        {
+          "tag": "div",
+          "className": "flex items-center gap-3",
+          "right": 375,
+          "docWidth": 360
+        },
+        {
+          "tag": "button",
+          "className": "relative w-9 h-9 flex items-center justify-center ",
+          "right": 375,
+          "docWidth": 360
+        },
+        {
+          "tag": "div",
+          "className": "",
+          "right": 366,
+          "docWidth": 360
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "w": 20,
+        "h": 20
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 126,
+        "h": 28
+      },
+      {
+        "tag": "a",
+        "text": "View Public Page",
+        "w": 144,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "dashboard-admin",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": [
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 374,
+          "docWidth": 360
+        },
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 609,
+          "docWidth": 360
+        },
+        {
+          "tag": "span",
+          "className": "",
+          "right": 593,
+          "docWidth": 360
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 126,
+        "h": 28
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 144,
+        "h": 36
+      }
+    ]
+  },
+  {
+    "page": "auth-login",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 144,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Customer",
+        "w": 80,
+        "h": 26
+      }
+    ]
+  },
+  {
+    "page": "auth-signup",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 144,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "Sign in",
+        "w": 44,
+        "h": 18
+      }
+    ]
+  },
+  {
+    "page": "auth-forgot-password",
+    "width": 360,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 360,
+      "bodyWidth": 360,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 144,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "Back to Sign In",
+        "w": 104,
+        "h": 16
+      }
+    ]
+  },
+  {
+    "page": "landing",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": true,
+      "docWidth": 390,
+      "bodyWidth": 545,
+      "overflowingElements": [
+        {
+          "tag": "div",
+          "className": "absolute top-1/3 left-1/2 -translate-x-1/2 -transl",
+          "right": 545,
+          "docWidth": 390
+        },
+        {
+          "tag": "div",
+          "className": "flex w-max animate-marquee hover:[animation-play-s",
+          "right": 4269,
+          "docWidth": 390
+        },
+        {
+          "tag": "div",
+          "className": "flex items-center gap-2 px-3.5 py-1.5 rounded-full",
+          "right": 414,
+          "docWidth": 390
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Mumbai",
+        "w": 105,
+        "h": 30
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      }
+    ]
+  },
+  {
+    "page": "providers-search",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": [
+        {
+          "tag": "button",
+          "className": "px-3 py-1.5 rounded-xl text-xs font-semibold shrin",
+          "right": 461,
+          "docWidth": 390
+        },
+        {
+          "tag": "span",
+          "className": "",
+          "right": 448,
+          "docWidth": 390
+        },
+        {
+          "tag": "button",
+          "className": "px-3 py-1.5 rounded-xl text-xs font-semibold shrin",
+          "right": 667,
+          "docWidth": 390
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Andheri",
+        "w": 105,
+        "h": 30
+      },
+      {
+        "tag": "button",
+        "text": "Toggle navigation menu",
+        "w": 38,
+        "h": 38
+      }
+    ]
+  },
+  {
+    "page": "provider-detail",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      }
+    ]
+  },
+  {
+    "page": "checkout",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Back",
+        "w": 51,
+        "h": 16
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 115,
+        "h": 28
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 33,
+        "h": 36
+      }
+    ]
+  },
+  {
+    "page": "confirmation",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 115,
+        "h": 28
+      },
+      {
+        "tag": "a",
+        "text": "My Bookings",
+        "w": 100,
+        "h": 32
+      },
+      {
+        "tag": "button",
+        "text": "My Bookings",
+        "w": 100,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "my-bookings",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": [
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 412,
+          "docWidth": 390
+        },
+        {
+          "tag": "span",
+          "className": "",
+          "right": 396,
+          "docWidth": 390
+        },
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 531,
+          "docWidth": 390
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 115,
+        "h": 28
+      },
+      {
+        "tag": "a",
+        "text": "Book New Service",
+        "w": 151,
+        "h": 32
+      },
+      {
+        "tag": "button",
+        "text": "Book New Service",
+        "w": 151,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "messages",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "My Bookings",
+        "w": 74,
+        "h": 16
+      },
+      {
+        "tag": "a",
+        "text": "Find Services",
+        "w": 77,
+        "h": 16
+      }
+    ]
+  },
+  {
+    "page": "dashboard-provider",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": [
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 411,
+          "docWidth": 390
+        },
+        {
+          "tag": "span",
+          "className": "",
+          "right": 395,
+          "docWidth": 390
+        },
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 598,
+          "docWidth": 390
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "w": 20,
+        "h": 20
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 115,
+        "h": 28
+      },
+      {
+        "tag": "a",
+        "text": "View Public Page",
+        "w": 144,
+        "h": 32
+      }
+    ]
+  },
+  {
+    "page": "dashboard-admin",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": [
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 609,
+          "docWidth": 390
+        },
+        {
+          "tag": "span",
+          "className": "",
+          "right": 593,
+          "docWidth": 390
+        },
+        {
+          "tag": "button",
+          "className": "relative flex items-center gap-2 px-4 py-2.5 text-",
+          "right": 764,
+          "docWidth": 390
+        }
+      ]
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 115,
+        "h": 28
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      }
+    ]
+  },
+  {
+    "page": "auth-login",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Customer",
+        "w": 80,
+        "h": 26
+      }
+    ]
+  },
+  {
+    "page": "auth-signup",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "Sign in",
+        "w": 44,
+        "h": 18
+      }
+    ]
+  },
+  {
+    "page": "auth-forgot-password",
+    "width": 390,
+    "overflow": {
+      "hasOverflow": false,
+      "docWidth": 390,
+      "bodyWidth": 390,
+      "overflowingElements": []
+    },
+    "smallTargets": [
+      {
+        "tag": "a",
+        "text": "Skip to main content",
+        "w": 1,
+        "h": 1
+      },
+      {
+        "tag": "a",
+        "text": "Bookwise",
+        "w": 132,
+        "h": 36
+      },
+      {
+        "tag": "button",
+        "text": "Toggle color theme",
+        "w": 36,
+        "h": 36
+      },
+      {
+        "tag": "a",
+        "text": "Back to Sign In",
+        "w": 104,
+        "h": 16
+      }
+    ]
+  }
+]

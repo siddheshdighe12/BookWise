@@ -1,0 +1,113 @@
+# Bookwise Project Phase Checklist
+
+- [x] **Phase 1: Monorepo setup, Docker, DB schema, migrations, seed data**
+  - Monorepo structure: `/apps/web`, `/apps/api`, `/packages/shared`, `/docs`
+  - Docker Compose: PostgreSQL 16 with PostGIS, Redis 7, API, Web
+  - Normalized database schema with 15 models, relations, and indexes
+  - PostgreSQL exclusion constraint SQL for double-booking prevention
+  - Realistic seed dataset: 8 categories, 40 providers in Bengaluru, demo users, bookings, reviews
+  - Standardized REST response `{ success, data, error }`, healthcheck, and documentation endpoint
+
+- [x] **Phase 2: Auth + roles + design system (theme, tokens, base components, motion variants)**
+  - Design system tokens: Brand Indigo (`#4F46E5`), Accent Amber (`#F59E0B`), typography (Sora headings, Plus Jakarta Sans body)
+  - Dark mode with `next-themes` and animated `ThemeToggle` component
+  - Spring animation physics & variants in `lib/motion.ts` (60fps transform/opacity rules)
+  - Core accessible components: `Button`, `Input`, `Card`, `Badge`, `Modal`, `Tabs` (with sliding underline `layoutId`), `Skeleton`
+  - Wordmark brand logo with calendar-check SVG
+  - JWT auth with httpOnly cookies & bearer tokens, refresh-token rotation, and logout everywhere
+  - Full client-side auth store (`useAuthStore`) with session check and quick demo autofill buttons
+  - Responsive Auth pages: `/auth/login`, `/auth/signup` (Customer vs Provider role toggle), `/auth/forgot-password`
+
+- [x] **Phase 3: Provider profiles, services, availability engine**
+  - Pure availability calculation engine (`apps/api/src/modules/providers/availability.engine.ts`) with unit tests for weekly schedules, holidays/leave exceptions, slot buffer, and booking conflict checks
+  - Provider profile management endpoints (`GET/PUT /api/v1/providers/me`, `POST /api/v1/providers/onboard`, `GET /api/v1/providers/:id`)
+  - Provider services CRUD (`POST /services`, `PUT /services/:id`, `DELETE /services/:id`, `GET /:id/services`)
+  - Weekly recurring rules & holiday exceptions manager (`PUT /me/availability/rules`, `POST/DELETE /me/availability/exceptions`, `GET /:id/availability`)
+  - Interactive 14-day Slot Picker UI component (`SlotPicker`) with morning/afternoon/evening grouping and live status indicators
+  - Public Provider Profile page (`/providers/[id]`) with packages selector, slot booking drawer, Bayesian ratings, and verified reviews
+  - Directory Browse page (`/providers`) with search query, category filter pills, and Bayesian score sorting
+  - Provider Management Dashboard (`/dashboard/provider`) with profile editor, service packages manager, weekly hours builder, and live slot simulator
+- [x] **Phase 4: Search + geo-search + map UI**
+  - PostGIS & Haversine geo-search query engine with dynamic radius filtering (5 km to 30 km) and nearest provider sorting
+  - Shared geospatial package (`@bookwise/shared/geo.ts`) with great-circle distance math and 8 curated Bengaluru locality hubs
+  - Client-side Leaflet integration with custom styled interactive price pill markers, dark mode popups, and radius boundary overlays
+  - Synchronized Split View layout (`/providers`): side-by-side interactive map and provider card stream with hover centering and flyTo animation
+  - Browser Geolocation API ("GPS") integration with automatic fallback to Bengaluru center
+  - Dual view toggle (Split Map View vs 3-Column Responsive Grid View)
+- [x] **Phase 5: Booking flow with conflict protection and slot holds**
+  - 10-minute temporary slot hold engine (`POST /api/v1/bookings/hold`) preventing concurrent checkout attempts on the same slot
+  - Atomic booking confirmation (`POST /api/v1/bookings`) converting holds into confirmed visits with customer delivery address and notes
+  - PostgreSQL GiST exclusion constraint error translation (`23P01` mapped to friendly "Slot already booked" response)
+  - Booking lifecycle state machine: `pending` -> `confirmed` -> `in_progress` -> `completed` (plus `cancelled`, `expired`)
+  - Cancellation endpoint (`POST /bookings/:id/cancel`) requiring a cancellation reason
+  - Zero-conflict rescheduling engine (`POST /bookings/:id/reschedule`) validating new requested time intervals
+  - Checkout page (`/bookings/checkout`) with animated 10-minute countdown timer, Bangalore locality autofill, and transparent pricing breakdown
+  - Booking confirmation page (`/bookings/confirmation/[id]`) with unique booking reference, full appointment breakdown, and Add to Google Calendar
+  - Bookings Hub (`/bookings`) with upcoming vs completed vs cancelled filter tabs, reschedule modal, and cancellation modal
+- [x] **Phase 6: Razorpay payments, webhooks, refunds, invoices**
+  - Razorpay order creation (`POST /api/v1/payments/create-order`) with paise conversion and upsert to PostgreSQL `payments` table
+  - Server-side HMAC SHA256 signature verification (`POST /api/v1/payments/verify`) issuing unique sequential invoice numbers
+  - Authoritative webhook receiver (`POST /api/v1/payments/webhook`) handling `payment.captured`, `payment.failed`, and `refund.processed` with HMAC validation
+  - Refund processing engine (`POST /api/v1/payments/:bookingId/refund`) releasing locks and updating booking state to `cancelled`
+  - Automated GST calculation engine computing 18% GST (9% CGST + 9% SGST) with reverse calculation on inclusive prices
+  - Unit test suite (`apps/api/src/modules/payments/payments.engine.test.ts`) validating cryptographic signatures, webhook tamper detection, and GST reconciliation
+  - Interactive client-side `RazorpayCheckoutModal` supporting UPI QR code, UPI ID, Saved Cards, and NetBanking simulation
+  - GST Tax Invoice receipt (`/bookings/:id/invoice`) with Provider GSTIN (`29ABCDE1234F1Z5`), SAC code `998719`, itemized tax breakdown, and print / PDF generation
+  - Customer Bookings Hub payment action integration ("Pay Online (Razorpay / UPI)", "GST Invoice", and "Request Razorpay Refund")
+- [x] **Phase 7: Chat, notifications, email, reminders**
+  - Real-time WebSocket chat subsystem on `/chat` namespace with JWT handshake auth, user rooms (`user:${userId}`), and booking rooms (`booking:${bookingId}`)
+  - Booking-scoped messaging engine (`GET/POST /api/v1/chat/:bookingId/messages`, `PATCH /api/v1/chat/:bookingId/read`, `GET /api/v1/chat/conversations`)
+  - Real-time typing indicators (`typing`) and read receipt updates (`messages_read`)
+  - In-app notification engine (`POST /notifications`, `GET /notifications`, `PATCH /read-all`, `PATCH /:id/read`) broadcasting live updates via Socket.io
+  - Responsive, branded HTML email service (`email.service.ts`) with Indian local service styling (IST timestamps, ₹ INR formatting, Google Calendar links, and in-memory test queue)
+  - Automated transactional email dispatch for Booking Confirmations, Cancellations, Reschedules, Reminders, and Chat alerts
+  - Automated Appointment Reminders engine (`POST /api/v1/reminders/trigger`, `GET /api/v1/reminders/upcoming`) scanning 24h & 2h windows with duplicate suppression
+  - Unit test suite (`apps/api/src/modules/chat/chat-notifications.engine.test.ts`) covering email templates, history logging, chat schema, and reminder window calculations
+  - Interactive client-side `NotificationBell` with unread badge counter, tabbed filter ("All" / "Unread"), deep linking, and live socket updates
+  - Interactive `BookingChatModal` with auto-scroll, read checkmarks, live typing animation, and Indian service quick-reply chips
+  - Dedicated Messages Hub (`/messages`) with split-view layout, active conversation filter, and instant chat drawer
+  - Appointment Reminder alert banner on Bookings Hub (`/bookings`) with 1-click provider chat trigger
+- [x] **Phase 8: Reviews, anti-fraud logic, admin moderation**
+  - Bayesian weighted average rating engine (`calculateBayesianRating`) with confidence threshold m=3 and platform prior mean C=4.5 preventing cold-start ranking manipulation
+  - Automated anti-fraud analysis engine (`analyzeReviewForFraud`) with offensive/profanity pattern detection (English + Hinglish), spam URL / external link detection, phone number solicitation filter, and self-review (conflict_of_interest) prevention
+  - Dynamic provider rating recalculation (`recalculateProviderRating`) triggered on review submission, flag creation, and flag resolution — excludes flagged reviews from averages
+  - Verified review REST API (`POST /api/v1/reviews`) enforcing booking ownership, service status check (`completed`/`confirmed`), duplicate review prevention, and automatic auto-flag + `ReviewFlag` record for AI-detected suspicious content
+  - Provider reviews listing endpoint (`GET /api/v1/reviews/provider/:providerId`) with rating distribution breakdown and pagination
+  - Provider official reply endpoint (`POST /api/v1/reviews/:id/reply`) with single-reply enforcement and customer notification
+  - Community report endpoint (`POST /api/v1/reviews/:id/flag`) for human moderation requests
+  - Admin moderation API suite (`GET /admin/reviews/flagged`, `POST /admin/reviews/:flagId/resolve`, `GET /admin/providers`, `PATCH /admin/providers/:id/verify`, `GET /admin/audit-logs`, `GET /admin/stats`) — all ADMIN role-gated
+  - Immutable audit trail written on every admin action (flag resolution, provider badge toggle) via `AuditLog` model
+  - Unit test suite (`apps/api/src/modules/reviews/reviews-anti-fraud.engine.test.ts`) — 18 assertions passing: Bayesian math, self-review detection, Hinglish offensive language, spam URL/phone/character-repetition filtering, schema boundary validation
+  - Interactive `WriteReviewModal` with 5-star selector, rating label tooltips, anti-fraud notice, and photo URL input
+  - `FlagReviewModal` with 5-reason radio selector and optional context details
+  - Admin Console Dashboard (`/dashboard/admin`) with 3 tabs: Moderation Queue (resolve/keep flagged reviews with instant rating recalculation), Provider Verification Manager (verified badge toggle with table view), System Audit Trail log
+  - Provider profile page (`/providers/[id]`) updated with per-review flag button and provider official reply display section
+  - Bookings Hub (`/bookings`) updated with "Write Review" action button on completed service visits
+- [x] **Phase 9: Landing page with GSAP/Framer animations; polish all pages**
+  - High-converting, animated Landing Page (`apps/web/src/app/page.tsx`) with GSAP counter animations and Framer Motion staggered reveals
+  - GSAP numerical counter bar dynamically animating: 15,400+ Bookings Fulfilled, 4.89★ Bayesian Trust Score, < 38m Average Bengaluru Arrival, 100% Conflict-Free Lock
+  - Interactive Live Slot Hold Simulator allowing visitors to test the 10-minute countdown lock and experience PostgreSQL atomic exclusion constraint (23P01) firsthand
+  - Interactive multi-parameter Search & Locality Bar linking directly to filtered provider views across Bengaluru localities (Indiranagar, Koramangala, HSR Layout, Whitefield, etc.)
+  - 6 Featured Category Cards with hover elevation, category-specific gradients, transparent starting ₹ INR rates, and popular service chips
+  - Interactive 3-step "How Bookwise Works" journey breakdown with tabbed architecture preview
+  - Side-by-side "Traditional Classifieds / WhatsApp vs. Bookwise" comparison matrix highlighting double-booking protection, upfront GST invoices, and Bayesian ratings
+  - Top-rated Bengaluru provider showcase featuring real neighborhood artisans and direct slot booking links
+  - Neighborhood customer reviews from verified visits in HSR Layout, Indiranagar, and Whitefield
+  - Smooth interactive FAQ Accordion answering key customer questions with fluid height transitions
+  - Reusable, responsive `Navbar` component (`apps/web/src/components/layout/navbar.tsx`) with locality selector dropdown, notification bell, theme toggle, desktop links, and full mobile drawer
+  - Comprehensive, localized `Footer` component (`apps/web/src/components/layout/footer.tsx`) with trust badges, 18% GST (CGST + SGST) breakdown, Bengaluru locality links, and platform navigation
+  - Polished navigation, responsive spacing, and consistent footers across all 13 application routes (`/`, `/providers`, `/providers/[id]`, `/bookings`, `/bookings/checkout`, `/bookings/confirmation/[id]`, `/bookings/[id]/invoice`, `/messages`, `/dashboard/provider`, `/dashboard/admin`, `/auth/login`, `/auth/signup`, `/auth/forgot-password`)
+  - Both `@bookwise/web` and `@bookwise/api` TypeScript compilation builds passing cleanly with zero errors
+- [x] **Phase 10: Dashboards/analytics, tests, performance, accessibility, SEO/PWA pass**
+  - Analytics calculation engine (`apps/api/src/modules/analytics/analytics.engine.ts`) with mathematical financial reconciliation (Gross GMV, 18% GST split into CGST 9% + SGST 9%, 10% platform take rate, net provider payouts), conversion funnel metrics, locality demand aggregation, and moderation SLA timing
+  - Unit test suite (`apps/api/src/modules/analytics/analytics.engine.test.ts`) — 18 assertions passing covering GST reconciliation, conversion math, repeat customer rate, and locality market share
+  - Full engine test suite covering all 5 subsystems with 73 passing unit assertions (Analytics, Reviews & Anti-Fraud, Chat & Reminders, Payments & Webhooks, Availability)
+  - REST endpoints for analytics: `GET /api/v1/admin/analytics` (marketplace GMV, tax remittance, locality heatmap) and `GET /api/v1/providers/me/analytics` (provider revenue, payouts, conversion rate, rating distribution)
+  - Provider Analytics & Revenue Dashboard in `/dashboard/provider` (Revenue & Insights tab) with Gross GMV, AOV, net bank deposits, 18% GST breakdown, repeat customer retention rate, Bengaluru locality share, and 5-tier rating distribution
+  - Admin Marketplace Analytics Dashboard in `/dashboard/admin` (Marketplace Analytics & GMV tab) with Platform GMV, CGST/SGST remittance ledger, service category velocity breakdown, and Bengaluru locality demand heatmap
+  - PWA Web App Manifest (`apps/web/src/app/manifest.ts`) configured with standalone display mode, orientation, brand theme colors (`#4F46E5`), and Indian service icons
+  - Dynamic Robots (`apps/web/src/app/robots.ts`) and Sitemap (`apps/web/src/app/sitemap.ts`) automatically indexing all static routes, service categories, and Bengaluru locality hubs
+  - Enhanced SEO metadatDeployment, README wita & Schema.org JSON-LD Structured Data in `/layout.tsx` with `LocalBusiness` definition, opening hours, Bengaluru geo-coordinates, and OpenGraph/Twitter social cards
+  - Accessibility (a11y) pass across components with skip-to-main-content navigation link, ARIA landmarks (`role="tablist"`, `role="tab"`, `role="dialog"`, `aria-selected`, `aria-modal`), and keyboard-navigable focus rings
+  - Clean production builds passing across all packages (`@bookwise/web` and `@bookwise/api`) with Next.js dynamic static generation and sitemap/manifest compilation
+- [ ] **Phase 11: h architecture diagram, demo script**
