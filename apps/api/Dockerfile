@@ -1,5 +1,6 @@
 
 FROM node:20-alpine AS base
+RUN apk add --no-cache openssl
 WORKDIR /app
 
 # Install dependencies
