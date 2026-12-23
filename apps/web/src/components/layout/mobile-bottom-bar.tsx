@@ -117,7 +117,7 @@ export function MobileBottomBar() {
       { href: '/providers', label: 'Search', icon: Search },
       { href: '/bookings', label: 'Bookings', icon: Calendar },
       { href: '/messages', label: 'Messages', icon: MessageSquare, hasBadge: unreadCount > 0 },
-      { href: '/bookings', label: 'Profile', icon: User },
+      { href: '/profile', label: 'Profile', icon: User },
     ];
   };
 
@@ -130,9 +130,9 @@ export function MobileBottomBar() {
         transform: isVisible ? 'translateY(0%)' : 'translateY(115%)',
         transition: 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 px-2 pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-4px_25px_rgba(0,0,0,0.08)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 px-1.5 sm:px-2 pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-4px_25px_rgba(0,0,0,0.08)]"
     >
-      <div className="flex items-center justify-around max-w-md mx-auto">
+      <div className="flex items-center justify-around max-w-md mx-auto gap-0.5">
         {tabs.map((tab) => {
           const isActive = tab.exact
             ? pathname === tab.href
@@ -144,7 +144,7 @@ export function MobileBottomBar() {
             <Link
               key={tab.label}
               href={tab.href}
-              className={`relative flex flex-col items-center justify-center min-h-[48px] min-w-[56px] px-2 py-1 rounded-2xl transition-all select-none touch-target-min ${
+              className={`relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[48px] px-1 sm:px-2 py-1 rounded-2xl transition-all select-none ${
                 isActive
                   ? 'text-brand-600 dark:text-brand-400 font-extrabold'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'

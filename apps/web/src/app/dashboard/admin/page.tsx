@@ -464,14 +464,14 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
       <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Logo size="sm" />
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest hidden sm:inline">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Logo size="sm" className="shrink-0" />
+            <div className="hidden sm:flex items-center gap-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
                 Admin Console
               </span>
               <Badge variant="brand" size="sm">
@@ -480,14 +480,14 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link href="/bookings">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <Link href="/bookings" className="hidden md:inline-flex">
+              <Button variant="ghost" size="sm">
                 My Bookings
               </Button>
             </Link>
-            <Link href="/providers">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <Link href="/providers" className="hidden md:inline-flex">
+              <Button variant="ghost" size="sm">
                 Directory
               </Button>
             </Link>

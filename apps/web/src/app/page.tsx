@@ -316,7 +316,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-50 dark:bg-[#0B0F17] selection:bg-brand-500 selection:text-white transition-colors">
+    <div className="min-h-screen flex flex-col justify-between bg-slate-50 dark:bg-[#0B0F17] selection:bg-brand-500 selection:text-white transition-colors overflow-x-clip">
       <Navbar currentLocality={selectedLocality} onSelectLocality={setSelectedLocality} />
 
       {/* Dismissible First-Time User Onboarding Hint */}
@@ -328,7 +328,7 @@ export default function HomePage() {
             exit={{ opacity: 0, height: 0 }}
             className="bg-brand-600 text-white text-xs py-2 px-4 border-b border-brand-700"
           >
-            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span>

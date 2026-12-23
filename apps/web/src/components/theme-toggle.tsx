@@ -14,7 +14,7 @@ export function ThemeToggle() {
   }, []);
 
   if (!mounted) {
-    return <div className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800" />;
+    return <div className="w-9 h-9 sm:w-10 sm:h-10 lg:w-9 lg:h-9 rounded-xl border border-slate-200 dark:border-slate-800 shrink-0" />;
   }
 
   const isDark = resolvedTheme === 'dark';
@@ -24,7 +24,7 @@ export function ThemeToggle() {
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className="relative w-11 h-11 lg:w-9 lg:h-9 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      className="relative w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 lg:w-9 lg:h-9 shrink-0 flex items-center justify-center rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       aria-label="Toggle color theme"
     >
       <motion.div

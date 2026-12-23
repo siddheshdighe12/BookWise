@@ -50,10 +50,30 @@ export function ProviderPhotoCard({
     }
   };
 
+  const isRenderableImageUrl = React.useMemo(() => {
+    if (!image || typeof image !== 'string') return false;
+    const trimmed = image.trim();
+    if (!trimmed) return false;
+    if (trimmed.startsWith('/')) return true;
+    try {
+      const parsed = new URL(trimmed);
+      return (
+        parsed.protocol === 'https:' &&
+        (parsed.hostname === 'images.unsplash.com' || parsed.hostname.endsWith('.supabase.co'))
+      );
+    } catch {
+      return false;
+    }
+  }, [image]);
+
+  const safeBusinessName = businessName || 'Service Provider';
+  const safeRatingAverage = Number.isFinite(Number(ratingAverage)) ? Number(ratingAverage) : 0;
+  const safeHourlyRate = Number.isFinite(Number(hourlyRate)) ? Number(hourlyRate) : 0;
+
   return (
     <Link
       href={`/providers/${id}`}
-      aria-label={`View profile and book slots for ${businessName}, ${categoryName} in ${locality}, rated ${ratingAverage} stars, ₹${hourlyRate} per hour`}
+      aria-label={`View profile and book slots for ${safeBusinessName}, ${categoryName} in ${locality}, rated ${safeRatingAverage} stars, ₹${safeHourlyRate} per hour`}
       className="group block h-full select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-3xl"
     >
       <div
@@ -75,10 +95,10 @@ export function ProviderPhotoCard({
         className="relative h-[390px] sm:h-[410px] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800/80 bg-slate-900 shadow-lg group-hover:shadow-[0_12px_36px_rgba(99,102,241,0.25)] group-hover:border-brand-500/60 transition-all active:scale-[0.98] touch-manipulation"
       >
         {/* Cover Photo or Neutral BookWise Branded Placeholder */}
-        {image && !imgError ? (
+        {isRenderableImageUrl && !imgError ? (
           <Image
-            src={image}
-            alt={`Photo of ${businessName}, ${categoryName} in ${locality}`}
+            src={image!}
+            alt={`Photo of ${safeBusinessName}, ${categoryName} in ${locality}`}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             onError={() => setImgError(true)}
@@ -88,7 +108,7 @@ export function ProviderPhotoCard({
           <div className="absolute inset-0 bg-gradient-to-br from-brand-800 via-slate-900 to-slate-950 flex flex-col items-center justify-center">
             <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shadow-inner mb-2">
               <span className="text-2xl font-heading font-extrabold text-white/80">
-                {businessName.charAt(0).toUpperCase()}
+                {safeBusinessName.charAt(0).toUpperCase()}
               </span>
             </div>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/40">

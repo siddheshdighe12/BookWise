@@ -102,13 +102,14 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
 
   return (
     <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/70 dark:border-slate-800/70 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
         {/* Brand Logo & Single Location Selector */}
-        <div className="flex items-center gap-3">
-          <Logo size="md" />
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          <Logo size="sm" className="sm:hidden shrink-0" />
+          <Logo size="md" className="hidden sm:flex shrink-0" />
 
           {/* Single Location Selector: "Mumbai ▾" with Area Search Inside */}
-          <div className="relative">
+          <div className="relative min-w-0">
             <button
               type="button"
               aria-haspopup="listbox"
@@ -118,13 +119,13 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
                 setLocalityDropdownOpen(!localityDropdownOpen);
                 setUserDropdownOpen(false);
               }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-900/90 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 px-2.5 sm:px-3 py-2 lg:py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none min-h-[44px] lg:min-h-0"
+              className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-900/90 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none min-h-[36px] min-[375px]:min-h-[40px] lg:min-h-0"
             >
               <MapPin className="w-3.5 h-3.5 text-accent-500 shrink-0" />
-              <span className="truncate max-w-[100px] sm:max-w-[130px]">
+              <span className="truncate max-w-[66px] min-[375px]:max-w-[96px] sm:max-w-[130px]">
                 {currentLocality === 'All Mumbai' ? 'Mumbai' : currentLocality}
               </span>
-              <ChevronDown className="w-3 h-3 text-slate-400" />
+              <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
             </button>
 
             {localityDropdownOpen && (
@@ -224,7 +225,7 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
         </nav>
 
         {/* Right Section: Notifications, Theme, Auth / Avatar Menu */}
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
           {isAuthenticated && user && <NotificationBell />}
           <ThemeToggle />
 
@@ -343,7 +344,7 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
             aria-expanded={mobileDrawerOpen}
             aria-label="Toggle navigation drawer"
             onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
-            className="lg:hidden touch-target-min min-h-[44px] min-w-[44px] p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 sm:w-11 sm:h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none shrink-0"
           >
             {mobileDrawerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

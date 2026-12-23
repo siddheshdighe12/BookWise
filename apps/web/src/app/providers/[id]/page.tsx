@@ -243,35 +243,35 @@ export default function ProviderProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
       <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <Link
               href="/providers"
-              className="touch-target-min min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors mr-1 sm:mr-2"
+              className="touch-target-min min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 flex items-center gap-1 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0"
               aria-label="Back to providers list"
             >
               <ChevronLeft className="w-5 h-5" />
               <span className="text-xs font-semibold hidden sm:inline">Back</span>
             </Link>
-            <Logo size="sm" />
+            <Logo size="sm" className="shrink-0" />
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link href="/providers">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Link href="/providers" className="hidden sm:inline-flex">
               <Button variant="ghost" size="sm">
                 Explore All
               </Button>
             </Link>
-            <Link href="/bookings">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <Link href="/bookings" className="hidden md:inline-flex">
+              <Button variant="ghost" size="sm">
                 My Bookings
               </Button>
             </Link>
-            <Link href="/messages">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <Link href="/messages" className="hidden md:inline-flex">
+              <Button variant="ghost" size="sm">
                 Messages
               </Button>
             </Link>

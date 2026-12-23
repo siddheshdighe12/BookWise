@@ -240,27 +240,28 @@ function MessagesPageContent() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col overflow-x-clip">
       {/* Top Navigation */}
       <header className="sticky top-0 z-40 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Logo size="md" />
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest hidden sm:inline">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Logo size="sm" className="sm:hidden shrink-0" />
+            <Logo size="md" className="hidden sm:flex shrink-0" />
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest hidden sm:inline truncate">
               Messages Hub
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
               href="/bookings"
-              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors"
+              className="hidden sm:inline-block text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors whitespace-nowrap"
             >
               My Bookings
             </Link>
             <Link
               href="/providers"
-              className="text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors"
+              className="hidden sm:inline-block text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors whitespace-nowrap"
             >
               Find Services
             </Link>
@@ -271,7 +272,7 @@ function MessagesPageContent() {
       </header>
 
       {/* Main Split-View Layout */}
-      <div className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 flex gap-6 h-[calc(100dvh-5rem)] pb-20 md:pb-0">
+      <div className="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-6 flex gap-6 h-[calc(100dvh-4rem)] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-6">
         {/* Left Conversations Sidebar */}
         <div
           className={`w-full md:w-80 lg:w-96 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-xs ${

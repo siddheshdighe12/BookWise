@@ -294,37 +294,40 @@ function BookingCheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
       {/* Header */}
       <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <Link
               href={`/providers/${provider.id}`}
-              className="touch-target-min min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+              className="touch-target-min min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 shrink-0"
               aria-label="Back to provider details"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>Back</span>
+              <span className="hidden min-[375px]:inline">Back</span>
             </Link>
-            <Logo size="sm" />
-            <span className="text-xs font-bold text-slate-400 hidden sm:inline">&bull;</span>
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 hidden sm:inline">
+            <Logo size="sm" className="shrink-0" />
+            <span className="text-xs font-bold text-slate-400 hidden md:inline">&bull;</span>
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 hidden md:inline truncate">
               Zero-Conflict Checkout
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Live 10-Minute Hold Indicator */}
             <div
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+              className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors whitespace-nowrap ${
                 secondsRemaining > 120
                   ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
                   : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 animate-pulse'
               }`}
             >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Slot Held: {formatTimer(secondsRemaining)}</span>
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                <span className="hidden sm:inline">Slot Held: </span>
+                {formatTimer(secondsRemaining)}
+              </span>
             </div>
 
             <ThemeToggle />

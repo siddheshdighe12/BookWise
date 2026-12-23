@@ -94,15 +94,58 @@ export function ProviderMap({
   );
   const unmappedCount = providers.length - mappableProviders.length;
 
+  const safeFocusMap = React.useCallback(
+    (center: [number, number], zoom: number, duration = 0.8) => {
+      const map = mapInstanceRef.current;
+      const container = mapContainerRef.current;
+      if (!map || !container) return;
+      if (
+        !Number.isFinite(center[0]) ||
+        !Number.isFinite(center[1]) ||
+        !Number.isFinite(zoom)
+      ) {
+        return;
+      }
+
+      const isVisible =
+        container.clientWidth > 0 &&
+        container.clientHeight > 0 &&
+        container.offsetParent !== null;
+
+      try {
+        map.invalidateSize({ animate: false });
+        if (isVisible) {
+          map.flyTo(center, zoom, { duration });
+        } else {
+          map.setView(center, zoom, { animate: false });
+        }
+      } catch {
+        // Ignore transient Leaflet animation frames during teardown
+      }
+    },
+    []
+  );
+
   // Initialize Leaflet map with OpenStreetMap / env-configured tile provider
   React.useEffect(() => {
     let isMounted = true;
+    let resizeObserver: ResizeObserver | null = null;
 
     async function initMap() {
-      if (!mapContainerRef.current || mapInstanceRef.current) return;
+      const container = mapContainerRef.current;
+      if (!container || mapInstanceRef.current) return;
 
       const L = (await import('leaflet')).default;
       if (!isMounted || !mapContainerRef.current) return;
+
+      // Clear any stale Leaflet container marker left behind by fast route/StrictMode transitions
+      if ((mapContainerRef.current as any)._leaflet_id) {
+        try {
+          delete (mapContainerRef.current as any)._leaflet_id;
+        } catch {
+          (mapContainerRef.current as any)._leaflet_id = undefined;
+        }
+      }
 
       leafletRef.current = L;
 
@@ -113,8 +156,11 @@ export function ProviderMap({
         shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
       });
 
+      const initLat = Number.isFinite(userLocation.lat) ? userLocation.lat : 19.076;
+      const initLng = Number.isFinite(userLocation.lng) ? userLocation.lng : 72.8777;
+
       const map = L.map(mapContainerRef.current, {
-        center: [userLocation.lat, userLocation.lng],
+        center: [initLat, initLng],
         zoom: 12,
         zoomControl: false,
       });
@@ -140,6 +186,21 @@ export function ProviderMap({
 
       L.control.zoom({ position: 'topright' }).addTo(map);
 
+      if (typeof ResizeObserver !== 'undefined' && mapContainerRef.current) {
+        resizeObserver = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          if (!entry || !mapInstanceRef.current) return;
+          if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+            try {
+              mapInstanceRef.current.invalidateSize({ animate: false });
+            } catch {
+              // Ignore during teardown
+            }
+          }
+        });
+        resizeObserver.observe(mapContainerRef.current);
+      }
+
       mapInstanceRef.current = map;
       setMapLoaded(true);
     }
@@ -148,13 +209,22 @@ export function ProviderMap({
 
     return () => {
       isMounted = false;
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
       markersRef.current.clear();
       if (tileLayerRef.current) {
-        tileLayerRef.current.off();
+        try {
+          tileLayerRef.current.off();
+        } catch {}
         tileLayerRef.current = null;
       }
       if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
+        try {
+          mapInstanceRef.current.stop();
+          mapInstanceRef.current.remove();
+        } catch {}
         mapInstanceRef.current = null;
       }
     };
@@ -206,10 +276,8 @@ export function ProviderMap({
       }).addTo(map);
     }
 
-    map.flyTo([userLocation.lat, userLocation.lng], showUserRadius ? 12.5 : 11.5, {
-      duration: 0.8,
-    });
-  }, [userLocation, radiusKm, showUserRadius, mapLoaded]);
+    safeFocusMap([userLocation.lat, userLocation.lng], showUserRadius ? 12.5 : 11.5, 0.8);
+  }, [userLocation, radiusKm, showUserRadius, mapLoaded, safeFocusMap]);
 
   // Update Provider Markers (only providers with valid coordinates)
   React.useEffect(() => {
@@ -340,25 +408,19 @@ export function ProviderMap({
     const marker = markersRef.current.get(selectedProviderId);
 
     if (provider && mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([provider.latitude!, provider.longitude!], 14, {
-        duration: 1.0,
-      });
+      safeFocusMap([provider.latitude!, provider.longitude!], 14, 1.0);
       if (marker) {
         marker.openPopup();
       }
     }
-  }, [selectedProviderId, mappableProviders, mapLoaded]);
+  }, [selectedProviderId, mappableProviders, mapLoaded, safeFocusMap]);
 
   const handleRecenter = () => {
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([userLocation.lat, userLocation.lng], 12.5, {
-        duration: 0.9,
-      });
-    }
+    safeFocusMap([userLocation.lat, userLocation.lng], 12.5, 0.9);
   };
 
   return (
-    <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md bg-slate-100 dark:bg-slate-900">
+    <div className="relative isolate z-0 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md bg-slate-100 dark:bg-slate-900">
       {/* Map Container */}
       <div ref={mapContainerRef} className={className} />
 
@@ -401,9 +463,7 @@ export function ProviderMap({
               key={loc.slug}
               type="button"
               onClick={() => {
-                if (mapInstanceRef.current) {
-                  mapInstanceRef.current.flyTo([loc.lat, loc.lng], 13.5, { duration: 1.0 });
-                }
+                safeFocusMap([loc.lat, loc.lng], 13.5, 1.0);
                 if (onLocalityChange) {
                   onLocalityChange(loc);
                 }

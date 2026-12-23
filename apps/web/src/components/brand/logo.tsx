@@ -15,13 +15,13 @@ export function Logo({ className = '', isLink = true, size = 'md' }: LogoProps) 
   };
 
   const textSizes = {
-    sm: 'text-lg',
+    sm: 'text-base min-[375px]:text-lg',
     md: 'text-xl',
     lg: 'text-2xl',
   };
 
   const content = (
-    <div className={`flex items-center gap-2.5 select-none ${className}`}>
+    <div className={`flex items-center gap-1.5 min-[375px]:gap-2.5 select-none ${className}`}>
       {/* Calendar-check SVG Badge Icon */}
       <div
         className={`${iconSizes[size]} rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-accent-500 p-[1.5px] shadow-md shadow-brand-500/20 flex items-center justify-center`}

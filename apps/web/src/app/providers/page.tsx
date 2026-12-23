@@ -318,7 +318,12 @@ function ProvidersListContent() {
         if (sortBy !== 'best_match') urlParams.set('sort', sortBy);
         if (page > 1) urlParams.set('page', String(page));
         const nextUrl = urlParams.toString() ? `/providers?${urlParams.toString()}` : '/providers';
-        router.replace(nextUrl, { scroll: false });
+        if (
+          typeof window !== 'undefined' &&
+          `${window.location.pathname}${window.location.search}` !== nextUrl
+        ) {
+          router.replace(nextUrl, { scroll: false });
+        }
 
         const res = await ApiClient.get<{
           items: ProviderItem[];
@@ -331,8 +336,9 @@ function ProvidersListContent() {
         if (!isMounted) return;
 
         if (res.success && res.data) {
-          setProviders(res.data.items || []);
-          setTotalResults(res.data.total ?? res.data.items?.length ?? 0);
+          const items = Array.isArray(res.data.items) ? res.data.items : [];
+          setProviders(items);
+          setTotalResults(res.data.total ?? items.length ?? 0);
           setTotalPages(Math.max(1, res.data.totalPages ?? 1));
         } else {
           setProviders([]);
@@ -397,7 +403,7 @@ function ProvidersListContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
       <Navbar
         currentLocality={currentLocality.name}
@@ -746,21 +752,25 @@ function ProvidersListContent() {
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex items-center gap-2.5">
                           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-sm">
-                            {p.businessName.charAt(0)}
+                            {(p.businessName || 'P').charAt(0).toUpperCase()}
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <h3 className="font-heading font-bold text-slate-900 dark:text-white text-sm">
-                                {p.businessName}
+                              <h3 className="font-heading font-bold text-slate-900 dark:text-white text-sm truncate">
+                                {p.businessName || 'Service Provider'}
                               </h3>
-                              {p.isVerified && <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />}
+                              {p.isVerified && <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
                             </div>
-                            <span className="text-[11px] text-slate-500 flex items-center gap-1">
+                            <span className="text-[11px] text-slate-500 flex items-center gap-1 flex-wrap">
                               <MapPin className="w-3 h-3 text-accent-500 shrink-0" />
-                              <span>{p.address}</span>
-                              {p.distanceKm !== undefined && (
-                                <strong className="text-brand-600 ml-1">({p.distanceKm} km away)</strong>
-                              )}
+                              <span className="truncate">{p.address || p.city || 'Mumbai'}</span>
+                              {p.distanceKm !== undefined &&
+                                p.distanceKm !== null &&
+                                Number.isFinite(Number(p.distanceKm)) && (
+                                  <strong className="text-brand-600 ml-1">
+                                    ({Number(p.distanceKm).toFixed(1)} km away)
+                                  </strong>
+                                )}
                             </span>
                           </div>
                         </div>
@@ -829,7 +839,7 @@ function ProvidersListContent() {
                       <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xl flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center shrink-0">
-                            {selectedProv.businessName.charAt(0)}
+                            {(selectedProv.businessName || 'P').charAt(0).toUpperCase()}
                           </div>
                           <div className="min-w-0 text-left">
                             <h4 className="font-heading font-bold text-xs text-slate-900 dark:text-white truncate">
@@ -920,7 +930,13 @@ function ProvidersListContent() {
                   image={p.avatarUrl || null}
                   isVerified={p.isVerified}
                   isFeatured={p.isFeatured}
-                  distanceKm={p.distanceKm !== undefined ? Number(p.distanceKm.toFixed(1)) : undefined}
+                  distanceKm={
+                    p.distanceKm !== undefined &&
+                    p.distanceKm !== null &&
+                    Number.isFinite(Number(p.distanceKm))
+                      ? Number(Number(p.distanceKm).toFixed(1))
+                      : undefined
+                  }
                 />
               ))}
             </div>
@@ -958,7 +974,7 @@ function ProvidersListContent() {
             type="button"
             onClick={() => setMobileView(mobileView === 'list' ? 'map' : 'list')}
             aria-label={`Switch to ${mobileView === 'list' ? 'map' : 'list'} view`}
-            className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 px-5 py-2.5 rounded-full bg-slate-900/95 dark:bg-brand-600 text-white shadow-elevation-3 backdrop-blur-md border border-white/20 font-extrabold text-xs flex items-center gap-2 active:scale-95 transition-all touch-manipulation"
+            className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[45] px-5 py-2.5 rounded-full bg-slate-900/95 dark:bg-brand-600 text-white shadow-elevation-3 backdrop-blur-md border border-white/20 font-extrabold text-xs flex items-center gap-2 active:scale-95 transition-all touch-manipulation"
           >
             {mobileView === 'list' ? (
               <>

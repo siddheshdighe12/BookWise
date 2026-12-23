@@ -321,29 +321,36 @@ export default function BookingsHubPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
       <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Logo size="sm" />
-            <Badge variant="brand" size="sm" className="hidden sm:inline-flex">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Logo size="sm" className="shrink-0" />
+            <Badge variant="brand" size="sm" className="hidden md:inline-flex shrink-0">
               Bookings Hub
             </Badge>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link href="/providers">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <Link href="/providers" className="hidden md:inline-flex">
+              <Button variant="ghost" size="sm">
                 Find Services
               </Button>
             </Link>
-            <Link href="/messages">
-              <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+            <Link href="/messages" className="hidden md:inline-flex">
+              <Button variant="ghost" size="sm">
                 Messages
               </Button>
             </Link>
-            <Link href="/providers">
+            <Link href="/providers" className="hidden sm:inline-flex">
               <Button variant="primary" size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />}>
                 Book New Service
               </Button>
+            </Link>
+            <Link
+              href="/providers"
+              aria-label="Book new service"
+              className="sm:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-sm shrink-0"
+            >
+              <Plus className="w-4 h-4" />
             </Link>
             <NotificationBell />
             <ThemeToggle />
@@ -360,7 +367,7 @@ export default function BookingsHubPage() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xl flex items-center gap-2.5 text-xs font-bold"
+              className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 p-3.5 sm:p-4 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xl flex items-center gap-2.5 text-xs font-bold max-w-sm sm:max-w-md"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
               <span>{toastMessage}</span>
@@ -507,7 +514,7 @@ export default function BookingsHubPage() {
 
                 {/* Details Row */}
                 <div className="py-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="space-y-1.5">
+                  <div className="space-y-1.5 min-w-0">
                     <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-semibold">
                       <Clock className="w-3.5 h-3.5 text-brand-500 shrink-0" />
                       <span>
@@ -515,8 +522,8 @@ export default function BookingsHubPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-slate-500">
-                      <MapPin className="w-3.5 h-3.5 text-accent-500" />
+                    <div className="flex items-center gap-1.5 text-slate-500 min-w-0">
+                      <MapPin className="w-3.5 h-3.5 text-accent-500 shrink-0" />
                       <span className="truncate">{b.customerAddress}</span>
                     </div>
                   </div>
