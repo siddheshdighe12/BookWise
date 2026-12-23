@@ -598,17 +598,17 @@ export default function HomePage() {
               </div>
               <Link href="/providers">
                 <Button variant="ghost" size="sm" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
-                  Browse all verified providers
+                  View All Providers
                 </Button>
               </Link>
             </div>
 
             {isLoadingProviders ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="flex overflow-x-auto pb-4 snap-x snap-mandatory sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible gap-4 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
                 {[0, 1, 2, 3].map((idx) => (
                   <div
                     key={idx}
-                    className="h-[340px] rounded-2xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse border border-slate-200 dark:border-slate-800"
+                    className="w-[78vw] max-w-[310px] sm:w-auto sm:max-w-none shrink-0 snap-start h-[390px] sm:h-[410px] rounded-3xl bg-slate-200/70 dark:bg-slate-800/70 animate-pulse border border-slate-200 dark:border-slate-800"
                   />
                 ))}
               </div>
@@ -623,7 +623,7 @@ export default function HomePage() {
                   <Button variant="outline" size="sm">Open Provider Directory</Button>
                 </Link>
               </div>
-            ) : featuredProviders.length === 0 ? (
+            ) : featuredProviders.filter((p) => p.isVerified).length === 0 ? (
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center">
                 <ShieldCheck className="w-8 h-8 text-brand-500 mx-auto mb-3" />
                 <p className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
@@ -637,23 +637,32 @@ export default function HomePage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {featuredProviders.map((prov, i) => (
-                  <ProviderPhotoCard
-                    key={prov.id}
-                    id={prov.id}
-                    businessName={prov.businessName}
-                    name={prov.businessName}
-                    categoryName={prov.category?.name || 'Local Service'}
-                    locality={prov.address ? prov.address.split(',')[0] : prov.city || 'Mumbai'}
-                    hourlyRate={prov.hourlyRate}
-                    ratingAverage={prov.ratingAverage || 0}
-                    ratingCount={prov.ratingCount || 0}
-                    bayesianRating={prov.bayesianRating || 0}
-                    image={prov.avatarUrl || null}
-                    isVerified={prov.isVerified}
-                  />
-                ))}
+              <div
+                aria-label="Verified top providers in Mumbai"
+                className="flex overflow-x-auto pb-4 snap-x snap-mandatory sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible gap-4 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0"
+              >
+                {featuredProviders
+                  .filter((prov) => prov.isVerified)
+                  .map((prov) => (
+                    <div
+                      key={prov.id}
+                      className="w-[78vw] max-w-[310px] sm:w-auto sm:max-w-none shrink-0 snap-start h-full"
+                    >
+                      <ProviderPhotoCard
+                        id={prov.id}
+                        businessName={prov.businessName}
+                        name={prov.businessName}
+                        categoryName={prov.category?.name || 'Local Service'}
+                        locality={prov.address ? prov.address.split(',')[0] : prov.city || 'Mumbai'}
+                        hourlyRate={prov.hourlyRate}
+                        ratingAverage={prov.ratingAverage || 0}
+                        ratingCount={prov.ratingCount || 0}
+                        bayesianRating={prov.bayesianRating || 0}
+                        image={prov.avatarUrl || null}
+                        isVerified={prov.isVerified}
+                      />
+                    </div>
+                  ))}
               </div>
             )}
           </div>

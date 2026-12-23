@@ -434,8 +434,8 @@ function ProvidersListContent() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-sm mb-6 space-y-3 sm:space-y-4">
           <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
             {/* Search Input Row with Mobile Filters Trigger */}
-            <div className="flex items-center gap-2 flex-1">
-              <div className="relative flex-1">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <div className="relative flex-1 min-w-0">
                 <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
@@ -654,7 +654,7 @@ function ProvidersListContent() {
         )}
 
         {/* Results Metadata Bar */}
-        <div className="flex items-center justify-between mb-4 px-1 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4 px-1 text-xs">
           <div className="text-slate-600 dark:text-slate-400">
             Showing <strong className="text-slate-900 dark:text-white">{providers.length}</strong>
             {totalResults > providers.length ? ` of ${totalResults}` : ''} verified providers in{' '}
@@ -669,9 +669,9 @@ function ProvidersListContent() {
 
         {/* Content View: Split View vs Full Grid View */}
         {viewMode === 'split' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
             {/* Left 6 cols: Provider Cards List */}
-            <div className={`lg:col-span-6 space-y-4 max-h-[750px] overflow-y-auto pr-0 lg:pr-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 ${mobileView === 'map' ? 'hidden lg:block' : 'block'}`}>
+            <div className={`min-w-0 w-full overflow-x-hidden lg:col-span-6 space-y-4 max-h-[750px] overflow-y-auto pr-0 lg:pr-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 ${mobileView === 'map' ? 'hidden lg:block' : 'block'}`}>
               {loading ? (
                 <div className="space-y-4">
                   {[0, 1, 2].map((idx) => (
@@ -742,53 +742,54 @@ function ProvidersListContent() {
                     <motion.div
                       key={p.id}
                       onMouseEnter={() => setSelectedProviderId(p.id)}
-                      whileHover={{ scale: 1.01 }}
-                      className={`p-4 rounded-2xl border transition-all cursor-pointer ${
+                      className={`w-full max-w-full box-border overflow-hidden p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer lg:hover:-translate-y-0.5 hover:shadow-md ${
                         isSelected
                           ? 'border-brand-600 bg-brand-50/30 dark:bg-brand-950/20 ring-2 ring-brand-400/40 shadow-md'
                           : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-2.5">
+                      <div className="flex items-start justify-between gap-2.5 sm:gap-3 mb-2 min-w-0 w-full">
+                        <div className="flex items-start gap-2.5 flex-1 min-w-0">
                           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-sm">
                             {(p.businessName || 'P').charAt(0).toUpperCase()}
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <h3 className="font-heading font-bold text-slate-900 dark:text-white text-sm truncate">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <h3 className="font-heading font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2 sm:line-clamp-1 break-words [overflow-wrap:anywhere] min-w-0">
                                 {p.businessName || 'Service Provider'}
                               </h3>
                               {p.isVerified && <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
                             </div>
-                            <span className="text-[11px] text-slate-500 flex items-center gap-1 flex-wrap">
-                              <MapPin className="w-3 h-3 text-accent-500 shrink-0" />
-                              <span className="truncate">{p.address || p.city || 'Mumbai'}</span>
-                              {p.distanceKm !== undefined &&
-                                p.distanceKm !== null &&
-                                Number.isFinite(Number(p.distanceKm)) && (
-                                  <strong className="text-brand-600 ml-1">
-                                    ({Number(p.distanceKm).toFixed(1)} km away)
-                                  </strong>
-                                )}
+                            <span className="text-[11px] text-slate-500 flex items-start gap-1 min-w-0 mt-0.5">
+                              <MapPin className="w-3 h-3 text-accent-500 shrink-0 mt-0.5" />
+                              <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                                {p.address || p.city || 'Mumbai'}
+                                {p.distanceKm !== undefined &&
+                                  p.distanceKm !== null &&
+                                  Number.isFinite(Number(p.distanceKm)) && (
+                                    <strong className="text-brand-600 ml-1 whitespace-nowrap">
+                                      ({Number(p.distanceKm).toFixed(1)} km away)
+                                    </strong>
+                                  )}
+                              </span>
                             </span>
                           </div>
                         </div>
 
-                        <div className="text-right shrink-0">
-                          <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                        <div className="text-right shrink-0 pl-1">
+                          <div className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
                             ₹{p.hourlyRate}
                           </div>
-                          <span className="text-[10px] text-slate-400">starting</span>
+                          <span className="block text-[10px] text-slate-400 whitespace-nowrap">starting</span>
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-3">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-3 break-words [overflow-wrap:anywhere]">
                         {p.bio}
                       </p>
 
-                      <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs">
-                        <div className="flex items-center gap-1 font-bold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-lg">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs min-w-0">
+                        <div className="flex items-center gap-1 font-bold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-lg shrink-0">
                           <Star className="w-3.5 h-3.5 fill-amber-500" />
                           {p.ratingCount > 0 ? (
                             <>
@@ -800,8 +801,8 @@ function ProvidersListContent() {
                           )}
                         </div>
 
-                        <Link href={`/providers/${p.id}`}>
-                          <Button variant="primary" size="sm" className="min-h-[44px] sm:min-h-0" rightIcon={<ChevronRight className="w-3.5 h-3.5" />}>
+                        <Link href={`/providers/${p.id}`} className="shrink-0">
+                          <Button variant="primary" size="sm" className="min-h-[44px] sm:min-h-0 whitespace-nowrap" rightIcon={<ChevronRight className="w-3.5 h-3.5" />}>
                             View Slots
                           </Button>
                         </Link>
@@ -836,22 +837,22 @@ function ProvidersListContent() {
                   if (!selectedProv) return null;
                   return (
                     <div className="lg:hidden absolute bottom-3 inset-x-3 z-[1000]">
-                      <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xl flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-full max-w-full box-border overflow-hidden p-3.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xl flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
                           <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center shrink-0">
                             {(selectedProv.businessName || 'P').charAt(0).toUpperCase()}
                           </div>
-                          <div className="min-w-0 text-left">
+                          <div className="min-w-0 flex-1 text-left">
                             <h4 className="font-heading font-bold text-xs text-slate-900 dark:text-white truncate">
                               {selectedProv.businessName}
                             </h4>
                             <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                              <span className="font-bold text-amber-500 flex items-center gap-0.5">
+                              <span className="font-bold text-amber-500 flex items-center gap-0.5 shrink-0">
                                 <Star className="w-3 h-3 fill-amber-500" />
                                 {selectedProv.ratingAverage}
                               </span>
                               <span>•</span>
-                              <span className="font-extrabold text-slate-900 dark:text-white">
+                              <span className="font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
                                 ₹{selectedProv.hourlyRate}/hr
                               </span>
                             </div>

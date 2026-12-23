@@ -2,26 +2,19 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   Home,
   Search,
-  HelpCircle,
-  Briefcase,
   Calendar,
   MessageSquare,
-  ShieldCheck,
-  User,
   LogOut,
-  MapPin,
+  LogIn,
+  UserPlus,
   ChevronRight,
-  ExternalLink,
-  Phone,
-  Sliders,
-  Star,
-  Users,
+  MapPin,
 } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
@@ -35,22 +28,33 @@ interface MobileDrawerProps {
   onOpenLocalityPicker?: () => void;
 }
 
+const PRIMARY_MENU_ITEMS = [
+  { href: '/', label: 'Home', icon: Home, exact: true },
+  { href: '/providers', label: 'Find Services / Explore', icon: Search, exact: false },
+  { href: '/bookings', label: 'My Bookings', icon: Calendar, exact: false },
+  { href: '/messages', label: 'Messages', icon: MessageSquare, exact: false },
+] as const;
+
 export function MobileDrawer({
   isOpen,
   onClose,
   currentLocality = 'All Mumbai',
-  onOpenLocalityPicker,
 }: MobileDrawerProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, isAuthenticated, logout } = useAuthStore();
-  const drawerRef = React.useRef<HTMLDivElement>(null);
+  const closeButtonRef = React.useRef<HTMLButtonElement>(null);
+  const prevPathnameRef = React.useRef(pathname);
 
-  // Close drawer on route change
+  // Close drawer only when route actually changes (never on render-unstable callback identity)
   React.useEffect(() => {
-    onClose();
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      onClose();
+    }
   }, [pathname, onClose]);
 
-  // Handle ESC key and focus trapping
+  // Handle Escape key, background scroll lock, and initial focus when drawer opens
   React.useEffect(() => {
     if (!isOpen) return;
 
@@ -60,16 +64,43 @@ export function MobileDrawer({
       }
     };
 
-    // Prevent body scroll when drawer is open
-    const originalOverflow = document.body.style.overflow;
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
+
     return () => {
-      document.body.style.overflow = originalOverflow;
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);
+
+  const activeMenuHref = React.useMemo(() => {
+    if (!pathname) return null;
+    let bestHref: string | null = null;
+    for (const item of PRIMARY_MENU_ITEMS) {
+      const matches = item.exact
+        ? pathname === item.href
+        : pathname === item.href || pathname.startsWith(`${item.href}/`);
+      if (matches && (!bestHref || item.href.length > bestHref.length)) {
+        bestHref = item.href;
+      }
+    }
+    return bestHref;
+  }, [pathname]);
+
+  const handleSignOut = async () => {
+    await logout();
+    onClose();
+    router.push('/auth/login');
+  };
 
   return (
     <AnimatePresence>
@@ -82,72 +113,94 @@ export function MobileDrawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-sm lg:hidden"
             aria-hidden="true"
           />
 
-          {/* Drawer Panel */}
+          {/* Slide-In Drawer Panel */}
           <motion.div
-            ref={drawerRef}
+            id="mobile-navigation-drawer"
             role="dialog"
             aria-modal="true"
-            aria-label="Navigation Menu"
+            aria-label="Mobile Navigation Menu"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-            className="fixed top-0 bottom-0 right-0 z-50 w-full max-w-xs sm:max-w-sm bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between overflow-y-auto lg:hidden pt-safe pb-safe"
+            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+            className="fixed top-0 bottom-0 right-0 z-[70] w-full max-w-xs sm:max-w-sm bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col justify-between overflow-y-auto lg:hidden pt-safe pb-safe"
           >
-            {/* Drawer Header */}
             <div>
-              <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800">
-                <Logo size="sm" />
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800">
+                <div onClick={onClose}>
+                  <Logo size="sm" />
+                </div>
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
-                  aria-label="Close menu"
-                  className="touch-target-min p-2 rounded-xl text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  aria-label="Close navigation menu"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* User Account Snippet or Sign In Banner */}
-              <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30">
+              {/* Account Status Summary */}
+              <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40">
                 {isAuthenticated && user ? (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-2xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm shrink-0">
                         {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                       </div>
-                      <div className="leading-tight">
-                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[150px]">
+                      <div className="leading-tight min-w-0">
+                        <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
                           {user.name}
                         </div>
-                        <div className="text-xs text-slate-400 truncate max-w-[150px]">{user.email}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          {user.email}
+                        </div>
                       </div>
                     </div>
                     <Badge
-                      variant={user.role === 'PROVIDER' ? 'warning' : user.role === 'ADMIN' ? 'destructive' : 'brand'}
+                      variant={
+                        user.role === 'PROVIDER'
+                          ? 'warning'
+                          : user.role === 'ADMIN'
+                          ? 'destructive'
+                          : 'brand'
+                      }
                       size="sm"
+                      className="shrink-0"
                     >
                       {user.role}
                     </Badge>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                      Welcome to Bookwise Mumbai
+                  <div className="space-y-2.5">
+                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      Sign in to manage bookings and messages
                     </div>
                     <div className="flex items-center gap-2">
                       <Link href="/auth/login" className="flex-1" onClick={onClose}>
-                        <Button variant="outline" size="sm" className="w-full min-h-[44px]">
-                          Sign in
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full min-h-[44px]"
+                          leftIcon={<LogIn className="w-4 h-4" />}
+                        >
+                          Login
                         </Button>
                       </Link>
                       <Link href="/auth/signup" className="flex-1" onClick={onClose}>
-                        <Button variant="primary" size="sm" className="w-full min-h-[44px]">
-                          Get started
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="w-full min-h-[44px]"
+                          leftIcon={<UserPlus className="w-4 h-4" />}
+                        >
+                          Sign Up
                         </Button>
                       </Link>
                     </div>
@@ -155,166 +208,65 @@ export function MobileDrawer({
                 )}
               </div>
 
-              {/* Primary Navigation Links */}
-              <div className="p-3 space-y-1">
-                <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Explore Services
-                </div>
-
-                <Link
-                  href="/"
-                  onClick={onClose}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-colors min-h-[44px] ${
-                    pathname === '/'
-                      ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Home className="w-4 h-4 text-brand-500" />
-                    <span>Home & Categories</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                </Link>
-
-                <Link
-                  href="/providers"
-                  onClick={onClose}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-colors min-h-[44px] ${
-                    pathname?.startsWith('/providers')
-                      ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Search className="w-4 h-4 text-brand-500" />
-                    <span>Find Providers & Map</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                </Link>
-
-                <Link
-                  href="/#how-it-works"
-                  onClick={onClose}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors min-h-[44px]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <HelpCircle className="w-4 h-4 text-brand-500" />
-                    <span>How Bookwise Works</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                </Link>
-
-                {/* Role Specific Section */}
-                {user?.role === 'PROVIDER' && (
-                  <>
-                    <div className="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Provider Portal
-                    </div>
+              {/* Primary Navigation Menu */}
+              <nav aria-label="Mobile menu items" className="p-3 space-y-1.5">
+                {PRIMARY_MENU_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeMenuHref === item.href;
+                  return (
                     <Link
-                      href="/dashboard/provider"
+                      key={item.href}
+                      href={item.href}
                       onClick={onClose}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]"
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold transition-colors min-h-[48px] ${
+                        isActive
+                          ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border border-brand-200/70 dark:border-brand-800/60'
+                          : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <Briefcase className="w-4 h-4 text-amber-500" />
-                        <span>Provider Hub & Earnings</span>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
                       </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                      <ChevronRight
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive ? 'text-brand-500' : 'text-slate-400'
+                        }`}
+                      />
                     </Link>
-                  </>
-                )}
-
-                {user?.role === 'ADMIN' && (
-                  <>
-                    <div className="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Administration
-                    </div>
-                    <Link
-                      href="/dashboard/admin"
-                      onClick={onClose}
-                      className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Sliders className="w-4 h-4 text-rose-500" />
-                        <span>Admin Panel & Verification</span>
-                      </div>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                    </Link>
-                  </>
-                )}
+                  );
+                })}
 
                 {isAuthenticated && user && (
-                  <Link
-                    href="/profile"
-                    onClick={onClose}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-colors min-h-[44px] ${
-                      pathname === '/profile'
-                        ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors min-h-[48px] mt-2 border border-rose-200/70 dark:border-rose-900/40"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <User className="w-4 h-4 text-brand-500" />
-                      <span>My Profile</span>
+                    <div className="flex items-center gap-3">
+                      <LogOut className="w-4 h-4 shrink-0" />
+                      <span>Sign Out</span>
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                  </Link>
+                    <ChevronRight className="w-4 h-4 shrink-0 opacity-70" />
+                  </button>
                 )}
-
-                {/* Secondary Links */}
-                <div className="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Partnership & Support
-                </div>
-
-                <Link
-                  href="/auth/signup?role=PROVIDER"
-                  onClick={onClose}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[44px]"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Briefcase className="w-4 h-4 text-emerald-500" />
-                    <span>Become a Provider in Mumbai</span>
-                  </div>
-                  <Badge variant="warning" size="sm">Earn ₹35k+</Badge>
-                </Link>
-
-                <div className="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/60 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                  <div className="font-bold flex items-center gap-1.5 text-slate-900 dark:text-white">
-                    <MapPin className="w-3.5 h-3.5 text-accent-500" />
-                    <span>Current Area: {currentLocality}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-tight">
-                    Covering 18 localities in Mumbai & MMR with zero double-booking guarantee.
-                  </p>
-                </div>
-              </div>
+              </nav>
             </div>
 
-            {/* Drawer Footer */}
-            <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="flex items-center gap-1">
-                  <Phone className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Support: +91 22 4000 5678</span>
+            {/* Footer Locality Summary */}
+            <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+                  <MapPin className="w-3.5 h-3.5 text-accent-500 shrink-0" />
+                  <span>{currentLocality}</span>
                 </span>
-                <span className="font-bold">₹ INR (IST)</span>
+                <span className="font-bold">₹ INR &bull; IST</span>
               </div>
-
-              {isAuthenticated && user && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    logout();
-                    onClose();
-                  }}
-                  className="w-full min-h-[44px] text-rose-600 border-rose-200 dark:border-rose-900/40 hover:bg-rose-50 dark:hover:bg-rose-950/40"
-                  leftIcon={<LogOut className="w-4 h-4" />}
-                >
-                  Sign Out
-                </Button>
-              )}
             </div>
           </motion.div>
         </>
@@ -322,4 +274,3 @@ export function MobileDrawer({
     </AnimatePresence>
   );
 }
-

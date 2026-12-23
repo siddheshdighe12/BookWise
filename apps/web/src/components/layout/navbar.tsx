@@ -41,6 +41,10 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
   const [userDropdownOpen, setUserDropdownOpen] = React.useState(false);
   const [areaSearchQuery, setAreaSearchQuery] = React.useState('');
 
+  const closeMobileDrawer = React.useCallback(() => {
+    setMobileDrawerOpen(false);
+  }, []);
+
   React.useEffect(() => {
     checkSession();
   }, [checkSession]);
@@ -100,8 +104,22 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
 
   const navLinks = getNavLinks();
 
+  const activeDesktopNavHref = React.useMemo(() => {
+    if (!pathname) return null;
+    let best: string | null = null;
+    for (const link of navLinks) {
+      if (link.href.startsWith('/#')) continue;
+      const matches = pathname === link.href || (link.href !== '/' && pathname.startsWith(`${link.href}/`));
+      if (matches && (!best || link.href.length > best.length)) {
+        best = link.href;
+      }
+    }
+    return best;
+  }, [navLinks, pathname]);
+
   return (
-    <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/70 dark:border-slate-800/70 transition-colors">
+    <>
+      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/70 dark:border-slate-800/70 transition-colors">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
         {/* Brand Logo & Single Location Selector */}
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
@@ -207,7 +225,7 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
         {/* Desktop Role-Aware Navigation Links (Preserved strictly for desktop >= 1024px) */}
         <nav className="hidden lg:flex items-center gap-1 lg:gap-1.5">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(`${link.href}/`));
+            const isActive = activeDesktopNavHref === link.href;
             return (
               <Link key={link.href} href={link.href}>
                 <span
@@ -342,22 +360,28 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
           <button
             type="button"
             aria-expanded={mobileDrawerOpen}
-            aria-label="Toggle navigation drawer"
-            onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={mobileDrawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => {
+              setLocalityDropdownOpen(false);
+              setUserDropdownOpen(false);
+              setMobileDrawerOpen((prev) => !prev);
+            }}
             className="lg:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 sm:w-11 sm:h-11 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none shrink-0"
           >
             {mobileDrawerOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
+      </header>
 
-      {/* Slide-In Mobile Drawer */}
+      {/* Slide-In Mobile Drawer rendered outside backdrop-blur header so fixed positioning covers full viewport */}
       <MobileDrawer
         isOpen={mobileDrawerOpen}
-        onClose={() => setMobileDrawerOpen(false)}
+        onClose={closeMobileDrawer}
         currentLocality={currentLocality}
         onOpenLocalityPicker={() => setLocalityDropdownOpen(true)}
       />
-    </header>
+    </>
   );
 }

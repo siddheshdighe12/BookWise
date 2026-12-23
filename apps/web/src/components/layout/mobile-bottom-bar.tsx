@@ -22,6 +22,14 @@ import {
 import { useAuthStore } from '@/stores/authStore';
 import { ApiClient } from '@/lib/api';
 
+interface BottomBarTab {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  exact?: boolean;
+  hasBadge?: boolean;
+}
+
 export function MobileBottomBar() {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuthStore();
@@ -81,7 +89,7 @@ export function MobileBottomBar() {
   }
 
   // 4 Role-Aware Tab Configurations
-  const getTabs = () => {
+  const getTabs = (): BottomBarTab[] => {
     if (!isAuthenticated || !user) {
       return [
         { href: '/', label: 'Home', icon: Home, exact: true },
@@ -93,35 +101,49 @@ export function MobileBottomBar() {
 
     if (user.role === 'ADMIN') {
       return [
-        { href: '/dashboard/admin', label: 'Overview', icon: Sliders, exact: true },
-        { href: '/providers', label: 'Providers', icon: Briefcase },
-        { href: '/bookings', label: 'Bookings', icon: Calendar },
-        { href: '/messages', label: 'Messages', icon: MessageSquare, hasBadge: unreadCount > 0 },
-        { href: '/dashboard/admin', label: 'More', icon: MoreHorizontal },
+        { href: '/dashboard/admin', label: 'Overview', icon: Sliders, exact: false },
+        { href: '/providers', label: 'Providers', icon: Briefcase, exact: false },
+        { href: '/bookings', label: 'Bookings', icon: Calendar, exact: false },
+        { href: '/messages', label: 'Messages', icon: MessageSquare, exact: false, hasBadge: unreadCount > 0 },
+        { href: '/profile', label: 'Profile', icon: User, exact: false },
       ];
     }
 
     if (user.role === 'PROVIDER') {
       return [
-        { href: '/dashboard/provider', label: 'Dashboard', icon: LayoutDashboard },
-        { href: '/bookings', label: 'Bookings', icon: Calendar },
-        { href: '/messages', label: 'Messages', icon: MessageSquare, hasBadge: unreadCount > 0 },
-        { href: '/providers', label: 'Explore', icon: Search },
-        { href: '/dashboard/provider', label: 'Profile', icon: User },
+        { href: '/dashboard/provider', label: 'Dashboard', icon: LayoutDashboard, exact: false },
+        { href: '/bookings', label: 'Bookings', icon: Calendar, exact: false },
+        { href: '/messages', label: 'Messages', icon: MessageSquare, exact: false, hasBadge: unreadCount > 0 },
+        { href: '/providers', label: 'Explore', icon: Search, exact: false },
       ];
     }
 
     // Default: Customer
     return [
       { href: '/', label: 'Home', icon: Home, exact: true },
-      { href: '/providers', label: 'Search', icon: Search },
-      { href: '/bookings', label: 'Bookings', icon: Calendar },
-      { href: '/messages', label: 'Messages', icon: MessageSquare, hasBadge: unreadCount > 0 },
-      { href: '/profile', label: 'Profile', icon: User },
+      { href: '/providers', label: 'Search', icon: Search, exact: false },
+      { href: '/bookings', label: 'Bookings', icon: Calendar, exact: false },
+      { href: '/messages', label: 'Messages', icon: MessageSquare, exact: false, hasBadge: unreadCount > 0 },
+      { href: '/profile', label: 'Profile', icon: User, exact: false },
     ];
   };
 
   const tabs = getTabs();
+
+  const activeTabHref = (() => {
+    if (!pathname) return null;
+    let bestHref: string | null = null;
+    for (const tab of tabs) {
+      if (tab.href.startsWith('/#')) continue;
+      const matches = tab.exact
+        ? pathname === tab.href
+        : pathname === tab.href || (tab.href !== '/' && pathname.startsWith(`${tab.href}/`));
+      if (matches && (!bestHref || tab.href.length > bestHref.length)) {
+        bestHref = tab.href;
+      }
+    }
+    return bestHref;
+  })();
 
   return (
     <nav
@@ -134,9 +156,7 @@ export function MobileBottomBar() {
     >
       <div className="flex items-center justify-around max-w-md mx-auto gap-0.5">
         {tabs.map((tab) => {
-          const isActive = tab.exact
-            ? pathname === tab.href
-            : pathname === tab.href || (tab.href !== '/' && pathname.startsWith(tab.href + '/'));
+          const isActive = activeTabHref === tab.href;
 
           const IconComponent = tab.icon;
 

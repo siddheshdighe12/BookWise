@@ -92,7 +92,7 @@ export function ProviderPhotoCard({
             ? 'transform 0.12s ease-out, box-shadow 0.3s ease-out'
             : 'transform 0.5s ease-out, box-shadow 0.3s ease-out',
         }}
-        className="relative h-[390px] sm:h-[410px] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800/80 bg-slate-900 shadow-lg group-hover:shadow-[0_12px_36px_rgba(99,102,241,0.25)] group-hover:border-brand-500/60 transition-all active:scale-[0.98] touch-manipulation"
+        className="relative w-full max-w-full box-border h-[390px] sm:h-[410px] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800/80 bg-slate-900 shadow-lg group-hover:shadow-[0_12px_36px_rgba(99,102,241,0.25)] group-hover:border-brand-500/60 transition-all active:scale-[0.98] touch-manipulation"
       >
         {/* Cover Photo or Neutral BookWise Branded Placeholder */}
         {isRenderableImageUrl && !imgError ? (
@@ -133,20 +133,20 @@ export function ProviderPhotoCard({
         {/* Content Layer */}
         <div className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-between text-white">
           {/* Top Bar: Category Chip + Hourly Rate Pill */}
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex flex-col gap-1.5 items-start">
-              <span className="px-3 py-1 rounded-xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 text-xs font-bold text-white shadow-sm">
+          <div className="flex items-start justify-between gap-2 min-w-0">
+            <div className="flex flex-col gap-1.5 items-start min-w-0 flex-1">
+              <span className="max-w-full truncate px-3 py-1 rounded-xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 text-xs font-bold text-white shadow-sm">
                 {categoryName}
               </span>
               {isFeatured && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/30 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200">
-                  <Award className="w-3 h-3 text-amber-300" /> Top Rated
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/30 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 whitespace-nowrap">
+                  <Award className="w-3 h-3 text-amber-300 shrink-0" /> Top Rated
                 </span>
               )}
             </div>
 
-            <div className="px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/20 text-xs font-extrabold text-brand-300 shadow-md">
-              ₹{hourlyRate}/hr
+            <div className="px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/20 text-xs font-extrabold text-brand-300 shadow-md whitespace-nowrap shrink-0">
+              ₹{safeHourlyRate}/hr
             </div>
           </div>
 
@@ -177,15 +177,15 @@ export function ProviderPhotoCard({
             </div>
 
             {/* Locality & Distance */}
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <span className="flex items-center gap-1">
+            <div className="flex items-center gap-2 text-xs text-slate-300 min-w-0">
+              <span className="flex items-center gap-1 min-w-0 flex-1">
                 <MapPin className="w-3.5 h-3.5 text-accent-400 shrink-0" />
                 <span className="truncate">{locality}</span>
               </span>
               {distanceKm !== undefined && (
                 <>
-                  <span>&bull;</span>
-                  <span className="text-slate-400 font-mono text-[11px]">{distanceKm} km away</span>
+                  <span className="shrink-0">&bull;</span>
+                  <span className="text-slate-400 font-mono text-[11px] whitespace-nowrap shrink-0">{distanceKm} km away</span>
                 </>
               )}
             </div>
