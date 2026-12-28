@@ -19,7 +19,7 @@ export async function acquireProviderBookingLock(
   await tx.$queryRaw`
     SELECT pg_advisory_xact_lock(
       hashtextextended(${providerId}, 0)
-    )
+    )::text
   `;
 }
 
