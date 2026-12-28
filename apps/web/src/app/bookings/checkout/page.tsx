@@ -310,7 +310,7 @@ function BookingCheckoutContent() {
             <Logo size="sm" className="shrink-0" />
             <span className="text-xs font-bold text-slate-400 hidden md:inline">&bull;</span>
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 hidden md:inline truncate">
-              Zero-Conflict Checkout
+              Booking Checkout
             </span>
           </div>
 
@@ -339,7 +339,7 @@ function BookingCheckoutContent() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 w-full">
         {/* Mobile Back Header & Desktop Breadcrumbs */}
         <MobileBackHeader
-          title="Zero-Conflict Checkout"
+          title="Confirm Your Booking"
           subtitle={`${activeService.title} • ${provider.businessName}`}
           fallbackHref={`/providers/${provider.id}`}
           breadcrumbs={[
@@ -382,7 +382,7 @@ function BookingCheckoutContent() {
                 3
               </div>
               <span className="text-[10px] sm:text-[11px] font-medium text-slate-400">
-                Guaranteed Visit
+                Confirmed Visit
               </span>
             </div>
           </div>
@@ -393,7 +393,7 @@ function BookingCheckoutContent() {
             Confirm Your Service Booking
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Your appointment slot is temporarily reserved. Complete address details below to guarantee your booking.
+            Your appointment slot is temporarily reserved. Complete your address details below to confirm your booking.
           </p>
         </div>
 
@@ -612,15 +612,15 @@ function BookingCheckoutContent() {
               </div>
             </Card>
 
-            {/* Guarantees Box */}
+            {/* Booking Protection Info */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-xs space-y-2">
               <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
                 <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Zero Double-Booking Guarantee (GiST Locking)</span>
+                <span>No Double Bookings</span>
               </div>
               <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-brand-500 shrink-0" />
-                <span>30-Day Workmanship Warranty</span>
+                <span>Transparent Upfront Pricing</span>
               </div>
             </div>
           </div>

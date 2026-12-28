@@ -49,49 +49,17 @@ export function RazorpayCheckoutModal({
   const [processing, setProcessing] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
+  // Live Razorpay checkout.js integration is not yet implemented; never allow client-side
+  // fake payment submission even if a public env var is flipped.
+  const onlinePaymentsEnabled = false;
+
   if (!isOpen) return null;
 
   const handleProcessPayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    setProcessing(true);
-    setErrorMsg(null);
-
-    try {
-      // 1. Create order
-      const orderRes = await ApiClient.post<any>('/payments/create-order', {
-        bookingId,
-      });
-
-      const orderId = orderRes.data?.orderId || `order_bw_${Date.now()}`;
-      const paymentId = `pay_bw_${Date.now()}_${Math.floor(Math.random() * 900 + 100)}`;
-      const signature = `demo_sig_${Date.now()}`;
-
-      // 2. Verify payment
-      const verifyRes = await ApiClient.post<any>('/payments/verify', {
-        bookingId,
-        razorpayOrderId: orderId,
-        razorpayPaymentId: paymentId,
-        razorpaySignature: signature,
-      });
-
-      if (verifyRes.success && verifyRes.data) {
-        onPaymentSuccess({
-          orderId,
-          paymentId,
-          amount,
-          invoiceNumber: verifyRes.data.invoiceNumber,
-        });
-      } else {
-        setErrorMsg(
-          verifyRes.error?.message ||
-            'Payment verification failed or online payments are not enabled yet.'
-        );
-      }
-    } catch {
-      setErrorMsg('Unable to verify payment right now. Please try again later.');
-    } finally {
-      setProcessing(false);
-    }
+    setErrorMsg(
+      'Online payments are not active yet. Please pay the provider directly at the time of service.'
+    );
   };
 
   return (
@@ -266,6 +234,12 @@ export function RazorpayCheckoutModal({
           )}
 
           {/* Footer CTA */}
+          {!onlinePaymentsEnabled && (
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs text-amber-800 dark:text-amber-300 font-medium">
+              Online payments are not active yet. Please complete payment directly with your provider at the time of service.
+            </div>
+          )}
+
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-start gap-2">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -279,15 +253,19 @@ export function RazorpayCheckoutModal({
               variant="primary"
               size="lg"
               className="w-full min-h-[48px] bg-[#0C2340] hover:bg-[#15345d] text-white touch-manipulation"
-              disabled={processing}
+              disabled={processing || !onlinePaymentsEnabled}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
-              {processing ? 'Verifying with Razorpay...' : `Pay ₹${amount} Securely`}
+              {!onlinePaymentsEnabled
+                ? 'Online Payment Not Enabled Yet'
+                : processing
+                ? 'Verifying with Razorpay...'
+                : `Pay ₹${amount} Securely`}
             </Button>
 
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400 mt-2.5">
               <Lock className="w-3 h-3 text-emerald-500" />
-              <span>256-bit SSL Encrypted &bull; Verified via Razorpay HMAC SHA256</span>
+              <span>Secure checkout powered by Razorpay</span>
             </div>
           </div>
         </form>

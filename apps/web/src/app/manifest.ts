@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Bookwise | Local Services Booking Platform',
     short_name: 'Bookwise',
     description:
-      'Book verified local service professionals in Mumbai with upfront transparent pricing and guaranteed time slots.',
+      'Book verified local service professionals in Mumbai with upfront transparent pricing and reserved time slots.',
     start_url: '/',
     display: 'standalone',
     background_color: '#0B0F17',

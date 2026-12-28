@@ -150,7 +150,7 @@ export function SlotPicker({
               Select Date & Time Slot
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Live zero-conflict availability engine &bull; IST (+05:30)
+              Live schedule availability &bull; IST
             </p>
           </div>
         </div>
@@ -316,7 +316,7 @@ export function SlotPicker({
                   Selected: {selectedDate} at {selectedSlot.startTime} – {selectedSlot.endTime}
                 </div>
                 <div className="text-[11px] text-brand-700 dark:text-brand-300">
-                  Zero double-booking guaranteed by PostGIS GiST exclusion
+                  Your appointment time is reserved exclusively for you.
                 </div>
               </div>
             </div>

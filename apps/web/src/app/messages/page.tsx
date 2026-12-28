@@ -530,7 +530,7 @@ function MessagesPageContent() {
               {/* Reconnection / Error Banners */}
               {!isSocketConnected && (
                 <div className="px-4 py-1.5 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/50 text-[11px] font-semibold text-amber-700 dark:text-amber-300 text-center">
-                  Reconnecting live chat... Messages can still be sent via secure API.
+                  Reconnecting live chat... You can still send messages normally.
                 </div>
               )}
               {messagesError && (

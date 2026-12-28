@@ -1,6 +1,34 @@
 import { ApiResponse } from '@bookwise/shared';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+function resolveApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+
+  // In production browser deployments (e.g. Vercel -> Render), route REST API requests through
+  // the frontend's first-party /api/v1 rewrite proxy so refreshToken cookies remain first-party
+  // for Safari ITP and strict privacy browsers unless explicitly opted out.
+  if (typeof window !== 'undefined') {
+    if (configured.startsWith('/')) {
+      return configured.replace(/\/+$/, '');
+    }
+    if (process.env.NEXT_PUBLIC_USE_API_PROXY === 'true') {
+      return '/api/v1';
+    }
+    const hostname = window.location?.hostname;
+    if (
+      process.env.NODE_ENV === 'production' &&
+      hostname &&
+      hostname !== 'localhost' &&
+      hostname !== '127.0.0.1' &&
+      process.env.NEXT_PUBLIC_USE_API_PROXY !== 'false'
+    ) {
+      return '/api/v1';
+    }
+  }
+
+  return configured;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export interface RefreshResult {
   token: string | null;

@@ -21,6 +21,23 @@ const nextConfig = (phase) => ({
       },
     ],
   },
+  async rewrites() {
+    const proxyOriginRaw =
+      process.env.API_PROXY_TARGET ||
+      (process.env.NEXT_PUBLIC_API_URL?.startsWith('http')
+        ? process.env.NEXT_PUBLIC_API_URL.replace(/\/api\/v1\/?$/, '')
+        : '');
+    const proxyOrigin = proxyOriginRaw.trim().replace(/\/+$/, '');
+    if (!proxyOrigin) {
+      return [];
+    }
+    return [
+      {
+        source: '/api/v1/:path*',
+        destination: `${proxyOrigin}/api/v1/:path*`,
+      },
+    ];
+  },
 });
 
 export default nextConfig;

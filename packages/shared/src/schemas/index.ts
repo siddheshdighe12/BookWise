@@ -127,6 +127,7 @@ export const AvailabilityQuerySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
   serviceId: z.string().uuid().optional(),
   durationMinutes: z.coerce.number().int().min(15).max(720).optional(),
+  excludeBookingId: z.string().uuid().optional(),
 });
 
 // -----------------------------------------------------------------------------

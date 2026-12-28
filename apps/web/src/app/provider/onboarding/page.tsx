@@ -154,7 +154,7 @@ export default function ProviderOnboardingPage() {
     }
 
     if (!categoryId || categories.length === 0) {
-      errors.categoryId = 'Please select a valid service category initialized in the database.';
+      errors.categoryId = 'Please select a valid service category.';
     }
 
     const rateNum = Number(hourlyRate);
@@ -401,9 +401,9 @@ export default function ProviderOnboardingPage() {
                     className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all outline-none appearance-none disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {loadingCategories ? (
-                      <option value="">Loading service categories from database...</option>
+                      <option value="">Loading service categories...</option>
                     ) : categories.length === 0 ? (
-                      <option value="">-- No categories initialized in database --</option>
+                      <option value="">-- No service categories available --</option>
                     ) : (
                       categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>

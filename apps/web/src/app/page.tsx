@@ -88,7 +88,7 @@ export default function HomePage() {
           setFeaturedProviders([]);
           setProvidersError(
             res.error?.code === 'DATABASE_UNAVAILABLE'
-              ? 'Our provider directory is temporarily waking up. Please try again in a moment.'
+              ? 'Provider listings are temporarily unavailable. Please try again in a few moments.'
               : res.error?.message || 'Unable to load verified providers right now.'
           );
         }
@@ -225,7 +225,7 @@ export default function HomePage() {
     },
     {
       slug: 'plumbers',
-      title: 'Certified Plumbers',
+      title: 'Skilled Plumbers',
       desc: 'High-rise pressure valves, geyser fittings, drain unclogging, and sanitary upgrades.',
       icon: Wrench,
       image: '/categories/plumbers.jpg',
@@ -332,7 +332,7 @@ export default function HomePage() {
               <div className="flex items-center gap-2">
                 <Sparkles className="w-4 h-4 shrink-0" />
                 <span>
-                  <strong>Welcome to Bookwise Mumbai!</strong> Select your locality above or search for services below. All prices upfront with guaranteed time slots.
+                  <strong>Welcome to Bookwise Mumbai!</strong> Select your locality above or search for services below. All prices upfront with reserved time slots.
                 </span>
               </div>
               <button
@@ -367,8 +367,8 @@ export default function HomePage() {
 
           {/* Subtitle */}
           <p className="mt-4 sm:mt-5 text-sm sm:text-lg lg:text-xl text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            From master electricians & certified plumbers to CBSE tutors, custom tailors,
-            and daily tiffin dabbas. Guaranteed appointment slots, real customer ratings, and transparent upfront prices.
+            From master electricians & skilled plumbers to CBSE tutors, custom tailors,
+            and daily tiffin dabbas. Reserved appointment slots, real customer ratings, and transparent upfront prices.
           </p>
 
           {/* Prominent 3-Part Search Bar ("Service" + "Area in Mumbai" + "Date") */}
@@ -515,7 +515,7 @@ export default function HomePage() {
               >
                 100%
               </span>
-              <p className="text-[11px] text-slate-500 mt-0.5">Guaranteed slot reservations</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">Exclusive slot reservations</p>
             </div>
           </div>
         </section>
@@ -538,7 +538,7 @@ export default function HomePage() {
                 Expertise for every corner of your home & life
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Verified background checks, real customer ratings, and standardized upfront hourly rates.
+                Admin-reviewed local categories, real customer ratings, and transparent upfront hourly rates.
               </p>
             </div>
             <Link href="/providers">
@@ -593,7 +593,7 @@ export default function HomePage() {
                   Meet Top Providers in Mumbai
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                  Ready to book with instant guaranteed slot reservations.
+                  Ready to book with reserved appointment slots.
                 </p>
               </div>
               <Link href="/providers">
@@ -701,8 +701,8 @@ export default function HomePage() {
                 Are you an experienced electrician, tutor, or artisan in Mumbai?
               </h2>
               <p className="mt-4 text-xs sm:text-sm text-brand-100 leading-relaxed">
-                Join over 60+ verified local professionals. Stop losing bookings to chaotic phone calls.
-                Receive guaranteed slot bookings, direct UPI payouts, and verified customer reviews.
+                Join verified local professionals in Mumbai. Stop losing bookings to chaotic phone calls.
+                Receive confirmed slot bookings, manage your schedule online, and collect verified customer reviews.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <Magnetic strength={10} className="w-full sm:w-auto">

@@ -1,6 +1,27 @@
 export const IST_TIME_ZONE = 'Asia/Kolkata';
 
 /**
+ * Returns the calendar date ("YYYY-MM-DD") in Asia/Kolkata without UTC day-shift bugs.
+ */
+export function getIstDateString(input?: string | Date): string {
+  const d = input ? new Date(input) : new Date();
+  if (Number.isNaN(d.getTime())) {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: IST_TIME_ZONE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  }
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: IST_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
+/**
  * Converts an IST calendar date ("YYYY-MM-DD") and 24-hour time ("HH:MM")
  * into a UTC ISO 8601 timestamp string ending in "Z".
  */

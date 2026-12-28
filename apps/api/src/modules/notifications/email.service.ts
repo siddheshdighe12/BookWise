@@ -4,6 +4,8 @@
  * appointment confirmations, reminders, cancellations, and chat alerts.
  */
 
+import { env } from '../../config/env';
+
 export interface EmailPayload {
   to: string;
   subject: string;
@@ -12,8 +14,29 @@ export interface EmailPayload {
   metadata?: Record<string, any>;
 }
 
-// In-memory sent email history for testing & preview inspection
-const emailHistory: (EmailPayload & { id: string; sentAt: Date })[] = [];
+export interface EmailDispatchResult {
+  success: boolean;
+  delivered: boolean;
+  reason?: string;
+  messageId: string;
+}
+
+export function getEmailClientBaseUrl(): string {
+  const configured = env.CLIENT_URL?.trim().replace(/\/+$/, '');
+  if (configured) {
+    return configured;
+  }
+  return process.env.NODE_ENV === 'production' ? '' : 'http://localhost:3000';
+}
+
+function buildAppLink(path: string): string {
+  const base = getEmailClientBaseUrl();
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return base ? `${base}${normalizedPath}` : normalizedPath;
+}
+
+// In-memory email preview history for local testing & admin preview inspection (non-production)
+const emailHistory: (EmailPayload & { id: string; sentAt: Date; delivered: boolean })[] = [];
 
 export function getEmailHistory() {
   return emailHistory;
@@ -24,14 +47,16 @@ export function clearEmailHistory() {
 }
 
 /**
- * Core send helper. In development / test environment, logs cleanly and records in history.
+ * Core send helper. No live email transport (SMTP / Resend / SendGrid) is configured yet,
+ * so this reports delivery as unconfigured rather than claiming live delivery succeeded.
  */
-export async function sendEmail(payload: EmailPayload): Promise<{ success: boolean; messageId: string }> {
+export async function sendEmail(payload: EmailPayload): Promise<EmailDispatchResult> {
   const messageId = `msg_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
   const record = {
     ...payload,
     id: messageId,
     sentAt: new Date(),
+    delivered: false,
   };
 
   emailHistory.unshift(record);
@@ -39,14 +64,16 @@ export async function sendEmail(payload: EmailPayload): Promise<{ success: boole
     emailHistory.pop();
   }
 
-  console.log(`\n================== [BOOKWISE EMAIL DISPATCH] ==================`);
-  console.log(`ID:      ${messageId}`);
-  console.log(`TO:      ${payload.to}`);
-  console.log(`SUBJECT: ${payload.subject}`);
-  console.log(`TEXT:    ${payload.text.slice(0, 150)}...`);
-  console.log(`===============================================================\n`);
+  console.warn(
+    `[BOOKWISE EMAIL UNCONFIGURED] Skipping external send (${messageId}) -> ${payload.subject}`
+  );
 
-  return { success: true, messageId };
+  return {
+    success: false,
+    delivered: false,
+    reason: 'EMAIL_PROVIDER_NOT_CONFIGURED',
+    messageId,
+  };
 }
 
 /**
@@ -129,9 +156,12 @@ export async function sendBookingConfirmationEmail(params: {
   customerAddress: string;
   totalAmount: number;
   bookingId: string;
+  isPaid?: boolean;
 }) {
   const istTime = formatIST(params.startTs);
   const subject = `Booking Confirmed: ${params.serviceTitle} (#${params.bookingNumber})`;
+  const paymentLabel = params.isPaid ? 'Amount Paid' : 'Service Total (Pay on Service)';
+  const paymentStatusNote = params.isPaid ? 'Paid online' : 'Payment due at service';
 
   const body = `
     <h2 style="font-size: 20px; margin-top: 0; color: #0F172A;">Hello ${params.customerName},</h2>
@@ -159,8 +189,8 @@ export async function sendBookingConfirmationEmail(params: {
         <span class="card-value">${params.customerAddress}</span>
       </div>
       <div class="card-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1;">
-        <span class="card-label">Total Amount Paid</span>
-        <span class="card-value" style="color: #4F46E5; font-size: 16px;">₹${params.totalAmount.toLocaleString('en-IN')} (incl. GST)</span>
+        <span class="card-label">${paymentLabel}</span>
+        <span class="card-value" style="color: #4F46E5; font-size: 16px;">₹${params.totalAmount.toLocaleString('en-IN')} (${paymentStatusNote})</span>
       </div>
     </div>
 
@@ -174,9 +204,9 @@ export async function sendBookingConfirmationEmail(params: {
     subject,
     html: wrapHtmlTemplate('Booking Confirmed', body, {
       text: 'View Booking & Chat',
-      url: `http://localhost:3000/bookings/${params.bookingId}`,
+      url: buildAppLink(`/bookings/${params.bookingId}`),
     }),
-    text: `Booking Confirmed #${params.bookingNumber} for ${params.serviceTitle} on ${istTime}. Provider: ${params.providerName}. Total: ₹${params.totalAmount}.`,
+    text: `Booking Confirmed #${params.bookingNumber} for ${params.serviceTitle} on ${istTime}. Provider: ${params.providerName}. Total: ₹${params.totalAmount} (${paymentStatusNote}).`,
   });
 }
 
@@ -187,6 +217,7 @@ export async function sendBookingCancellationEmail(params: {
   serviceTitle: string;
   reason: string;
   refundAmount?: number;
+  refundConfirmed?: boolean;
   cancelledByRole?: 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
   actorName?: string;
 }) {
@@ -247,11 +278,18 @@ export async function sendBookingCancellationEmail(params: {
         <span class="card-value">${params.reason}</span>
       </div>
       ${
-        params.refundAmount
+        params.refundAmount && params.refundConfirmed
           ? `
       <div class="card-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1;">
-        <span class="card-label">Razorpay Refund Initiated</span>
-        <span class="card-value" style="color: #16A34A;">₹${params.refundAmount.toLocaleString('en-IN')} (100% full refund)</span>
+        <span class="card-label">Refund Confirmed</span>
+        <span class="card-value" style="color: #16A34A;">₹${params.refundAmount.toLocaleString('en-IN')}</span>
+      </div>
+      `
+          : params.refundAmount
+          ? `
+      <div class="card-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed #CBD5E1;">
+        <span class="card-label">Paid Amount Reference</span>
+        <span class="card-value" style="color: #D97706;">₹${params.refundAmount.toLocaleString('en-IN')} (Refund pending manual/gateway confirmation)</span>
       </div>
       `
           : ''
@@ -259,8 +297,8 @@ export async function sendBookingCancellationEmail(params: {
     </div>
 
     ${
-      params.refundAmount
-        ? `<p style="font-size: 13px; color: #64748B;">Refunds are processed automatically to your original payment method within 5-7 business days.</p>`
+      params.refundAmount && !params.refundConfirmed
+        ? `<p style="font-size: 13px; color: #64748B;">Please check your booking details or contact support regarding refund eligibility for your paid booking.</p>`
         : ''
     }
   `;
@@ -270,7 +308,7 @@ export async function sendBookingCancellationEmail(params: {
     subject,
     html: wrapHtmlTemplate(subjectPrefix, body, {
       text: 'Browse Services',
-      url: `http://localhost:3000/providers`,
+      url: buildAppLink('/providers'),
     }),
     text: summaryText,
   });
@@ -320,7 +358,7 @@ export async function sendBookingRescheduledEmail(params: {
     subject,
     html: wrapHtmlTemplate('Booking Rescheduled', body, {
       text: 'View Rescheduled Booking',
-      url: `http://localhost:3000/bookings/${params.bookingId}`,
+      url: buildAppLink(`/bookings/${params.bookingId}`),
     }),
     text: `Booking #${params.bookingNumber} rescheduled to ${newIst}.`,
   });
@@ -372,7 +410,7 @@ export async function sendAppointmentReminderEmail(params: {
     subject,
     html: wrapHtmlTemplate(urgency, body, {
       text: 'Open In-App Chat',
-      url: `http://localhost:3000/bookings/${params.bookingId}`,
+      url: buildAppLink(`/bookings/${params.bookingId}`),
     }),
     text: `Reminder: Appointment for ${params.serviceTitle} is scheduled on ${istTime} at ${params.address}.`,
   });
@@ -398,14 +436,16 @@ export async function sendNewMessageEmail(params: {
     </div>
   `;
 
+  const replyUrl = buildAppLink(`/bookings/${params.bookingId}`);
+
   return sendEmail({
     to: params.toEmail,
     subject,
     html: wrapHtmlTemplate('New Message', body, {
       text: 'Reply in Chat',
-      url: `http://localhost:3000/bookings/${params.bookingId}`,
+      url: replyUrl,
     }),
-    text: `New message from ${params.senderName} for #${params.bookingNumber}: "${params.messageSnippet}". Reply at http://localhost:3000/bookings/${params.bookingId}`,
+    text: `New message from ${params.senderName} for #${params.bookingNumber}: "${params.messageSnippet}". Reply at ${replyUrl}`,
   });
 }
 

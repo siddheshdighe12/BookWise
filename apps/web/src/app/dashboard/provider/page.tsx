@@ -840,7 +840,7 @@ export default function ProviderDashboardPage() {
 
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <div className="text-right">
-              <span className="text-[10px] text-slate-400">Bayesian Score</span>
+              <span className="text-[10px] text-slate-400">Overall Rating</span>
               <div className="text-base font-extrabold text-brand-600">
                 {currentProvider.bayesianRating ? `${currentProvider.bayesianRating} / 5.0` : 'New Provider'}
               </div>
@@ -1062,6 +1062,17 @@ export default function ProviderDashboardPage() {
                             >
                               {isBusy ? 'Updating...' : 'Mark Completed'}
                             </Button>
+                          )}
+                          {['pending', 'confirmed'].includes(b.status) && (
+                            <Link href={`/bookings?reschedule=${b.id}`}>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Calendar className="w-3.5 h-3.5 text-brand-600" />}
+                              >
+                                Reschedule
+                              </Button>
+                            </Link>
                           )}
                           {['pending', 'confirmed'].includes(b.status) && (
                             <Button

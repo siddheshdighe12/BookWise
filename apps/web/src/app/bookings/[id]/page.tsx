@@ -152,7 +152,7 @@ function BookingDetailContent() {
           } else if (code === 'DATABASE_UNAVAILABLE') {
             setErrorState({
               kind: 'unavailable',
-              message: 'Our database is waking up or temporarily unavailable. Please retry in a few seconds.',
+              message: 'Booking details are temporarily unavailable. Please try again in a few moments.',
             });
           } else {
             setErrorState({

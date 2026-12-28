@@ -199,28 +199,28 @@ function LoginForm() {
 
         <div className="relative z-10 space-y-6 max-w-lg">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-accent-300">
-            <span>⚡ Zero Overlapping Bookings Guaranteed</span>
+            <span>⚡ Exclusive Appointment Slots</span>
           </div>
           <h2 className="font-heading text-4xl font-extrabold tracking-tight leading-tight">
             Book local experts who actually arrive on time.
           </h2>
           <p className="text-base text-brand-100/80 leading-relaxed">
-            Every booking is backed by real-time slot conflict locking, instant UPI refund
-            protection, and verified reviews from real customers in your neighborhood.
+            Every booking reserves an exclusive time slot for you, with upfront pricing
+            and verified reviews from real customers in your neighborhood.
           </p>
 
           <div className="pt-4 grid grid-cols-3 gap-4 border-t border-white/10">
             <div>
-              <div className="font-heading text-2xl font-bold text-white">40+</div>
-              <div className="text-xs text-brand-300">Active Providers</div>
+              <div className="font-heading text-2xl font-bold text-white">Mumbai</div>
+              <div className="text-xs text-brand-300">Local Coverage</div>
             </div>
             <div>
               <div className="font-heading text-2xl font-bold text-white">8</div>
               <div className="text-xs text-brand-300">Service Categories</div>
             </div>
             <div>
-              <div className="font-heading text-2xl font-bold text-white">100%</div>
-              <div className="text-xs text-brand-300">Double-Booking Free</div>
+              <div className="font-heading text-2xl font-bold text-white">No Overlap</div>
+              <div className="text-xs text-brand-300">Reserved Slots</div>
             </div>
           </div>
         </div>

@@ -74,7 +74,7 @@ export function TestimonialCarousel() {
           setErrorState({
             isDatabaseUnavailable: isDbUnavailable,
             message: isDbUnavailable
-              ? 'Verified customer reviews are temporarily unavailable while our database wakes up.'
+              ? 'Customer reviews are temporarily unavailable. Please try again in a few moments.'
               : res.error?.message || 'Unable to load customer reviews right now.',
           });
         }

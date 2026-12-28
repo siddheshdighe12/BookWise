@@ -1,3 +1,10 @@
+import crypto from 'crypto';
+import {
+  acquireProviderBookingLock,
+  BOOKING_TRANSACTION_OPTIONS,
+  findConflictingBooking,
+  isExclusionConflictError,
+} from './booking-lock';
 import { Router, Request, Response, NextFunction } from 'express';
 import { prisma } from '../../config/prisma';
 import { requireAuth, requireRole } from '../../middlewares/auth';
@@ -20,8 +27,151 @@ import {
   buildCancellationNotifications,
   attachCancellationActors,
 } from './cancellation.utils';
+import {
+  getIstDateAndMinutes,
+  validateSlotWithinProviderSchedule,
+} from '../providers/availability.engine';
 
 const router = Router();
+
+function generateUniqueBookingNumber(): string {
+  const tsPart = Date.now().toString().slice(-6);
+  const randHex = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `BW-${tsPart}-${randHex}`;
+}
+
+async function createBookingWithUniqueNumber(tx: any, args: { data: any; include: any }) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const bookingNumber = generateUniqueBookingNumber();
+    try {
+      return await tx.booking.create({
+        ...args,
+        data: {
+          ...args.data,
+          bookingNumber,
+        },
+      });
+    } catch (err: any) {
+      const target = err?.meta?.target;
+      const isBookingNumberCollision =
+        err?.code === 'P2002' &&
+        (Array.isArray(target) ? target.includes('bookingNumber') : String(target || '').includes('bookingNumber'));
+      if (isBookingNumberCollision && attempt < 2) {
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw new Error('Failed to generate unique booking number');
+}
+
+/**
+ * Validates provider verification, service activity, service duration,
+ * IST same-day boundary, and working hours/exceptions inside an active provider-locked tx.
+ */
+async function validateProviderServiceAndSchedule(
+  tx: any,
+  params: {
+    providerId: string;
+    serviceId: string;
+    startTs: Date;
+    endTs: Date;
+    now: Date;
+  }
+) {
+  const { providerId, serviceId, startTs, endTs, now } = params;
+
+  if (!Number.isFinite(startTs.getTime()) || !Number.isFinite(endTs.getTime())) {
+    return { kind: 'error' as const, status: 400, code: 'INVALID_TIME_RANGE', message: 'Invalid appointment start or end timestamp' };
+  }
+
+  if (startTs.getTime() >= endTs.getTime()) {
+    return { kind: 'error' as const, status: 400, code: 'INVALID_TIME_RANGE', message: 'Slot end time must be after start time' };
+  }
+
+  if (startTs.getTime() <= now.getTime()) {
+    return { kind: 'error' as const, status: 400, code: 'PAST_TIME', message: 'Cannot book a slot in the past' };
+  }
+
+  const startIst = getIstDateAndMinutes(startTs);
+  const endIst = getIstDateAndMinutes(endTs);
+  if (startIst.date !== endIst.date) {
+    return {
+      kind: 'error' as const,
+      status: 400,
+      code: 'CROSS_DAY_SLOT',
+      message: 'Appointment slots must start and end on the same IST calendar date',
+    };
+  }
+
+  const [provider, service, rules, exceptions] = await Promise.all([
+    tx.provider.findUnique({ where: { id: providerId } }),
+    tx.service.findFirst({
+      where: { id: serviceId, providerId, isActive: true },
+    }),
+    tx.availabilityRule.findMany({
+      where: { providerId, isActive: true },
+    }),
+    tx.availabilityException.findMany({
+      where: { providerId, date: startIst.date },
+    }),
+  ]);
+
+  if (!provider) {
+    return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Provider not found' };
+  }
+
+  if (!provider.isVerified) {
+    return {
+      kind: 'error' as const,
+      status: 403,
+      code: 'PROVIDER_NOT_VERIFIED',
+      message: 'This provider is pending verification and cannot accept bookings yet',
+    };
+  }
+
+  if (!service) {
+    return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Service not found or inactive' };
+  }
+
+  const expectedDurationMinutes = Number(service.durationMinutes || 60);
+  const expectedDurationMs = expectedDurationMinutes * 60 * 1000;
+  if (endTs.getTime() - startTs.getTime() !== expectedDurationMs) {
+    return {
+      kind: 'error' as const,
+      status: 400,
+      code: 'INVALID_DURATION',
+      message: `Requested slot duration must match the service duration (${expectedDurationMinutes} minutes)`,
+    };
+  }
+
+  if (!Array.isArray(rules) || !Array.isArray(exceptions)) {
+    return {
+      kind: 'error' as const,
+      status: 500,
+      code: 'AVAILABILITY_LOAD_FAILED',
+      message: 'Unable to load provider schedule for verification',
+    };
+  }
+
+  const scheduleCheck = validateSlotWithinProviderSchedule({
+    startTs,
+    endTs,
+    rules,
+    exceptions,
+  });
+
+  if (!scheduleCheck.valid) {
+    return {
+      kind: 'error' as const,
+      status: 409,
+      code: 'SLOT_UNAVAILABLE',
+      message: scheduleCheck.reason,
+    };
+  }
+
+  return { kind: 'ok' as const, provider, service };
+}
 
 // =============================================================================
 // SLOT HOLD & CONFLICT CHECK (10-minute hold)
@@ -38,100 +188,160 @@ router.post('/hold', requireAuth, async (req: Request, res: Response, next: Next
     const startTs = new Date(input.startTs);
     const endTs = new Date(input.endTs);
 
-    if (startTs >= endTs) {
+    if (!Number.isFinite(startTs.getTime()) || !Number.isFinite(endTs.getTime()) || startTs >= endTs) {
       return sendError(res, 'Slot end time must be after start time', 400, 'INVALID_TIME_RANGE');
     }
 
-    if (startTs.getTime() < now.getTime()) {
+    if (startTs.getTime() <= now.getTime()) {
       return sendError(res, 'Cannot book a slot in the past', 400, 'PAST_TIME');
     }
 
-    // Verify provider and service exist
-    const [provider, service] = await Promise.all([
-      prisma.provider.findUnique({ where: { id: input.providerId } }),
-      prisma.service.findFirst({
-        where: { id: input.serviceId, providerId: input.providerId, isActive: true },
-      }),
-    ]);
-
-    if (!provider) {
-      return sendError(res, 'Provider not found', 404, 'NOT_FOUND');
-    }
-    if (!service) {
-      return sendError(res, 'Service not found or inactive', 404, 'NOT_FOUND');
-    }
-
-    // Check for conflicting confirmed bookings or active holds by other customers
-    const conflict = await prisma.booking.findFirst({
-      where: {
-        providerId: input.providerId,
-        startTs: { lt: endTs },
-        endTs: { gt: startTs },
-        OR: [
-          { status: { in: ['confirmed', 'in_progress'] } },
-          {
-            status: 'pending',
-            heldUntil: { gt: now },
-            customerId: { not: customerId },
-          },
-        ],
-      },
-    });
-
-    if (conflict) {
+    if (getIstDateAndMinutes(startTs).date !== getIstDateAndMinutes(endTs).date) {
       return sendError(
         res,
-        'This time slot has already been booked or held by another customer',
-        409,
-        'SLOT_CONFLICT'
+        'Appointment slots must start and end on the same IST calendar date',
+        400,
+        'CROSS_DAY_SLOT'
       );
     }
 
-    // 10-minute hold expiration
-    const heldUntil = new Date(now.getTime() + 10 * 60 * 1000);
-    const bookingNumber = `BW-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 900 + 100)}`;
+    const txResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, input.providerId);
+      const txNow = new Date();
 
-    // Create pending hold booking
-    const holdBooking = await prisma.booking.create({
-      data: {
-        bookingNumber,
-        customerId,
+      const validation = await validateProviderServiceAndSchedule(tx, {
         providerId: input.providerId,
         serviceId: input.serviceId,
-        status: 'pending',
         startTs,
         endTs,
-        totalAmount: service.price,
-        customerAddress: 'Pending checkout address',
-        heldUntil,
-      },
-      include: {
-        service: true,
-        provider: {
-          select: {
-            id: true,
-            businessName: true,
-            address: true,
-            city: true,
-            hourlyRate: true,
+        now: txNow,
+      });
+
+      if (validation.kind === 'error') {
+        return validation;
+      }
+
+      const { service } = validation;
+
+      // Reject if slot is booked or held by another customer
+      const conflict = await findConflictingBooking(tx, {
+        providerId: input.providerId,
+        startTs,
+        endTs,
+        now: txNow,
+        excludeHoldCustomerId: customerId,
+      });
+
+      if (conflict) {
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'SLOT_CONFLICT',
+          message: 'This time slot has already been booked or held by another customer',
+        };
+      }
+
+      // Enforce single active overlapping hold per customer + provider (idempotent on exact match)
+      const existingOwnHold = await tx.booking.findFirst({
+        where: {
+          providerId: input.providerId,
+          customerId,
+          status: 'pending',
+          heldUntil: { gt: txNow },
+          startTs: { lt: endTs },
+          endTs: { gt: startTs },
+        },
+        include: {
+          service: true,
+          provider: {
+            select: {
+              id: true,
+              businessName: true,
+              address: true,
+              city: true,
+              hourlyRate: true,
+            },
           },
         },
-      },
-    });
+      });
 
+      if (existingOwnHold) {
+        const isExactMatch =
+          existingOwnHold.serviceId === input.serviceId &&
+          new Date(existingOwnHold.startTs).getTime() === startTs.getTime() &&
+          new Date(existingOwnHold.endTs).getTime() === endTs.getTime();
+
+        if (isExactMatch) {
+          const remainingSeconds = existingOwnHold.heldUntil
+            ? Math.max(1, Math.ceil((new Date(existingOwnHold.heldUntil).getTime() - txNow.getTime()) / 1000))
+            : 600;
+          return {
+            kind: 'ok' as const,
+            statusCode: 200,
+            holdBooking: existingOwnHold,
+            expiresSeconds: remainingSeconds,
+            reused: true,
+          };
+        }
+
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'DUPLICATE_HOLD',
+          message: 'You already have an active slot hold overlapping this time for this provider',
+        };
+      }
+
+      const heldUntil = new Date(txNow.getTime() + 10 * 60 * 1000);
+
+      const holdBooking = await createBookingWithUniqueNumber(tx, {
+        data: {
+          customerId,
+          providerId: input.providerId,
+          serviceId: input.serviceId,
+          status: 'pending',
+          startTs,
+          endTs,
+          totalAmount: service.price,
+          customerAddress: 'Pending checkout address',
+          heldUntil,
+        },
+        include: {
+          service: true,
+          provider: {
+            select: {
+              id: true,
+              businessName: true,
+              address: true,
+              city: true,
+              hourlyRate: true,
+            },
+          },
+        },
+      });
+
+      return { kind: 'ok' as const, statusCode: 201, holdBooking, expiresSeconds: 600, reused: false };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (txResult.kind === 'error') {
+      return sendError(res, txResult.message, txResult.status, txResult.code);
+    }
+
+    const { holdBooking, expiresSeconds, reused, statusCode } = txResult;
     return sendSuccess(
       res,
       {
         holdId: holdBooking.id,
         bookingNumber: holdBooking.bookingNumber,
         heldUntil: holdBooking.heldUntil,
-        expiresSeconds: 600,
+        expiresSeconds,
+        reused,
         booking: holdBooking,
       },
-      201
+      statusCode
     );
   } catch (error: any) {
-    if (error.code === '23P01' || error.message?.includes('no_overlapping_bookings')) {
+    if (isExclusionConflictError(error)) {
       return sendError(res, 'This time slot has already been booked', 409, 'SLOT_CONFLICT');
     }
     return next(error);
@@ -153,58 +363,175 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
     const startTs = new Date(input.startTs);
     const endTs = new Date(input.endTs);
 
-    // If slotHoldId is provided, convert existing pending hold to confirmed
+    if (!Number.isFinite(startTs.getTime()) || !Number.isFinite(endTs.getTime()) || startTs >= endTs) {
+      return sendError(res, 'Slot end time must be after start time', 400, 'INVALID_TIME_RANGE');
+    }
+
+    if (getIstDateAndMinutes(startTs).date !== getIstDateAndMinutes(endTs).date) {
+      return sendError(
+        res,
+        'Appointment slots must start and end on the same IST calendar date',
+        400,
+        'CROSS_DAY_SLOT'
+      );
+    }
+
+    // If slotHoldId is provided, atomically convert existing pending hold to confirmed
     if (input.slotHoldId) {
-      const existingHold = await prisma.booking.findFirst({
-        where: {
-          id: input.slotHoldId,
-          customerId,
-          status: 'pending',
-        },
+      const holdLookup = await prisma.booking.findUnique({
+        where: { id: input.slotHoldId },
+        select: { id: true, providerId: true, customerId: true },
       });
 
-      if (!existingHold) {
-        return sendError(res, 'Slot hold expired or not found. Please select a new slot.', 404, 'HOLD_NOT_FOUND');
+      if (!holdLookup || holdLookup.customerId !== customerId) {
+        return sendError(
+          res,
+          'Slot hold expired or not found. Please select a new slot.',
+          404,
+          'HOLD_NOT_FOUND'
+        );
       }
 
-      if (existingHold.heldUntil && existingHold.heldUntil.getTime() < now.getTime()) {
-        await prisma.booking.update({
-          where: { id: existingHold.id },
-          data: { status: 'expired' },
+      const txResult = await prisma.$transaction(async (tx) => {
+        await acquireProviderBookingLock(tx, holdLookup.providerId);
+        const txNow = new Date();
+
+        const existingHold = await tx.booking.findUnique({
+          where: { id: input.slotHoldId },
         });
-        return sendError(res, 'Your 10-minute slot hold has expired. Please choose a slot again.', 410, 'HOLD_EXPIRED');
-      }
 
-      const confirmedBooking = await prisma.booking.update({
-        where: { id: existingHold.id },
-        data: {
-          customerAddress: input.customerAddress,
-          notes: input.notes,
-          status: 'confirmed',
-          heldUntil: null, // Clear hold limit
-        },
-        include: {
-          service: true,
-          provider: {
-            select: {
-              id: true,
-              userId: true,
-              businessName: true,
-              address: true,
-              city: true,
-              ratingAverage: true,
-              user: {
-                select: { id: true, email: true, name: true },
+        if (!existingHold || existingHold.customerId !== customerId) {
+          return {
+            kind: 'error' as const,
+            status: 404,
+            code: 'HOLD_NOT_FOUND',
+            message: 'Slot hold expired or not found. Please select a new slot.',
+          };
+        }
+
+        if (existingHold.status === 'expired') {
+          return {
+            kind: 'error' as const,
+            status: 410,
+            code: 'HOLD_EXPIRED',
+            message: 'Your 10-minute slot hold has expired. Please choose a slot again.',
+          };
+        }
+
+        if (existingHold.status === 'cancelled') {
+          return {
+            kind: 'error' as const,
+            status: 409,
+            code: 'BOOKING_CANCELLED',
+            message: 'This booking hold has already been cancelled.',
+          };
+        }
+
+        if (existingHold.status !== 'pending') {
+          return {
+            kind: 'error' as const,
+            status: 409,
+            code: 'SLOT_CONFLICT',
+            message: 'This slot hold has already been confirmed.',
+          };
+        }
+
+        if (existingHold.heldUntil && existingHold.heldUntil.getTime() <= txNow.getTime()) {
+          await tx.booking.updateMany({
+            where: { id: existingHold.id, status: 'pending' },
+            data: { status: 'expired' },
+          });
+          return {
+            kind: 'error' as const,
+            status: 410,
+            code: 'HOLD_EXPIRED',
+            message: 'Your 10-minute slot hold has expired. Please choose a slot again.',
+          };
+        }
+
+        const holdMatchesRequest =
+          existingHold.providerId === input.providerId &&
+          existingHold.serviceId === input.serviceId &&
+          new Date(existingHold.startTs).getTime() === startTs.getTime() &&
+          new Date(existingHold.endTs).getTime() === endTs.getTime();
+
+        if (!holdMatchesRequest) {
+          return {
+            kind: 'error' as const,
+            status: 400,
+            code: 'HOLD_MISMATCH',
+            message: 'Submitted booking details do not match the reserved slot hold.',
+          };
+        }
+
+        const validation = await validateProviderServiceAndSchedule(tx, {
+          providerId: existingHold.providerId,
+          serviceId: existingHold.serviceId,
+          startTs: new Date(existingHold.startTs),
+          endTs: new Date(existingHold.endTs),
+          now: txNow,
+        });
+
+        if (validation.kind === 'error') {
+          return validation;
+        }
+
+        const conflict = await findConflictingBooking(tx, {
+          providerId: existingHold.providerId,
+          startTs: existingHold.startTs,
+          endTs: existingHold.endTs,
+          now: txNow,
+          excludeBookingId: existingHold.id,
+        });
+
+        if (conflict) {
+          return {
+            kind: 'error' as const,
+            status: 409,
+            code: 'SLOT_CONFLICT',
+            message: 'This time slot has already been booked or held by another customer.',
+          };
+        }
+
+        const confirmedBooking = await tx.booking.update({
+          where: { id: existingHold.id },
+          data: {
+            customerAddress: input.customerAddress,
+            notes: input.notes,
+            status: 'confirmed',
+            heldUntil: null,
+          },
+          include: {
+            service: true,
+            provider: {
+              select: {
+                id: true,
+                userId: true,
+                businessName: true,
+                address: true,
+                city: true,
+                ratingAverage: true,
+                user: {
+                  select: { id: true, email: true, name: true },
+                },
               },
             },
+            customer: {
+              select: { id: true, name: true, phone: true, email: true },
+            },
           },
-          customer: {
-            select: { id: true, name: true, phone: true, email: true },
-          },
-        },
-      });
+        });
 
-      // Notify & email parties
+        return { kind: 'ok' as const, confirmedBooking };
+      }, BOOKING_TRANSACTION_OPTIONS);
+
+      if (txResult.kind === 'error') {
+        return sendError(res, txResult.message, txResult.status, txResult.code);
+      }
+
+      const { confirmedBooking } = txResult;
+
+      // Notify & email parties strictly outside DB lock
       createNotification({
         userId: confirmedBooking.provider.userId,
         type: NotificationType.BOOKING_CREATED,
@@ -232,78 +559,107 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
         customerAddress: confirmedBooking.customerAddress,
         totalAmount: Number(confirmedBooking.totalAmount),
         bookingId: confirmedBooking.id,
+        isPaid: false,
       }).catch((e) => console.error('[Email] Error sending confirmation email:', e));
 
       return sendSuccess(res, confirmedBooking);
     }
 
     // Direct booking creation without prior hold
-    const service = await prisma.service.findFirst({
-      where: { id: input.serviceId, providerId: input.providerId, isActive: true },
-    });
-
-    if (!service) {
-      return sendError(res, 'Selected service is invalid or unavailable', 404, 'NOT_FOUND');
+    if (startTs.getTime() <= now.getTime()) {
+      return sendError(res, 'Cannot book a slot in the past', 400, 'PAST_TIME');
     }
 
-    // Conflict check: active confirmed/in_progress bookings or non-expired pending holds
-    const conflict = await prisma.booking.findFirst({
-      where: {
-        providerId: input.providerId,
-        startTs: { lt: endTs },
-        endTs: { gt: startTs },
-        OR: [
-          { status: { in: ['confirmed', 'in_progress'] } },
-          {
-            status: 'pending',
-            heldUntil: { gt: now },
-            customerId: { not: customerId },
-          },
-        ],
-      },
-    });
+    const directResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, input.providerId);
+      const txNow = new Date();
 
-    if (conflict) {
-      return sendError(res, 'This time slot has already been booked', 409, 'SLOT_CONFLICT');
-    }
-
-    const bookingNumber = `BW-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 900 + 100)}`;
-
-    const newBooking = await prisma.booking.create({
-      data: {
-        bookingNumber,
-        customerId,
+      const validation = await validateProviderServiceAndSchedule(tx, {
         providerId: input.providerId,
         serviceId: input.serviceId,
-        status: 'confirmed',
         startTs,
         endTs,
-        totalAmount: service.price,
-        customerAddress: input.customerAddress,
-        notes: input.notes,
-      },
-      include: {
-        service: true,
-        provider: {
-          select: {
-            id: true,
-            userId: true,
-            businessName: true,
-            address: true,
-            city: true,
-            ratingAverage: true,
-            user: {
-              select: { id: true, email: true, name: true },
+        now: txNow,
+      });
+
+      if (validation.kind === 'error') {
+        return validation;
+      }
+
+      const { service } = validation;
+
+      // Expire any redundant overlapping pending hold owned by this same customer before checking conflicts
+      await tx.booking.updateMany({
+        where: {
+          providerId: input.providerId,
+          customerId,
+          status: 'pending',
+          heldUntil: { gt: txNow },
+          startTs: { lt: endTs },
+          endTs: { gt: startTs },
+        },
+        data: { status: 'expired' },
+      });
+
+      const conflict = await findConflictingBooking(tx, {
+        providerId: input.providerId,
+        startTs,
+        endTs,
+        now: txNow,
+      });
+
+      if (conflict) {
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'SLOT_CONFLICT',
+          message: 'This time slot has already been booked',
+        };
+      }
+
+      const newBooking = await createBookingWithUniqueNumber(tx, {
+        data: {
+          customerId,
+          providerId: input.providerId,
+          serviceId: input.serviceId,
+          status: 'confirmed',
+          startTs,
+          endTs,
+          totalAmount: service.price,
+          customerAddress: input.customerAddress,
+          notes: input.notes,
+        },
+        include: {
+          service: true,
+          provider: {
+            select: {
+              id: true,
+              userId: true,
+              businessName: true,
+              address: true,
+              city: true,
+              ratingAverage: true,
+              user: {
+                select: { id: true, email: true, name: true },
+              },
             },
           },
+          customer: {
+            select: { id: true, name: true, phone: true, email: true },
+          },
         },
-        customer: {
-          select: { id: true, name: true, phone: true, email: true },
-        },
-      },
-    });
+      });
 
-    // Notify & email parties
+      return { kind: 'ok' as const, newBooking };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (directResult.kind === 'error') {
+      return sendError(res, directResult.message, directResult.status, directResult.code);
+    }
+
+    const { newBooking } = directResult;
+
+    // Notify & email parties strictly outside DB lock
     createNotification({
       userId: newBooking.provider.userId,
       type: NotificationType.BOOKING_CREATED,
@@ -331,11 +687,12 @@ router.post('/', requireAuth, async (req: Request, res: Response, next: NextFunc
       customerAddress: newBooking.customerAddress,
       totalAmount: Number(newBooking.totalAmount),
       bookingId: newBooking.id,
+      isPaid: false,
     }).catch((e) => console.error('[Email] Error sending confirmation email:', e));
 
     return sendSuccess(res, newBooking, 201);
   } catch (error: any) {
-    if (error.code === '23P01' || error.message?.includes('no_overlapping_bookings')) {
+    if (isExclusionConflictError(error)) {
       return sendError(res, 'This time slot has already been booked by another customer', 409, 'SLOT_CONFLICT');
     }
     return next(error);
@@ -411,7 +768,6 @@ router.get('/:id', requireAuth, async (req: Request, res: Response, next: NextFu
       return sendError(res, 'Booking not found', 404, 'NOT_FOUND');
     }
 
-    // Ensure user is customer, assigned provider, or admin
     const userId = req.user!.userId;
     const isAuthorized =
       booking.customerId === userId ||
@@ -434,7 +790,7 @@ router.get('/:id', requireAuth, async (req: Request, res: Response, next: NextFu
 // =============================================================================
 
 /**
- * Cancel a booking with reason
+ * Cancel a booking with reason (serialized under provider advisory lock)
  */
 router.post('/:id/cancel', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -447,95 +803,120 @@ router.post('/:id/cancel', requireAuth, async (req: Request, res: Response, next
     const userId = req.user!.userId;
     const userRole = req.user!.role;
 
-    const booking = await prisma.booking.findUnique({
+    const bookingLookup = await prisma.booking.findUnique({
       where: { id: req.params.id },
-      include: {
-        customer: true,
-        provider: {
-          include: {
-            user: true,
-          },
-        },
-        service: true,
-        payment: true,
-      },
+      select: { id: true, providerId: true },
     });
 
-    if (!booking) {
+    if (!bookingLookup) {
       return sendError(res, 'Booking not found', 404, 'NOT_FOUND');
     }
 
-    const actor = resolveCancellationActor({
-      userId,
-      userRole,
-      booking,
-    });
+    const txResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, bookingLookup.providerId);
 
-    if (!actor.isAuthorized || !actor.actorRole || !actor.actorName) {
-      return sendError(res, 'Unauthorized to cancel this booking', 403, 'FORBIDDEN');
-    }
-
-    if (!['pending', 'confirmed'].includes(booking.status)) {
-      return sendError(
-        res,
-        `Cannot cancel a booking that is already ${booking.status}`,
-        400,
-        'CANNOT_CANCEL'
-      );
-    }
-
-    const cancelledAt = new Date();
-    const updateResult = await prisma.booking.updateMany({
-      where: {
-        id: booking.id,
-        status: { in: ['pending', 'confirmed'] },
-      },
-      data: {
-        status: 'cancelled',
-        cancellationReason: trimmedReason,
-        cancelledAt,
-      },
-    });
-
-    if (updateResult.count === 0) {
-      return sendError(
-        res,
-        'Cannot cancel a booking that has already been cancelled or updated',
-        400,
-        'CANNOT_CANCEL'
-      );
-    }
-
-    // Persist audit entry with actual cancellation actor metadata
-    if (typeof prisma.auditLog?.create === 'function') {
-      try {
-        await prisma.auditLog.create({
-          data: {
-            adminId: actor.actorRole === 'ADMIN' ? userId : null,
-            action: 'BOOKING_CANCELLED',
-            entityType: 'Booking',
-            entityId: booking.id,
-            details: {
-              bookingNumber: booking.bookingNumber,
-              cancelledByUserId: userId,
-              cancelledByRole: actor.actorRole,
-              cancelledByName: actor.actorName,
-              previousStatus: booking.status,
-              newStatus: 'cancelled',
-              cancellationReason: trimmedReason,
-              cancelledAt: cancelledAt.toISOString(),
+      const booking = await tx.booking.findUnique({
+        where: { id: req.params.id },
+        include: {
+          customer: true,
+          provider: {
+            include: {
+              user: true,
             },
-            ipAddress: req.ip || null,
           },
-        });
-      } catch (auditErr) {
-        console.error('[AuditLog] Failed to record booking cancellation audit entry:', auditErr);
+          service: true,
+          payment: true,
+        },
+      });
+
+      if (!booking) {
+        return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Booking not found' };
       }
+
+      const actor = resolveCancellationActor({
+        userId,
+        userRole,
+        booking,
+      });
+
+      if (!actor.isAuthorized || !actor.actorRole || !actor.actorName) {
+        return {
+          kind: 'error' as const,
+          status: 403,
+          code: 'FORBIDDEN',
+          message: 'Unauthorized to cancel this booking',
+        };
+      }
+
+      if (!['pending', 'confirmed'].includes(booking.status)) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'CANNOT_CANCEL',
+          message: `Cannot cancel a booking that is already ${booking.status}`,
+        };
+      }
+
+      const cancelledAt = new Date();
+      const updateResult = await tx.booking.updateMany({
+        where: {
+          id: booking.id,
+          status: { in: ['pending', 'confirmed'] },
+        },
+        data: {
+          status: 'cancelled',
+          cancellationReason: trimmedReason,
+          cancelledAt,
+        },
+      });
+
+      if (updateResult.count === 0) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'CANNOT_CANCEL',
+          message: 'Cannot cancel a booking that has already been cancelled or updated',
+        };
+      }
+
+      if (typeof tx.auditLog?.create === 'function') {
+        try {
+          await tx.auditLog.create({
+            data: {
+              adminId: actor.actorRole === 'ADMIN' ? userId : null,
+              action: 'BOOKING_CANCELLED',
+              entityType: 'Booking',
+              entityId: booking.id,
+              details: {
+                bookingNumber: booking.bookingNumber,
+                cancelledByUserId: userId,
+                cancelledByRole: actor.actorRole,
+                cancelledByName: actor.actorName,
+                previousStatus: booking.status,
+                newStatus: 'cancelled',
+                cancellationReason: trimmedReason,
+                cancelledAt: cancelledAt.toISOString(),
+              },
+              ipAddress: req.ip || null,
+            },
+          });
+        } catch (auditErr) {
+          console.error('[AuditLog] Failed to record booking cancellation audit entry:', auditErr);
+        }
+      }
+
+      return { kind: 'ok' as const, booking, actor, cancelledAt };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (txResult.kind === 'error') {
+      return sendError(res, txResult.message, txResult.status, txResult.code);
     }
+
+    const { booking, actor, cancelledAt } = txResult;
 
     const notifications = buildCancellationNotifications({
-      actorRole: actor.actorRole,
-      actorName: actor.actorName,
+      actorRole: actor.actorRole!,
+      actorName: actor.actorName!,
       bookingId: booking.id,
       bookingNumber: booking.bookingNumber,
       serviceTitle: booking.service.title,
@@ -554,8 +935,7 @@ router.post('/:id/cancel', requireAuth, async (req: Request, res: Response, next
       )
     );
 
-    const customerRefundAmount =
-      booking.payment?.status === 'completed' ? Number(booking.totalAmount) : undefined;
+    const customerPaymentCompleted = booking.payment?.status === 'completed';
 
     if (booking.customer?.email) {
       sendBookingCancellationEmail({
@@ -564,7 +944,8 @@ router.post('/:id/cancel', requireAuth, async (req: Request, res: Response, next
         bookingNumber: booking.bookingNumber,
         serviceTitle: booking.service.title,
         reason: trimmedReason,
-        refundAmount: customerRefundAmount,
+        refundAmount: customerPaymentCompleted ? Number(booking.totalAmount) : undefined,
+        refundConfirmed: false,
         cancelledByRole: actor.actorRole,
         actorName: actor.actorName,
       }).catch((e) => console.error('[Email] Cancel customer email error:', e));
@@ -612,7 +993,7 @@ router.post('/:id/cancel', requireAuth, async (req: Request, res: Response, next
 });
 
 /**
- * Reschedule a booking to a new time slot
+ * Reschedule a booking to a new time slot (serialized under provider advisory lock)
  */
 router.post('/:id/reschedule', requireAuth, async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -620,89 +1001,286 @@ router.post('/:id/reschedule', requireAuth, async (req: Request, res: Response, 
     const userId = req.user!.userId;
     const newStartTs = new Date(input.newStartTs);
     const newEndTs = new Date(input.newEndTs);
+    const now = new Date();
 
-    const booking = await prisma.booking.findUnique({
+    if (!Number.isFinite(newStartTs.getTime()) || !Number.isFinite(newEndTs.getTime())) {
+      return sendError(res, 'Invalid appointment start or end timestamp', 400, 'INVALID_TIME_RANGE');
+    }
+
+    if (newStartTs.getTime() >= newEndTs.getTime()) {
+      return sendError(res, 'Slot end time must be after start time', 400, 'INVALID_TIME_RANGE');
+    }
+
+    if (newStartTs.getTime() <= now.getTime()) {
+      return sendError(res, 'Cannot reschedule to a time slot in the past', 400, 'PAST_TIME');
+    }
+
+    const startIst = getIstDateAndMinutes(newStartTs);
+    const endIst = getIstDateAndMinutes(newEndTs);
+    if (startIst.date !== endIst.date) {
+      return sendError(
+        res,
+        'Rescheduled appointment must start and end on the same IST calendar date',
+        400,
+        'CROSS_DAY_SLOT'
+      );
+    }
+
+    const bookingLookup = await prisma.booking.findUnique({
       where: { id: req.params.id },
-      include: {
-        customer: true,
-        provider: {
-          include: {
-            user: true,
-          },
-        },
-        service: true,
-      },
+      select: { id: true, providerId: true },
     });
 
-    if (!booking) {
+    if (!bookingLookup) {
       return sendError(res, 'Booking not found', 404, 'NOT_FOUND');
     }
 
-    if (booking.customerId !== userId && req.user!.role !== 'ADMIN') {
-      return sendError(res, 'Only the customer can reschedule their booking', 403, 'FORBIDDEN');
-    }
+    const txResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, bookingLookup.providerId);
+      const txNow = new Date();
 
-    if (!['pending', 'confirmed'].includes(booking.status)) {
-      return sendError(res, `Cannot reschedule a ${booking.status} booking`, 400, 'CANNOT_RESCHEDULE');
-    }
+      const booking = await tx.booking.findUnique({
+        where: { id: req.params.id },
+        include: {
+          customer: true,
+          provider: {
+            include: {
+              user: true,
+            },
+          },
+          service: true,
+        },
+      });
 
-    // Check conflict for new time slot
-    const conflict = await prisma.booking.findFirst({
-      where: {
-        id: { not: booking.id },
-        providerId: booking.providerId,
-        startTs: { lt: newEndTs },
-        endTs: { gt: newStartTs },
-        status: { in: ['pending', 'confirmed', 'in_progress'] },
-      },
-    });
+      if (!booking) {
+        return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Booking not found' };
+      }
 
-    if (conflict) {
-      return sendError(res, 'The requested new slot is not available', 409, 'SLOT_CONFLICT');
-    }
+      const isCustomerOwner = booking.customerId === userId;
+      const isProviderOwner = req.user!.role === 'PROVIDER' && booking.provider?.userId === userId;
+      const isAdmin = req.user!.role === 'ADMIN';
 
-    const rescheduled = await prisma.booking.update({
-      where: { id: booking.id },
-      data: {
+      if (!isCustomerOwner && !isProviderOwner && !isAdmin) {
+        return {
+          kind: 'error' as const,
+          status: 403,
+          code: 'FORBIDDEN',
+          message: 'You are not authorized to reschedule this booking',
+        };
+      }
+
+      const actorRole: 'CUSTOMER' | 'PROVIDER' | 'ADMIN' = isAdmin
+        ? 'ADMIN'
+        : isProviderOwner
+        ? 'PROVIDER'
+        : 'CUSTOMER';
+
+      if (!['pending', 'confirmed'].includes(booking.status)) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'CANNOT_RESCHEDULE',
+          message: `Cannot reschedule a ${booking.status} booking`,
+        };
+      }
+
+      if (!booking.provider?.isVerified) {
+        return {
+          kind: 'error' as const,
+          status: 403,
+          code: 'PROVIDER_NOT_VERIFIED',
+          message: 'This provider is pending verification and cannot reschedule bookings',
+        };
+      }
+
+      if (!booking.service || booking.service.isActive === false) {
+        return {
+          kind: 'error' as const,
+          status: 404,
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Selected service is no longer active',
+        };
+      }
+
+      const expectedDurationMinutes = Number(booking.service.durationMinutes || 60);
+      const expectedDurationMs = expectedDurationMinutes * 60 * 1000;
+      if (newEndTs.getTime() - newStartTs.getTime() !== expectedDurationMs) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'INVALID_DURATION',
+          message: `Rescheduled slot duration must match the service duration (${expectedDurationMinutes} minutes)`,
+        };
+      }
+
+      if (booking.status === 'pending' && booking.heldUntil && booking.heldUntil.getTime() <= txNow.getTime()) {
+        await tx.booking.updateMany({
+          where: { id: booking.id, status: 'pending' },
+          data: { status: 'expired' },
+        });
+        return {
+          kind: 'error' as const,
+          status: 410,
+          code: 'HOLD_EXPIRED',
+          message: 'Cannot reschedule an expired slot hold. Please create a new booking.',
+        };
+      }
+
+      if (newStartTs.getTime() <= txNow.getTime()) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'PAST_TIME',
+          message: 'Cannot reschedule to a time slot in the past',
+        };
+      }
+
+      // Strictly validate requested slot against provider working hours & date exceptions in Asia/Kolkata
+      const [rules, exceptions] = await Promise.all([
+        tx.availabilityRule.findMany({
+          where: { providerId: booking.providerId, isActive: true },
+        }),
+        tx.availabilityException.findMany({
+          where: { providerId: booking.providerId, date: startIst.date },
+        }),
+      ]);
+
+      if (!Array.isArray(rules) || !Array.isArray(exceptions)) {
+        return {
+          kind: 'error' as const,
+          status: 500,
+          code: 'AVAILABILITY_LOAD_FAILED',
+          message: 'Unable to load provider schedule for verification',
+        };
+      }
+
+      const scheduleCheck = validateSlotWithinProviderSchedule({
         startTs: newStartTs,
         endTs: newEndTs,
-        notes: input.reason
-          ? `${booking.notes || ''}\n[Rescheduled]: ${input.reason}`.trim()
-          : booking.notes,
-      },
+        rules,
+        exceptions,
+      });
+
+      if (!scheduleCheck.valid) {
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'SLOT_UNAVAILABLE',
+          message: scheduleCheck.reason,
+        };
+      }
+
+      // Never exclude same-customer active holds; overlapping active holds by any user must conflict cleanly
+      const conflict = await findConflictingBooking(tx, {
+        providerId: booking.providerId,
+        startTs: newStartTs,
+        endTs: newEndTs,
+        now: txNow,
+        excludeBookingId: booking.id,
+      });
+
+      if (conflict) {
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'SLOT_CONFLICT',
+          message: 'The requested new slot is not available',
+        };
+      }
+
+      const rescheduleTag =
+        actorRole === 'PROVIDER'
+          ? '[Rescheduled by Provider]'
+          : actorRole === 'ADMIN'
+          ? '[Rescheduled by Admin]'
+          : '[Rescheduled]';
+
+      const updatedNotes = input.reason
+        ? [booking.notes, `${rescheduleTag}: ${input.reason}`].filter(Boolean).join('\n')
+        : booking.notes;
+
+      const rescheduled = await tx.booking.update({
+        where: { id: booking.id },
+        data: {
+          startTs: newStartTs,
+          endTs: newEndTs,
+          notes: updatedNotes,
+        },
+      });
+
+      return { kind: 'ok' as const, booking, rescheduled, actorRole };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (txResult.kind === 'error') {
+      return sendError(res, txResult.message, txResult.status, txResult.code);
+    }
+
+    const { booking, rescheduled, actorRole } = txResult;
+    const istTimeLabel = newStartTs.toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'medium',
+      timeStyle: 'short',
     });
 
-    // Notify parties
-    createNotification({
-      userId: booking.customerId,
-      type: NotificationType.BOOKING_CONFIRMED,
-      title: 'Booking Rescheduled',
-      message: `Your booking #${booking.bookingNumber} (${booking.service.title}) has been moved to ${newStartTs.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}`,
-      link: `/bookings/${booking.id}`,
-    }).catch((e) => console.error('[Notification] Reschedule customer error:', e));
+    // Notify parties strictly outside DB lock with accurate actor attribution
+    if (actorRole === 'PROVIDER') {
+      createNotification({
+        userId: booking.customerId,
+        type: NotificationType.BOOKING_CONFIRMED,
+        title: 'Booking Rescheduled by Provider',
+        message: `${booking.provider.businessName} rescheduled booking #${booking.bookingNumber} (${booking.service.title}) to ${istTimeLabel}`,
+        link: `/bookings/${booking.id}`,
+      }).catch((e) => console.error('[Notification] Reschedule customer error:', e));
+    } else if (actorRole === 'ADMIN') {
+      createNotification({
+        userId: booking.customerId,
+        type: NotificationType.BOOKING_CONFIRMED,
+        title: 'Booking Rescheduled by Admin',
+        message: `Your booking #${booking.bookingNumber} (${booking.service.title}) has been moved to ${istTimeLabel}`,
+        link: `/bookings/${booking.id}`,
+      }).catch((e) => console.error('[Notification] Reschedule customer error:', e));
 
-    createNotification({
-      userId: booking.provider.userId,
-      type: NotificationType.BOOKING_CONFIRMED,
-      title: 'Booking Rescheduled by Customer',
-      message: `Booking #${booking.bookingNumber} (${booking.service.title}) rescheduled to ${newStartTs.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })}`,
-      link: `/bookings/${booking.id}`,
-    }).catch((e) => console.error('[Notification] Reschedule provider error:', e));
+      createNotification({
+        userId: booking.provider.userId,
+        type: NotificationType.BOOKING_CONFIRMED,
+        title: 'Booking Rescheduled by Admin',
+        message: `Booking #${booking.bookingNumber} (${booking.service.title}) rescheduled to ${istTimeLabel}`,
+        link: `/bookings/${booking.id}`,
+      }).catch((e) => console.error('[Notification] Reschedule provider error:', e));
+    } else {
+      createNotification({
+        userId: booking.customerId,
+        type: NotificationType.BOOKING_CONFIRMED,
+        title: 'Booking Rescheduled',
+        message: `Your booking #${booking.bookingNumber} (${booking.service.title}) has been moved to ${istTimeLabel}`,
+        link: `/bookings/${booking.id}`,
+      }).catch((e) => console.error('[Notification] Reschedule customer error:', e));
 
-    sendBookingRescheduledEmail({
-      toEmail: booking.customer.email,
-      recipientName: booking.customer.name,
-      bookingNumber: booking.bookingNumber,
-      serviceTitle: booking.service.title,
-      oldStartTs: booking.startTs,
-      newStartTs,
-      providerName: booking.provider.businessName,
-      bookingId: booking.id,
-    }).catch((e) => console.error('[Email] Reschedule customer email error:', e));
+      createNotification({
+        userId: booking.provider.userId,
+        type: NotificationType.BOOKING_CONFIRMED,
+        title: 'Booking Rescheduled by Customer',
+        message: `Booking #${booking.bookingNumber} (${booking.service.title}) rescheduled to ${istTimeLabel}`,
+        link: `/bookings/${booking.id}`,
+      }).catch((e) => console.error('[Notification] Reschedule provider error:', e));
+    }
+
+    if (booking.customer?.email) {
+      sendBookingRescheduledEmail({
+        toEmail: booking.customer.email,
+        recipientName: booking.customer.name,
+        bookingNumber: booking.bookingNumber,
+        serviceTitle: booking.service.title,
+        oldStartTs: booking.startTs,
+        newStartTs,
+        providerName: booking.provider.businessName,
+        bookingId: booking.id,
+      }).catch((e) => console.error('[Email] Reschedule customer email error:', e));
+    }
 
     return sendSuccess(res, rescheduled);
   } catch (error: any) {
-    if (error.code === '23P01' || error.message?.includes('no_overlapping_bookings')) {
+    if (isExclusionConflictError(error)) {
       return sendError(res, 'The requested new time slot has already been booked', 409, 'SLOT_CONFLICT');
     }
     return next(error);
@@ -714,34 +1292,114 @@ router.post('/:id/reschedule', requireAuth, async (req: Request, res: Response, 
 // =============================================================================
 
 /**
- * Provider: Accept a pending booking -> confirmed
+ * Provider: Accept a pending booking -> confirmed (serialized under provider advisory lock)
  */
 router.post('/:id/accept', requireAuth, requireRole('PROVIDER', 'ADMIN'), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const booking = await prisma.booking.findUnique({
+    const bookingLookup = await prisma.booking.findUnique({
       where: { id: req.params.id },
-      include: {
-        provider: { select: { id: true, userId: true, businessName: true } },
-        service: { select: { title: true } },
-      },
+      select: { id: true, providerId: true },
     });
 
-    if (!booking) {
+    if (!bookingLookup) {
       return sendError(res, 'Booking not found', 404, 'NOT_FOUND');
     }
 
-    if (booking.provider.userId !== req.user!.userId && req.user!.role !== 'ADMIN') {
-      return sendError(res, 'Unauthorized to manage another provider booking', 403, 'FORBIDDEN');
+    const txResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, bookingLookup.providerId);
+      const txNow = new Date();
+
+      const booking = await tx.booking.findUnique({
+        where: { id: req.params.id },
+        include: {
+          provider: { select: { id: true, userId: true, businessName: true } },
+          service: { select: { title: true } },
+        },
+      });
+
+      if (!booking) {
+        return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Booking not found' };
+      }
+
+      if (booking.provider.userId !== req.user!.userId && req.user!.role !== 'ADMIN') {
+        return {
+          kind: 'error' as const,
+          status: 403,
+          code: 'FORBIDDEN',
+          message: 'Unauthorized to manage another provider booking',
+        };
+      }
+
+      if (booking.status !== 'pending') {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'INVALID_STATUS_TRANSITION',
+          message: `Only pending bookings can be accepted (current: ${booking.status})`,
+        };
+      }
+
+      if (booking.heldUntil && booking.heldUntil.getTime() <= txNow.getTime()) {
+        await tx.booking.updateMany({
+          where: { id: booking.id, status: 'pending' },
+          data: { status: 'expired' },
+        });
+        return {
+          kind: 'error' as const,
+          status: 410,
+          code: 'HOLD_EXPIRED',
+          message: 'This pending hold has expired and cannot be accepted.',
+        };
+      }
+
+      const conflict = await findConflictingBooking(tx, {
+        providerId: booking.providerId,
+        startTs: booking.startTs,
+        endTs: booking.endTs,
+        now: txNow,
+        excludeBookingId: booking.id,
+      });
+
+      if (conflict) {
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'SLOT_CONFLICT',
+          message: 'Another confirmed or held booking already overlaps this time slot.',
+        };
+      }
+
+      if (booking.heldUntil || booking.customerAddress === 'Pending checkout address') {
+        return {
+          kind: 'error' as const,
+          status: 409,
+          code: 'HOLD_PENDING_CHECKOUT',
+          message: 'Cannot accept an unconfirmed checkout slot hold before customer confirmation.',
+        };
+      }
+
+      if (booking.startTs && new Date(booking.startTs).getTime() <= txNow.getTime()) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'PAST_TIME',
+          message: 'Cannot accept a booking whose appointment start time has already passed.',
+        };
+      }
+
+      const updated = await tx.booking.update({
+        where: { id: booking.id },
+        data: { status: 'confirmed', heldUntil: null },
+      });
+
+      return { kind: 'ok' as const, booking, updated };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (txResult.kind === 'error') {
+      return sendError(res, txResult.message, txResult.status, txResult.code);
     }
 
-    if (booking.status !== 'pending') {
-      return sendError(res, `Only pending bookings can be accepted (current: ${booking.status})`, 400, 'INVALID_STATUS_TRANSITION');
-    }
-
-    const updated = await prisma.booking.update({
-      where: { id: booking.id },
-      data: { status: 'confirmed' },
-    });
+    const { booking, updated } = txResult;
 
     createNotification({
       userId: booking.customerId,
@@ -752,75 +1410,138 @@ router.post('/:id/accept', requireAuth, requireRole('PROVIDER', 'ADMIN'), async 
     }).catch((e) => console.error('[Notification] Accept booking error:', e));
 
     return sendSuccess(res, updated);
-  } catch (error) {
+  } catch (error: any) {
+    if (isExclusionConflictError(error)) {
+      return sendError(res, 'Another booking overlaps this time slot', 409, 'SLOT_CONFLICT');
+    }
     return next(error);
   }
 });
 
 /**
- * Provider: Mark confirmed booking as in_progress
+ * Provider: Mark confirmed booking as in_progress (atomic under provider lock)
  */
 router.post('/:id/start', requireAuth, requireRole('PROVIDER', 'ADMIN'), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const booking = await prisma.booking.findUnique({
+    const bookingLookup = await prisma.booking.findUnique({
       where: { id: req.params.id },
-      include: {
-        provider: { select: { id: true, userId: true, businessName: true } },
-      },
+      select: { id: true, providerId: true },
     });
 
-    if (!booking) {
+    if (!bookingLookup) {
       return sendError(res, 'Booking not found', 404, 'NOT_FOUND');
     }
 
-    if (booking.provider.userId !== req.user!.userId && req.user!.role !== 'ADMIN') {
-      return sendError(res, 'Unauthorized to manage another provider booking', 403, 'FORBIDDEN');
+    const txResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, bookingLookup.providerId);
+
+      const booking = await tx.booking.findUnique({
+        where: { id: req.params.id },
+        include: {
+          provider: { select: { id: true, userId: true, businessName: true } },
+        },
+      });
+
+      if (!booking) {
+        return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Booking not found' };
+      }
+
+      if (booking.provider.userId !== req.user!.userId && req.user!.role !== 'ADMIN') {
+        return {
+          kind: 'error' as const,
+          status: 403,
+          code: 'FORBIDDEN',
+          message: 'Unauthorized to manage another provider booking',
+        };
+      }
+
+      if (booking.status !== 'confirmed') {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'INVALID_STATUS_TRANSITION',
+          message: `Only confirmed bookings can be started (current: ${booking.status})`,
+        };
+      }
+
+      const updated = await tx.booking.update({
+        where: { id: booking.id },
+        data: { status: 'in_progress' },
+      });
+
+      return { kind: 'ok' as const, updated };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (txResult.kind === 'error') {
+      return sendError(res, txResult.message, txResult.status, txResult.code);
     }
 
-    if (booking.status !== 'confirmed') {
-      return sendError(res, `Only confirmed bookings can be started (current: ${booking.status})`, 400, 'INVALID_STATUS_TRANSITION');
-    }
-
-    const updated = await prisma.booking.update({
-      where: { id: booking.id },
-      data: { status: 'in_progress' },
-    });
-
-    return sendSuccess(res, updated);
+    return sendSuccess(res, txResult.updated);
   } catch (error) {
     return next(error);
   }
 });
 
 /**
- * Provider: Mark confirmed or in_progress booking as completed
+ * Provider: Mark confirmed or in_progress booking as completed (atomic under provider lock)
  */
 router.post('/:id/complete', requireAuth, requireRole('PROVIDER', 'ADMIN'), async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const booking = await prisma.booking.findUnique({
+    const bookingLookup = await prisma.booking.findUnique({
       where: { id: req.params.id },
-      include: {
-        provider: { select: { id: true, userId: true, businessName: true } },
-        service: { select: { title: true } },
-      },
+      select: { id: true, providerId: true },
     });
 
-    if (!booking) {
+    if (!bookingLookup) {
       return sendError(res, 'Booking not found', 404, 'NOT_FOUND');
     }
 
-    if (booking.provider.userId !== req.user!.userId && req.user!.role !== 'ADMIN') {
-      return sendError(res, 'Unauthorized to manage another provider booking', 403, 'FORBIDDEN');
+    const txResult = await prisma.$transaction(async (tx) => {
+      await acquireProviderBookingLock(tx, bookingLookup.providerId);
+
+      const booking = await tx.booking.findUnique({
+        where: { id: req.params.id },
+        include: {
+          provider: { select: { id: true, userId: true, businessName: true } },
+          service: { select: { title: true } },
+        },
+      });
+
+      if (!booking) {
+        return { kind: 'error' as const, status: 404, code: 'NOT_FOUND', message: 'Booking not found' };
+      }
+
+      if (booking.provider.userId !== req.user!.userId && req.user!.role !== 'ADMIN') {
+        return {
+          kind: 'error' as const,
+          status: 403,
+          code: 'FORBIDDEN',
+          message: 'Unauthorized to manage another provider booking',
+        };
+      }
+
+      if (!['confirmed', 'in_progress'].includes(booking.status)) {
+        return {
+          kind: 'error' as const,
+          status: 400,
+          code: 'INVALID_STATUS_TRANSITION',
+          message: `Cannot complete a booking with status ${booking.status}`,
+        };
+      }
+
+      const updated = await tx.booking.update({
+        where: { id: booking.id },
+        data: { status: 'completed' },
+      });
+
+      return { kind: 'ok' as const, booking, updated };
+    }, BOOKING_TRANSACTION_OPTIONS);
+
+    if (txResult.kind === 'error') {
+      return sendError(res, txResult.message, txResult.status, txResult.code);
     }
 
-    if (!['confirmed', 'in_progress'].includes(booking.status)) {
-      return sendError(res, `Cannot complete a booking with status ${booking.status}`, 400, 'INVALID_STATUS_TRANSITION');
-    }
-
-    const updated = await prisma.booking.update({
-      where: { id: booking.id },
-      data: { status: 'completed' },
-    });
+    const { booking, updated } = txResult;
 
     createNotification({
       userId: booking.customerId,

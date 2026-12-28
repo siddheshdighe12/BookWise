@@ -1,4 +1,6 @@
+import { env } from '../../config/env';
 import {
+  sendEmail,
   sendBookingConfirmationEmail,
   sendBookingCancellationEmail,
   sendBookingRescheduledEmail,
@@ -23,8 +25,8 @@ async function runTests() {
   clearEmailHistory();
   assert(getEmailHistory().length === 0, 'Email history initializes empty');
 
-  // 1. Booking Confirmation Email
-  await sendBookingConfirmationEmail({
+  // 1. Booking Confirmation Email (unpaid pay-on-service vs paid)
+  const confRes = await sendBookingConfirmationEmail({
     toEmail: 'customer@example.com',
     customerName: 'Rahul Sharma',
     bookingNumber: 'BW-987654-101',
@@ -35,16 +37,21 @@ async function runTests() {
     customerAddress: 'Flat 402, Pali Hill, Bandra West, Mumbai',
     totalAmount: 499,
     bookingId: 'book_test_123',
+    isPaid: false,
   });
 
+  assert(confRes.delivered === false && confRes.reason === 'EMAIL_PROVIDER_NOT_CONFIGURED', 'Reports unconfigured email delivery honestly');
   const history1 = getEmailHistory();
   assert(history1.length === 1, 'Booking confirmation email recorded in dispatch history');
   assert(history1[0].to === 'customer@example.com', 'Recipient email matches');
   assert(history1[0].subject.includes('BW-987654-101'), 'Email subject contains booking reference');
   assert(history1[0].html.includes('₹499'), 'HTML template includes formatted price');
   assert(history1[0].html.includes('Bandra West'), 'HTML template includes service address');
+  assert(history1[0].html.includes('Payment due at service'), 'Unpaid booking confirmation distinguishes payment due vs paid');
+  assert(!history1[0].html.includes('Total Amount Paid'), 'Unpaid confirmation never claims Total Amount Paid');
+  assert(history1[0].html.includes(`${env.CLIENT_URL}/bookings/book_test_123`), 'CTA link uses configured CLIENT_URL');
 
-  // 2. Booking Cancellation Email
+  // 2. Booking Cancellation Email (without confirmed refund vs with confirmed refund)
   await sendBookingCancellationEmail({
     toEmail: 'customer@example.com',
     recipientName: 'Rahul Sharma',
@@ -52,12 +59,14 @@ async function runTests() {
     serviceTitle: 'Ceiling Fan Installation & Repair',
     reason: 'Customer requested reschedule conflict',
     refundAmount: 499,
+    refundConfirmed: false,
   });
 
   const history2 = getEmailHistory();
   assert(history2.length === 2, 'Cancellation email recorded in dispatch history');
   assert(history2[0].subject.includes('Booking Cancelled'), 'Subject indicates cancellation');
-  assert(history2[0].html.includes('Razorpay Refund Initiated'), 'HTML contains refund breakdown');
+  assert(!history2[0].html.includes('Razorpay Refund Initiated'), 'Does not fabricate automatic refund initiation without gateway confirmation');
+  assert(history2[0].html.includes('Refund pending manual/gateway confirmation'), 'Clearly indicates pending refund status');
 
   // 3. Rescheduled Email
   await sendBookingRescheduledEmail({
@@ -104,6 +113,25 @@ async function runTests() {
 
   const history5 = getEmailHistory();
   assert(history5[0].html.includes('Please buzz flat 402'), 'Chat snippet formatted in alert email');
+  assert(!history5[0].text.includes('http://localhost:3000') || env.CLIENT_URL === 'http://localhost:3000', 'Text link uses configured CLIENT_URL');
+
+  const prevClientUrl = env.CLIENT_URL;
+  env.CLIENT_URL = 'https://book-wise-umber.vercel.app';
+  try {
+    await sendNewMessageEmail({
+      toEmail: 'customer@example.com',
+      recipientName: 'Rahul Sharma',
+      senderName: 'Kumar Electricals',
+      bookingNumber: 'BW-987654-101',
+      messageSnippet: 'On my way',
+      bookingId: 'book_prod_url',
+    });
+    const prodEmail = getEmailHistory()[0];
+    assert(prodEmail.html.includes('https://book-wise-umber.vercel.app/bookings/book_prod_url'), 'Production CLIENT_URL used in HTML link');
+    assert(!prodEmail.html.includes('localhost:3000') && !prodEmail.text.includes('localhost:3000'), 'No localhost URL leaked when CLIENT_URL is production');
+  } finally {
+    env.CLIENT_URL = prevClientUrl;
+  }
 
   // 6. Chat Validation Schema
   const validMsg = SendMessageSchema.safeParse({

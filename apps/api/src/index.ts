@@ -15,6 +15,14 @@ const app = express();
 app.set('trust proxy', 1);
 const server = http.createServer(app);
 
+const isAllowedOrigin = (rawOrigin: string): boolean => {
+  const normalized = rawOrigin.trim().replace(/\/+$/, '');
+  if (!normalized || normalized === '*') {
+    return false;
+  }
+  return env.CLIENT_URLS.includes(normalized);
+};
+
 const corsOriginValidator = (
   origin: string | undefined,
   callback: (err: Error | null, allow?: boolean) => void
@@ -23,11 +31,77 @@ const corsOriginValidator = (
   if (!origin) {
     return callback(null, true);
   }
-  const normalized = origin.trim().replace(/\/+$/, '');
-  if (env.CLIENT_URLS.includes(normalized)) {
+  if (isAllowedOrigin(origin)) {
     return callback(null, true);
   }
   return callback(null, false);
+};
+
+const csrfOriginGuard = (req: Request, res: Response, next: NextFunction) => {
+  const method = req.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    return next();
+  }
+
+  // Server-to-server Razorpay webhooks carry HMAC signatures rather than browser Origin headers.
+  // Match only the exact webhook path (ignoring query string / trailing slash), never a broad prefix.
+  const requestPath = (req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '');
+  if (requestPath === '/api/v1/payments/webhook') {
+    return next();
+  }
+
+  const origin = req.headers.origin;
+  if (typeof origin === 'string') {
+    if (!isAllowedOrigin(origin)) {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'CSRF_ORIGIN_REJECTED',
+          message: 'Cross-site request origin is not permitted.',
+        },
+      });
+    }
+    return next();
+  }
+
+  const referer = req.headers.referer;
+  if (typeof referer === 'string') {
+    try {
+      const refOrigin = new URL(referer).origin;
+      if (!isAllowedOrigin(refOrigin)) {
+        return res.status(403).json({
+          success: false,
+          error: {
+            code: 'CSRF_ORIGIN_REJECTED',
+            message: 'Cross-site request referer is not permitted.',
+          },
+        });
+      }
+    } catch {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'CSRF_ORIGIN_REJECTED',
+          message: 'Invalid request referer header.',
+        },
+      });
+    }
+  }
+
+  // Require an explicit trusted Origin or Referer on cookie-only state-changing requests in production
+  const hasCookieAuth = Boolean(req.cookies?.refreshToken || req.cookies?.accessToken);
+  const hasBearerAuth = Boolean(req.headers.authorization?.startsWith('Bearer '));
+  if (process.env.NODE_ENV === 'production' && hasCookieAuth && !hasBearerAuth && !referer) {
+    return res.status(403).json({
+      success: false,
+      error: {
+        code: 'CSRF_ORIGIN_REQUIRED',
+        message: 'Trusted browser origin is required for cookie-authenticated requests.',
+      },
+    });
+  }
+
+  return next();
 };
 
 // Initialize Socket.io
@@ -67,6 +141,7 @@ app.use(
   })
 );
 app.use(cookieParser());
+app.use('/api/v1', csrfOriginGuard);
 app.use(
   express.json({
     limit: '10mb',
@@ -76,7 +151,13 @@ app.use(
   })
 );
 app.use(express.urlencoded({ extended: true }));
-app.use('/api/v1', apiRateLimiter);
+app.use('/api/v1', (req: Request, res: Response, next: NextFunction) => {
+  const requestPath = (req.originalUrl || req.url || '').split('?')[0].replace(/\/+$/, '');
+  if (requestPath === '/api/v1/payments/webhook') {
+    return next();
+  }
+  return apiRateLimiter(req, res, next);
+});
 
 // Request logging
 app.use((req: Request, res: Response, next: NextFunction) => {

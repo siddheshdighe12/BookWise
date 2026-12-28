@@ -57,3 +57,13 @@ apps/api/test-query.sql
 # Local project review notes
 bookwise-*-review*.txt
 bookwise-review-bundle.txt
+bookings-route-review*.txt
+frontend-diff-stat.txt
+
+# Local database backups, schema exports, and table diagnostics
+*.dump
+*.sql
+!apps/api/prisma/*.sql
+!apps/api/prisma/migrations/**/*.sql
+*_tables.txt
+schema-differences.txt

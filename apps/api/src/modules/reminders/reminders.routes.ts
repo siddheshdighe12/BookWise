@@ -1,6 +1,6 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { requireAuth, requireRole } from '../../middlewares/auth';
-import { sendSuccess, sendError } from '../../utils/response';
+import { sendSuccess } from '../../utils/response';
 import { checkAndSendReminders } from './reminders.service';
 import { prisma } from '../../config/prisma';
 
@@ -13,12 +13,12 @@ router.use(requireAuth, requireRole('ADMIN'));
  * POST /api/v1/reminders/trigger
  * Trigger automated reminder sweep (called by cron job, background worker, or testing)
  */
-router.post('/trigger', async (req: Request, res: Response) => {
+router.post('/trigger', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await checkAndSendReminders();
     return sendSuccess(res, result);
-  } catch (error: any) {
-    return sendError(res, error.message || 'Failed to trigger reminders', 500);
+  } catch (error) {
+    return next(error);
   }
 });
 
@@ -26,7 +26,7 @@ router.post('/trigger', async (req: Request, res: Response) => {
  * GET /api/v1/reminders/upcoming
  * List upcoming confirmed bookings within the next 48 hours
  */
-router.get('/upcoming', async (req: Request, res: Response) => {
+router.get('/upcoming', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const now = new Date();
     const in48Hours = new Date(now.getTime() + 48 * 60 * 60 * 1000);
@@ -53,8 +53,8 @@ router.get('/upcoming', async (req: Request, res: Response) => {
     });
 
     return sendSuccess(res, upcoming);
-  } catch (error: any) {
-    return sendError(res, error.message || 'Failed to fetch upcoming reminders', 500);
+  } catch (error) {
+    return next(error);
   }
 });
 

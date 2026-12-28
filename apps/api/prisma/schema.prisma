@@ -48,6 +48,7 @@ model Provider {
   postalCode             String
   latitude               Float
   longitude              Float
+  location               Unsupported("geometry(Point, 4326)")?
   serviceRadiusKm        Float                   @default(15.0)
   hourlyRate             Decimal?                @db.Decimal(10, 2)
   isVerified             Boolean                 @default(false)

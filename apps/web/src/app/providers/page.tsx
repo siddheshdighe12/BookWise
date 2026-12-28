@@ -348,7 +348,7 @@ function ProvidersListContent() {
           setErrorState({
             isDatabaseUnavailable: isDbUnavailable,
             message: isDbUnavailable
-              ? 'Our database is waking up or temporarily unavailable. Please retry in a few seconds.'
+              ? 'Service listings are temporarily unavailable. Please try again in a few moments.'
               : res.error?.message || 'Failed to load verified providers.',
           });
         }
@@ -696,7 +696,7 @@ function ProvidersListContent() {
                   <AlertCircle className="w-9 h-9 text-amber-500 mx-auto mb-3" />
                   <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base">
                     {errorState.isDatabaseUnavailable
-                      ? 'Database Temporarily Unavailable'
+                      ? 'Service Listings Temporarily Unavailable'
                       : 'Unable to Load Providers'}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
@@ -886,7 +886,7 @@ function ProvidersListContent() {
               <AlertCircle className="w-9 h-9 text-amber-500 mx-auto mb-3" />
               <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base">
                 {errorState.isDatabaseUnavailable
-                  ? 'Database Temporarily Unavailable'
+                  ? 'Service Listings Temporarily Unavailable'
                   : 'Unable to Load Providers'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">

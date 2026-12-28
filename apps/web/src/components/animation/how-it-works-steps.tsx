@@ -20,30 +20,30 @@ interface Step {
 const STEPS: Step[] = [
   {
     number: '01',
-    title: 'Find Verified Pros in Your Neighbourhood',
+    title: 'Find Local Pros in Your Neighbourhood',
     subtitle: 'Verified Mumbai Experts',
-    desc: 'Browse certified electricians, plumbers, tutors, tailors, and tiffin providers across Bandra, Andheri, Powai, Juhu, and all 18 Mumbai localities. Real ratings calculated via Bayesian spam-proof scoring.',
-    badge: '100% Background-Checked',
+    desc: 'Browse electricians, plumbers, tutors, tailors, and tiffin providers across Bandra, Andheri, Powai, Juhu, and other Mumbai localities with genuine customer ratings.',
+    badge: 'Admin-Reviewed Listings',
     icon: ShieldCheck,
-    highlight: '60+ Verified Pros across 18 Localities',
+    highlight: 'Verified Pros across Mumbai Localities',
   },
   {
     number: '02',
-    title: 'Pick Your Guaranteed Time Slot',
-    subtitle: 'Zero Double-Booking Guarantee',
-    desc: 'Select a 60-minute appointment window. Your time slot is reserved immediately for 10 minutes in PostgreSQL with zero double-booking risk.',
-    badge: 'Guaranteed Slot Reservation',
+    title: 'Pick Your Appointment Slot',
+    subtitle: 'No Double Bookings',
+    desc: 'Choose an open time slot. Your appointment time is held for 10 minutes while you finish your booking.',
+    badge: 'Exclusive Slot Hold',
     icon: Clock,
-    highlight: 'PostgreSQL GiST Conflict-Free Lock',
+    highlight: 'No Double Bookings',
   },
   {
     number: '03',
-    title: 'Pay Securely & Track Live',
-    subtitle: 'Transparent Pricing + In-App Chat',
-    desc: 'Check out seamlessly with UPI escrow. Receive an official 18% GST tax invoice and message your pro with live typing indicators and read receipts.',
-    badge: '18% GST Invoice & Escrow',
+    title: 'Book Smoothly & Track Updates',
+    subtitle: 'Upfront Pricing + In-App Chat',
+    desc: 'Book with transparent pricing, view your booking receipt, and message your provider directly inside BookWise.',
+    badge: 'Booking Receipt & In-App Chat',
     icon: CreditCard,
-    highlight: '30-Day Post-Service Guarantee',
+    highlight: 'Transparent Upfront Pricing',
   },
 ];
 
@@ -60,7 +60,7 @@ export function HowItWorksSteps() {
           How Bookwise works for you
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Zero double-booking anxiety. Transparent GST billing. Doorstep craftsmanship.
+          No double bookings. Transparent pricing. Trusted local help.
         </p>
       </div>
 

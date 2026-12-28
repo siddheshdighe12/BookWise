@@ -1,7 +1,9 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
 import { prisma } from '../../config/prisma';
+import { env } from '../../config/env';
 import { sendSuccess, sendError } from '../../utils/response';
-import { requireAuth, requireRole } from '../../middlewares/auth';
+import { requireAuth, requireRole, AuthUserPayload } from '../../middlewares/auth';
 import { uploadRateLimiter } from '../../middlewares/rateLimit';
 import {
   ProviderSearchQuerySchema,
@@ -13,7 +15,7 @@ import {
   AvailabilityExceptionSchema,
   AvailabilityQuerySchema,
 } from '@bookwise/shared';
-import { computeDayAvailability } from './availability.engine';
+import { computeDayAvailability, getIstDateAndMinutes } from './availability.engine';
 import {
   calculateFinancialMetrics,
   calculateConversionMetrics,
@@ -33,6 +35,20 @@ function withProviderAvatar<T extends { user?: { avatarUrl?: string | null } | n
     ...rest,
     avatarUrl: user?.avatarUrl ?? null,
   };
+}
+
+function resolveOptionalAuthUser(req: Request): AuthUserPayload | null {
+  const token =
+    req.cookies?.accessToken ||
+    (req.headers.authorization?.startsWith('Bearer ')
+      ? req.headers.authorization.split(' ')[1]
+      : null);
+  if (!token) return null;
+  try {
+    return jwt.verify(token, env.JWT_ACCESS_SECRET) as AuthUserPayload;
+  } catch {
+    return null;
+  }
 }
 
 const router = Router();
@@ -246,17 +262,27 @@ router.put('/me', requireAuth, requireRole('PROVIDER'), async (req: Request, res
       return sendError(res, 'Provider profile not found', 404, 'NOT_FOUND');
     }
 
+    if (data.categoryId) {
+      const category = await prisma.category.findUnique({
+        where: { id: data.categoryId },
+      });
+      if (!category) {
+        return sendError(res, 'The selected service category does not exist', 404, 'CATEGORY_NOT_FOUND');
+      }
+    }
+
     const updated = await prisma.provider.update({
       where: { id: provider.id },
       data: {
         ...data,
       },
       include: {
+        user: { select: { avatarUrl: true } },
         category: true,
       },
     });
 
-    return sendSuccess(res, updated);
+    return sendSuccess(res, withProviderAvatar(updated));
   } catch (error) {
     return next(error);
   }
@@ -410,7 +436,7 @@ router.get(
         prisma.availabilityException.findMany({
           where: {
             providerId: provider.id,
-            date: { gte: new Date().toISOString().split('T')[0] },
+            date: { gte: getIstDateAndMinutes(new Date()).date },
           },
           orderBy: { date: 'asc' },
         }),
@@ -718,6 +744,7 @@ router.get('/:id/availability', async (req: Request, res: Response, next: NextFu
   try {
     const query = AvailabilityQuerySchema.parse(req.query);
     const providerId = req.params.id;
+    const authUser = resolveOptionalAuthUser(req);
 
     // Check provider existence
     const provider = await prisma.provider.findUnique({
@@ -728,7 +755,11 @@ router.get('/:id/availability', async (req: Request, res: Response, next: NextFu
       },
     });
 
-    if (!provider) {
+    const isOwnerOrAdmin =
+      Boolean(authUser) &&
+      (authUser!.role === 'ADMIN' || (provider && authUser!.userId === provider.userId));
+
+    if (!provider || (!provider.isVerified && !isOwnerOrAdmin)) {
       return sendError(res, 'Provider not found', 404, 'NOT_FOUND');
     }
 
@@ -746,11 +777,12 @@ router.get('/:id/availability', async (req: Request, res: Response, next: NextFu
     // Fetch provider bookings for this specific date range
     // Start of day to End of day in IST (+05:30)
     const dayStart = new Date(`${query.date}T00:00:00+05:30`);
-    const dayEnd = new Date(`${query.date}T23:59:59+05:30`);
+    const dayEnd = new Date(`${query.date}T23:59:59.999+05:30`);
 
     const bookings = await prisma.booking.findMany({
       where: {
         providerId,
+        ...(query.excludeBookingId ? { id: { not: query.excludeBookingId } } : {}),
         startTs: { lte: dayEnd },
         endTs: { gte: dayStart },
         status: { in: ['pending', 'confirmed', 'in_progress'] },
@@ -784,6 +816,20 @@ router.get('/:id/availability', async (req: Request, res: Response, next: NextFu
  */
 router.get('/:id/services', async (req: Request, res: Response, next: NextFunction) => {
   try {
+    const authUser = resolveOptionalAuthUser(req);
+    const provider = await prisma.provider.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, userId: true, isVerified: true },
+    });
+
+    const isOwnerOrAdmin =
+      Boolean(authUser) &&
+      (authUser!.role === 'ADMIN' || (provider && authUser!.userId === provider.userId));
+
+    if (!provider || (!provider.isVerified && !isOwnerOrAdmin)) {
+      return sendError(res, 'Provider not found', 404, 'NOT_FOUND');
+    }
+
     const services = await prisma.service.findMany({
       where: {
         providerId: req.params.id,

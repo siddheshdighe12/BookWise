@@ -146,7 +146,7 @@ export default function ProviderProfilePage() {
             isDatabaseUnavailable: isDbUnavailable,
             isNotFound,
             message: isDbUnavailable
-              ? 'Our database is waking up or temporarily unavailable. Please retry in a few seconds.'
+              ? 'This provider profile is temporarily unavailable. Please try again in a few moments.'
               : isNotFound
               ? 'This provider profile was not found or is not yet verified.'
               : res.error?.message || 'Unable to load provider profile.',
@@ -522,9 +522,9 @@ export default function ProviderProfilePage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[11px] font-semibold text-slate-500">Bayesian Rating Score</div>
+                  <div className="text-[11px] font-semibold text-slate-500">Overall Rating</div>
                   <div className="text-lg font-bold text-brand-600 mt-0.5">{provider.bayesianRating} / 5.0</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">Platform calibrated</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">From customer reviews</div>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
@@ -534,9 +534,9 @@ export default function ProviderProfilePage() {
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-                  <div className="text-[11px] font-semibold text-slate-500">Double-Booking Risk</div>
-                  <div className="text-lg font-bold text-emerald-600 mt-0.5">0.0% Guaranteed</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">PostgreSQL GiST engine</div>
+                  <div className="text-[11px] font-semibold text-slate-500">Booking Protection</div>
+                  <div className="text-lg font-bold text-emerald-600 mt-0.5">No Double Bookings</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">Time slot reserved for you</div>
                 </div>
               </div>
             </section>
@@ -757,19 +757,19 @@ export default function ProviderProfilePage() {
                 </div>
               </Card>
 
-              {/* Trust & Guarantees */}
+              {/* Trust & Booking Info */}
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-xs space-y-2.5">
                 <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
                   <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Zero-Conflict Postgres GiST Locking</span>
+                  <span>No Double Bookings</span>
                 </div>
                 <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-brand-500 shrink-0" />
-                  <span>30-Day Post-Service Guarantee</span>
+                  <span>Upfront Fixed Pricing</span>
                 </div>
                 <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-accent-500 shrink-0" />
-                  <span>Verified Identity & Background Checks</span>
+                  <span>Admin-Reviewed Service Provider</span>
                 </div>
               </div>
             </div>

@@ -89,7 +89,7 @@ export default function BookingInvoicePage() {
           setErrorState({
             isDatabaseUnavailable: isDbUnavailable,
             message: isDbUnavailable
-              ? 'Database is temporarily unavailable. Please retry in a few seconds.'
+              ? 'Booking receipts are temporarily unavailable. Please try again in a few moments.'
               : res.error?.message || 'Unable to load booking receipt.',
           });
         }

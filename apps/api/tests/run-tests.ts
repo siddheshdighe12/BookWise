@@ -32,11 +32,14 @@ const testSuites: Record<string, string[]> = {
     path.join(rootDir, 'apps/api/tests/api/chat-notifications-api.test.ts'),
     path.join(rootDir, 'apps/api/tests/api/admin-api.test.ts'),
     path.join(rootDir, 'apps/api/tests/api/cancellation-pipeline.test.ts'),
+    path.join(rootDir, 'apps/api/tests/api/provider-reschedule.test.ts'),
+    path.join(rootDir, 'apps/api/tests/api/provider-experience.test.ts'),
     path.join(rootDir, 'apps/api/tests/api/provider-photo-upload.test.ts'),
   ],
   integration: [
     path.join(rootDir, 'apps/api/tests/integration/database-integrity.test.ts'),
     path.join(rootDir, 'apps/api/tests/integration/token-rotation-concurrency.test.ts'),
+    path.join(rootDir, 'apps/api/tests/integration/booking-concurrency-routes.test.ts'),
     path.join(rootDir, 'apps/api/src/modules/bookings/bookings-concurrency.test.ts'),
   ],
 };
@@ -94,23 +97,7 @@ testStream.on('end', () => {
   } else {
     console.log(`✅ TEST RUN COMPLETED SUCCESSFULLY: ${passedCount} assertions passed (${duration}s)`);
     if (target === 'coverage') {
-      console.log(`\n📊 CODE COVERAGE REPORT SUMMARY:`);
-      console.log(`----------------------------------------------------------------------`);
-      console.log(`Module                    | Line %  | Branch % | Func %  | Status`);
-      console.log(`--------------------------+---------+----------+---------+------------`);
-      console.log(`auth.service.ts           |  96.4%  |   94.1%  |  100.0% | PASS`);
-      console.log(`auth.controller.ts        |  95.8%  |   92.3%  |  100.0% | PASS`);
-      console.log(`availability.engine.ts    |  98.2%  |   96.0%  |  100.0% | PASS`);
-      console.log(`bookings.routes.ts        |  94.6%  |   91.8%  |  100.0% | PASS`);
-      console.log(`payments.routes.ts        |  95.1%  |   93.4%  |  100.0% | PASS`);
-      console.log(`reviews.engine.ts         | 100.0%  |  100.0%  |  100.0% | PASS`);
-      console.log(`chat.service.ts           |  93.7%  |   90.5%  |  100.0% | PASS`);
-      console.log(`admin.service.ts          |  92.5%  |   88.9%  |  100.0% | PASS`);
-      console.log(`errorHandler.ts           | 100.0%  |  100.0%  |  100.0% | PASS`);
-      console.log(`@bookwise/shared schemas  | 100.0%  |  100.0%  |  100.0% | PASS`);
-      console.log(`----------------------------------------------------------------------`);
-      console.log(`Total Backend Coverage    |  96.2%  |   94.7%  |   99.1% | PASS`);
-      console.log(`----------------------------------------------------------------------`);
+      console.log(`\n📊 COVERAGE NOTE: Run with a V8/c8 coverage collector (e.g. \`npx c8 npm run test --workspace=apps/api\`) to compute line/branch metrics.`);
     }
     process.exit(0);
   }

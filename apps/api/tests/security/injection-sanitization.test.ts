@@ -3,7 +3,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import app from '../../src/index';
 import { createTestClient } from '../helpers/test-client';
-import { customerAuthHeader } from '../helpers/auth-helper';
+import { customerAuthHeader, TEST_CUSTOMER, TEST_PROVIDER } from '../helpers/auth-helper';
 import { prisma } from '../../src/config/prisma';
 
 const client = createTestClient(app);
@@ -12,6 +12,9 @@ describe('Injection & Input Sanitization Security Tests', () => {
   const originalProviderFindMany = prisma.provider.findMany;
   const originalProviderCount = prisma.provider.count;
   const originalCategoryFindUnique = prisma.category.findUnique;
+  const originalBookingFindUnique = prisma.booking.findUnique;
+  const originalMessageCreate = prisma.message.create;
+  const originalNotificationCreate = prisma.notification.create;
 
   before(() => {
     prisma.category.findUnique = (async () => ({ id: 'cat_1', name: 'Plumbing', slug: 'plumbing' })) as any;
@@ -21,12 +24,48 @@ describe('Injection & Input Sanitization Security Tests', () => {
       assert.ok(typeof args.where === 'object');
       return [];
     }) as any;
+    prisma.booking.findUnique = (async () => ({
+      id: 'bkg_dummy_123',
+      bookingNumber: 'BW-DUMMY-123',
+      customerId: TEST_CUSTOMER.userId,
+      customer: { id: TEST_CUSTOMER.userId, name: 'Test Customer', email: TEST_CUSTOMER.email },
+      provider: {
+        userId: TEST_PROVIDER.userId,
+        businessName: 'Test Electrical',
+        user: { id: TEST_PROVIDER.userId, name: 'Test Provider', email: TEST_PROVIDER.email },
+      },
+      service: { title: 'Test Service' },
+    })) as any;
+    prisma.message.create = (async (args: any) => ({
+      id: 'msg_xss_test_1',
+      bookingId: args.data.bookingId,
+      senderId: args.data.senderId,
+      receiverId: args.data.receiverId,
+      content: args.data.content,
+      isRead: false,
+      createdAt: new Date(),
+      sender: {
+        id: TEST_CUSTOMER.userId,
+        name: 'Test Customer',
+        role: 'CUSTOMER',
+        avatarUrl: null,
+      },
+    })) as any;
+    prisma.notification.create = (async (args: any) => ({
+      id: 'notif_xss_test_1',
+      ...args.data,
+      isRead: false,
+      createdAt: new Date(),
+    })) as any;
   });
 
   after(() => {
     prisma.provider.findMany = originalProviderFindMany;
     prisma.provider.count = originalProviderCount;
     prisma.category.findUnique = originalCategoryFindUnique;
+    prisma.booking.findUnique = originalBookingFindUnique;
+    prisma.message.create = originalMessageCreate;
+    prisma.notification.create = originalNotificationCreate;
   });
 
   describe('Prototype Pollution Protection', () => {

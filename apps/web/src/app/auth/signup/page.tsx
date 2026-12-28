@@ -406,7 +406,7 @@ export default function SignupPage() {
         <div className="relative z-10 flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-accent-400" />
           <span className="text-sm font-semibold tracking-wide text-brand-200">
-            Verified Partner Guarantee
+            Verified Local Providers
           </span>
         </div>
 
@@ -414,19 +414,19 @@ export default function SignupPage() {
           <h2 className="font-heading text-4xl font-extrabold tracking-tight leading-tight">
             {role === UserRole.PROVIDER
               ? 'Grow your local service business with 0% upfront listing fees.'
-              : 'Discover certified professionals right in your neighborhood.'}
+              : 'Discover trusted professionals right in your neighborhood.'}
           </h2>
 
           <p className="text-base text-brand-100/80 leading-relaxed">
             {role === UserRole.PROVIDER
-              ? 'Receive verified booking requests, manage your schedule with recurring weekly availability, and enjoy guaranteed automated payouts.'
-              : 'Select exact convenient time slots with instant confirmation. No unexpected delays or endless phone haggling.'}
+              ? 'Receive genuine booking requests, manage your schedule with weekly working hours, and track your earnings in one place.'
+              : 'Select exact convenient time slots with upfront pricing. No unexpected delays or endless phone haggling.'}
           </p>
 
           <ul className="space-y-3 pt-2 text-sm text-brand-200">
             <li className="flex items-center gap-2.5">
               <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
-              <span>Full UPI & Netbanking payment support via Razorpay test mode</span>
+              <span>Transparent upfront pricing in INR</span>
             </li>
 
             <li className="flex items-center gap-2.5">
@@ -436,7 +436,7 @@ export default function SignupPage() {
 
             <li className="flex items-center gap-2.5">
               <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
-              <span>100% transparent pricing and GST invoices</span>
+              <span>Clear pricing and downloadable booking receipts</span>
             </li>
           </ul>
         </div>

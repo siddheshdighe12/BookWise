@@ -6,11 +6,12 @@ import { sendSuccess, sendError } from '../../utils/response';
 import { SignupSchema, LoginSchema, UpdateProfileSchema } from '@bookwise/shared';
 
 export class AuthController {
-  private static cookieOptions() {
+  static cookieOptions(nodeEnv: string | undefined = process.env.NODE_ENV) {
+    const isProduction = nodeEnv === 'production';
     return {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax' as const,
+      secure: isProduction,
+      sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
       path: '/',
     };
   }

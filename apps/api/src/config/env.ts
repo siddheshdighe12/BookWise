@@ -7,7 +7,11 @@ const rawClientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
 const clientUrls = rawClientUrl
   .split(',')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+  .filter((origin) => Boolean(origin) && origin !== '*');
+
+if (rawClientUrl.split(',').some((o) => o.trim() === '*')) {
+  throw new Error('SECURITY VIOLATION: Wildcard (*) origin is never permitted in CLIENT_URL.');
+}
 
 export const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
@@ -25,6 +29,7 @@ export const env = {
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || 'rzp_test_bookwise_demo_id',
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || 'rzp_test_bookwise_demo_secret',
   RAZORPAY_WEBHOOK_SECRET: process.env.RAZORPAY_WEBHOOK_SECRET || 'rzp_webhook_secret_bookwise_demo',
+  ENABLE_ONLINE_PAYMENTS: process.env.ENABLE_ONLINE_PAYMENTS === 'true',
 
   DEFAULT_CITY_LAT: parseFloat(process.env.DEFAULT_CITY_LAT || '19.0760'),
   DEFAULT_CITY_LNG: parseFloat(process.env.DEFAULT_CITY_LNG || '72.8777'),
@@ -44,7 +49,7 @@ if (process.env.NODE_ENV === 'production') {
     throw new Error('CONFIG VIOLATION: Production requires a valid remote DATABASE_URL.');
   }
 
-  if (!process.env.CLIENT_URL) {
-    throw new Error('CONFIG VIOLATION: Production requires CLIENT_URL to be configured.');
+  if (!process.env.CLIENT_URL || clientUrls.length === 0) {
+    throw new Error('CONFIG VIOLATION: Production requires a valid non-wildcard CLIENT_URL to be configured.');
   }
 }

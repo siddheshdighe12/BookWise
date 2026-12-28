@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -10,12 +10,10 @@ import {
   Clock,
   MapPin,
   ShieldCheck,
-  ChevronRight,
+  AlertCircle,
+  Lock,
+  RefreshCw,
   ArrowRight,
-  Home,
-  Phone,
-  Share2,
-  Download,
   FileText,
   MessageSquare,
 } from 'lucide-react';
@@ -29,77 +27,79 @@ import { BookingChatModal } from '@/components/chat/booking-chat-modal';
 import { Footer } from '@/components/layout/footer';
 import { ConfettiCanvas } from '@/components/animation/confetti';
 import { ApiClient } from '@/lib/api';
-import { formatIstDate, formatIstTimeRange, toUtcIsoFromIst } from '@/lib/dateTime';
+import { formatIstDate, formatIstTimeRange } from '@/lib/dateTime';
+
+type ConfirmationErrorKind = 'not_found' | 'forbidden' | 'unavailable' | 'generic';
 
 function BookingConfirmationContent() {
   const params = useParams();
-  const searchParams = useSearchParams();
   const bookingId = (params?.id as string) || '';
 
   const [booking, setBooking] = React.useState<any>(null);
   const [loading, setLoading] = React.useState<boolean>(true);
+  const [errorState, setErrorState] = React.useState<{
+    kind: ConfirmationErrorKind;
+    message: string;
+  } | null>(null);
+  const [reloadNonce, setReloadNonce] = React.useState<number>(0);
   const [chatOpen, setChatOpen] = React.useState<boolean>(false);
-
-  // Fallback query parameters for preview mode
-  const fallbackServiceTitle = searchParams.get('serviceTitle') || 'Standard Electrical Diagnostic & Repair';
-  const fallbackProviderName = searchParams.get('providerName') || 'Sawant Electrical Works';
-  const fallbackDate = searchParams.get('date') || new Date().toISOString().split('T')[0];
-  const fallbackTime = searchParams.get('time') || '10:00 - 11:00';
-  const fallbackAmount = searchParams.get('amount') || '450';
-  const fallbackAddress = searchParams.get('address') || '#402, Sea View Apartments, Bandra West, Mumbai';
 
   React.useEffect(() => {
     let isMounted = true;
     async function loadBooking() {
-      setLoading(true);
-      try {
-        if (!bookingId.startsWith('bw-mock-')) {
-          const res = await ApiClient.get(`/bookings/${bookingId}`);
-          if (isMounted && res.success && res.data) {
-            setBooking(res.data);
-            setLoading(false);
-            return;
-          }
-        }
-      } catch (err) {
-        // Fallback to client state
+      if (!bookingId) {
+        setErrorState({ kind: 'not_found', message: 'Booking reference is missing.' });
+        setLoading(false);
+        return;
       }
 
-      if (isMounted) {
-        const [fbStart = '10:00', fbEnd = '11:00'] = fallbackTime.split('-').map((s) => s.trim());
-        let startTs = `${fallbackDate}T10:00:00+05:30`;
-        let endTs = `${fallbackDate}T11:00:00+05:30`;
-        try {
-          startTs = toUtcIsoFromIst(fallbackDate, fbStart);
-          endTs = toUtcIsoFromIst(fallbackDate, fbEnd);
-        } catch {
-          // Keep safe ISO strings
-        }
+      setLoading(true);
+      setErrorState(null);
 
-        setBooking({
-          id: bookingId,
-          bookingNumber: `BW-${Date.now().toString().slice(-6)}-1`,
-          status: 'confirmed',
-          totalAmount: Number(fallbackAmount),
-          customerAddress: fallbackAddress,
-          startTs,
-          endTs,
-          service: {
-            title: fallbackServiceTitle,
-            durationMinutes: 60,
-            price: Number(fallbackAmount),
-          },
-          provider: {
-            businessName: fallbackProviderName,
-            address: 'Linking Road, Bandra West, Mumbai',
-            city: 'Mumbai',
-          },
-          customer: {
-            name: 'Arjun Verma',
-            phone: '+91 98765 10001',
-          },
-        });
-        setLoading(false);
+      try {
+        const res = await ApiClient.get<any>(`/bookings/${bookingId}`);
+        if (!isMounted) return;
+
+        if (res.success && res.data) {
+          setBooking(res.data);
+          setErrorState(null);
+        } else {
+          setBooking(null);
+          const code = res.error?.code;
+          if (code === 'FORBIDDEN' || code === 'UNAUTHORIZED') {
+            setErrorState({
+              kind: 'forbidden',
+              message: 'You do not have permission to view this booking confirmation. Please sign in with the account that created it.',
+            });
+          } else if (code === 'NOT_FOUND') {
+            setErrorState({
+              kind: 'not_found',
+              message: 'This booking could not be found.',
+            });
+          } else if (code === 'DATABASE_UNAVAILABLE' || code === 'NETWORK_ERROR' || code === 'SERVICE_UNAVAILABLE') {
+            setErrorState({
+              kind: 'unavailable',
+              message: 'Booking confirmation is temporarily unavailable. Please try again in a few moments.',
+            });
+          } else {
+            setErrorState({
+              kind: 'generic',
+              message: res.error?.message || 'Unable to load booking confirmation.',
+            });
+          }
+        }
+      } catch {
+        if (isMounted) {
+          setBooking(null);
+          setErrorState({
+            kind: 'unavailable',
+            message: 'Unable to reach the booking service. Please check your connection and try again.',
+          });
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
 
@@ -107,13 +107,13 @@ function BookingConfirmationContent() {
     return () => {
       isMounted = false;
     };
-  }, [bookingId, fallbackServiceTitle, fallbackProviderName, fallbackDate, fallbackAmount, fallbackAddress]);
+  }, [bookingId, reloadNonce]);
 
   const generateGoogleCalendarUrl = () => {
     if (!booking) return '#';
     const title = encodeURIComponent(`${booking.service?.title} - Bookwise Appointment`);
     const details = encodeURIComponent(
-      `Appointment with ${booking.provider?.businessName}. Guaranteed booking reference: ${booking.bookingNumber}.`
+      `Appointment with ${booking.provider?.businessName}. Booking reference: ${booking.bookingNumber}.`
     );
     const location = encodeURIComponent(booking.customerAddress || 'Mumbai');
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}`;
@@ -170,7 +170,7 @@ function BookingConfirmationContent() {
               <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold ring-4 ring-emerald-500/20 shadow-md shadow-emerald-500/30">
                 ✓
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Guaranteed Visit</span>
+              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Confirmed Visit</span>
             </div>
           </div>
         </div>
@@ -180,10 +180,46 @@ function BookingConfirmationContent() {
             <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
             <p className="text-xs font-semibold text-slate-500">Loading Confirmation...</p>
           </div>
+        ) : errorState || !booking ? (
+          <Card className="p-8 sm:p-10 text-center border-slate-200 dark:border-slate-800">
+            {errorState?.kind === 'forbidden' ? (
+              <Lock className="w-10 h-10 text-rose-500 mx-auto mb-3" />
+            ) : (
+              <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
+            )}
+            <h1 className="font-heading font-extrabold text-lg text-slate-900 dark:text-white mb-1">
+              {errorState?.kind === 'forbidden'
+                ? 'Access Denied'
+                : errorState?.kind === 'not_found'
+                ? 'Booking Not Found'
+                : 'Unable to Load Booking Confirmation'}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-6">
+              {errorState?.message || 'Booking details could not be retrieved.'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link href="/bookings">
+                <Button variant="primary" size="sm" className="min-h-[44px] sm:min-h-0">
+                  Go to My Bookings
+                </Button>
+              </Link>
+              {errorState?.kind !== 'not_found' && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[44px] sm:min-h-0"
+                  leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
+                  onClick={() => setReloadNonce((n) => n + 1)}
+                >
+                  Retry
+                </Button>
+              )}
+            </div>
+          </Card>
         ) : (
           <div className="space-y-6">
             {/* Confetti Explosion Canvas */}
-            <ConfettiCanvas particleCount={80} />
+            {booking.status === 'confirmed' && <ConfettiCanvas particleCount={80} />}
 
             {/* Celebration Header Card */}
             <motion.div
@@ -196,15 +232,39 @@ function BookingConfirmationContent() {
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
-              <Badge variant="success" size="sm" className="mb-2">
-                Booking Confirmed
+              <Badge
+                variant={
+                  booking.status === 'confirmed' || booking.status === 'completed'
+                    ? 'success'
+                    : booking.status === 'cancelled' || booking.status === 'expired'
+                    ? 'destructive'
+                    : 'warning'
+                }
+                size="sm"
+                className="mb-2"
+              >
+                {booking.status === 'confirmed'
+                  ? 'Booking Confirmed'
+                  : booking.status === 'pending'
+                  ? 'Booking Pending'
+                  : booking.status === 'cancelled'
+                  ? 'Booking Cancelled'
+                  : booking.status}
               </Badge>
 
               <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white">
-                You're All Booked!
+                {booking.status === 'confirmed'
+                  ? "You're All Booked!"
+                  : booking.status === 'cancelled'
+                  ? 'Booking Cancelled'
+                  : 'Booking Details'}
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
-                Your appointment is securely scheduled with zero double-booking protection. A technician will arrive at the confirmed time.
+                {booking.status === 'confirmed'
+                  ? 'Your appointment time is reserved exclusively for you. Your provider is scheduled to arrive at the confirmed time.'
+                  : booking.status === 'cancelled'
+                  ? 'This booking has been cancelled and no longer reserves this time slot.'
+                  : 'Review your current appointment and payment details below.'}
               </p>
 
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
@@ -235,9 +295,15 @@ function BookingConfirmationContent() {
                   <div className="text-right shrink-0">
                     <span className="text-slate-400 text-[11px] block">Total Amount</span>
                     <span className="text-base font-extrabold text-brand-600 dark:text-brand-400">
-                      ₹{booking.totalAmount}
+                      ₹{Number(booking.totalAmount).toLocaleString('en-IN')}
                     </span>
-                    <span className="text-[10px] text-slate-400 block">Taxes included</span>
+                    <span className="text-[10px] text-slate-500 block">
+                      {booking.payment?.status === 'completed'
+                        ? 'Paid Online'
+                        : booking.payment?.status === 'refunded'
+                        ? 'Refunded'
+                        : 'Payment Due at Service'}
+                    </span>
                   </div>
                 </div>
 
@@ -295,7 +361,7 @@ function BookingConfirmationContent() {
 
                   <Link href={`/bookings/${booking.id}/invoice`} className="w-full sm:w-auto">
                     <Button variant="outline" size="sm" className="w-full sm:w-auto min-h-[44px] sm:min-h-0" leftIcon={<FileText className="w-3.5 h-3.5" />}>
-                      GST Tax Invoice
+                      {booking.payment?.status === 'completed' ? 'Payment Receipt' : 'View Receipt'}
                     </Button>
                   </Link>
 
@@ -308,11 +374,11 @@ function BookingConfirmationContent() {
               </div>
             </Card>
 
-            {/* Zero-Conflict Guarantee Box */}
+            {/* Reserved Slot Info Box */}
             <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
               <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
               <div>
-                <strong className="text-slate-900 dark:text-white">Protected by PostgreSQL GiST exclusion:</strong> This slot is locked exclusively to your booking. You can reschedule or cancel anytime up to 2 hours prior to the visit.
+                <strong className="text-slate-900 dark:text-white">No Double Bookings:</strong> Your appointment time is reserved for you. You can reschedule or cancel anytime up to 2 hours prior to the visit.
               </div>
             </div>
           </div>
@@ -326,8 +392,8 @@ function BookingConfirmationContent() {
           onClose={() => setChatOpen(false)}
           bookingId={booking.id}
           bookingNumber={booking.bookingNumber}
-          counterpartyName={booking.provider?.businessName || fallbackProviderName}
-          serviceTitle={booking.service?.title || fallbackServiceTitle}
+          counterpartyName={booking.provider?.businessName || 'Service Provider'}
+          serviceTitle={booking.service?.title || 'Booked Service'}
         />
       )}
 

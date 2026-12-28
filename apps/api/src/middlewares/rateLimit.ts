@@ -15,6 +15,8 @@ interface RateBucket {
 
 /**
  * In-memory per-IP rate limiter for API endpoints.
+ * Note: For horizontally scaled multi-instance deployments, back buckets with Redis
+ * (via REDIS_URL) so rate limits are shared across processes.
  * Skipped during automated `NODE_ENV=test` unless explicitly opted in via `x-enforce-rate-limit: true`.
  */
 export function createRateLimiter(options: RateLimitOptions) {
@@ -40,13 +42,8 @@ export function createRateLimiter(options: RateLimitOptions) {
       return next();
     }
 
-    const clientIp =
-      req.ip ||
-      (typeof req.headers['x-forwarded-for'] === 'string'
-        ? req.headers['x-forwarded-for'].split(',')[0].trim()
-        : undefined) ||
-      req.socket.remoteAddress ||
-      'unknown';
+    // Rely on Express's trust-proxy resolved `req.ip` first so untrusted raw X-Forwarded-For headers cannot spoof rate limits.
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
 
     const key = `${options.keyPrefix}:${clientIp}`;
     const now = Date.now();

@@ -39,24 +39,19 @@ import { useAuthStore } from '@/stores/authStore';
 import { useBookingsStore, BookingItem } from '@/stores/bookingsStore';
 import { ApiClient } from '@/lib/api';
 import { RazorpayCheckoutModal } from '@/components/payments/razorpay-checkout-modal';
+import { TimeSlot } from '@bookwise/shared';
 import {
   addMinutesToUtcIso,
   formatIstDate,
   formatIstDateTime,
   formatIstTimeRange,
+  getIstDateString,
   toUtcIsoFromIst,
 } from '@/lib/dateTime';
 import { formatCancellationActorLabel, formatCancellationSummary } from '@/lib/cancellationDisplay';
 
-interface AvailableSlotOption {
-  startTime: string;
-  endTime: string;
-  startTs: string;
-  endTs: string;
-  available: boolean;
-}
-
 const formatDateTime = formatIstDateTime;
+const ONLINE_PAYMENTS_ENABLED = process.env.NEXT_PUBLIC_ENABLE_ONLINE_PAYMENTS === 'true';
 
 export default function BookingsHubPage() {
   const { user, isAuthenticated, isLoading: isAuthLoading, checkSession } = useAuthStore();
@@ -77,14 +72,16 @@ export default function BookingsHubPage() {
   // Reschedule Modal State
   const [rescheduleModalOpen, setRescheduleModalOpen] = React.useState<boolean>(false);
   const [selectedBookingForReschedule, setSelectedBookingForReschedule] = React.useState<BookingItem | null>(null);
-  const [newDate, setNewDate] = React.useState<string>(new Date().toISOString().split('T')[0]);
-  const [availableSlots, setAvailableSlots] = React.useState<AvailableSlotOption[]>([]);
+  const [newDate, setNewDate] = React.useState<string>(() => getIstDateString());
+  const [availableSlots, setAvailableSlots] = React.useState<TimeSlot[]>([]);
+  const [slotsEmptyReason, setSlotsEmptyReason] = React.useState<string | null>(null);
   const [slotsLoading, setSlotsLoading] = React.useState<boolean>(false);
   const [slotsError, setSlotsError] = React.useState<string | null>(null);
-  const [selectedRescheduleSlot, setSelectedRescheduleSlot] = React.useState<AvailableSlotOption | null>(null);
+  const [selectedRescheduleSlot, setSelectedRescheduleSlot] = React.useState<TimeSlot | null>(null);
   const [rescheduleReason, setRescheduleReason] = React.useState<string>('');
   const [rescheduleError, setRescheduleError] = React.useState<string | null>(null);
   const [rescheduling, setRescheduling] = React.useState<boolean>(false);
+  const [slotsReloadNonce, setSlotsReloadNonce] = React.useState<number>(0);
 
   // Razorpay Payment Modal State
   const [payModalOpen, setPayModalOpen] = React.useState<boolean>(false);
@@ -124,7 +121,7 @@ export default function BookingsHubPage() {
         reason: 'Customer initiated cancellation refund',
       });
       if (res.success) {
-        showToast('100% Refund processed back to original payment method via Razorpay!');
+        showToast('Refund processed back to your original payment method via Razorpay.');
         fetchBookings();
       } else {
         showToast(res.error?.message || 'Unable to process refund.');
@@ -159,6 +156,27 @@ export default function BookingsHubPage() {
     return () => window.removeEventListener('focus', handleFocus);
   }, [isAuthenticated, fetchBookings]);
 
+  // Allow Provider Hub or detail links to open the tested reschedule modal directly via ?reschedule=<id>
+  const handledRescheduleParamRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || loading || bookings.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const rescheduleId = params.get('reschedule');
+    if (!rescheduleId || handledRescheduleParamRef.current === rescheduleId) return;
+
+    const target = bookings.find(
+      (b) => b.id === rescheduleId && ['pending', 'confirmed'].includes(b.status)
+    );
+    if (target) {
+      handledRescheduleParamRef.current = rescheduleId;
+      setSelectedBookingForReschedule(target);
+      setNewDate(getIstDateString(target.startTs));
+      setRescheduleError(null);
+      setRescheduleReason('');
+      setRescheduleModalOpen(true);
+    }
+  }, [bookings, loading]);
+
   const filteredBookings = React.useMemo(() => {
     if (activeTab === 'upcoming') {
       return bookings.filter((b) => ['pending', 'confirmed', 'in_progress'].includes(b.status));
@@ -190,20 +208,30 @@ export default function BookingsHubPage() {
       if (!selectedBookingForReschedule) return;
       setSlotsLoading(true);
       setSlotsError(null);
+      setSlotsEmptyReason(null);
       setSelectedRescheduleSlot(null);
       try {
         const params = new URLSearchParams({
           date: newDate,
           serviceId: selectedBookingForReschedule.service.id,
           durationMinutes: String(selectedBookingForReschedule.service.durationMinutes || 60),
+          excludeBookingId: selectedBookingForReschedule.id,
         });
-        const res = await ApiClient.get<{ slots: AvailableSlotOption[] }>(
+        const res = await ApiClient.get<{
+          date: string;
+          isOpen: boolean;
+          reason?: string;
+          slots: TimeSlot[];
+        }>(
           `/providers/${selectedBookingForReschedule.provider.id}/availability?${params.toString()}`
         );
         if (!isMounted) return;
-        if (res.success && res.data?.slots) {
-          const openSlots = res.data.slots.filter((s) => s.available);
+        if (res.success && res.data && Array.isArray(res.data.slots)) {
+          const openSlots = res.data.slots.filter((s) => s.isAvailable);
           setAvailableSlots(openSlots);
+          if (openSlots.length === 0) {
+            setSlotsEmptyReason(res.data.reason || null);
+          }
         } else {
           setAvailableSlots([]);
           setSlotsError(res.error?.message || 'Unable to load available slots for this date.');
@@ -221,7 +249,7 @@ export default function BookingsHubPage() {
     return () => {
       isMounted = false;
     };
-  }, [rescheduleModalOpen, selectedBookingForReschedule, newDate]);
+  }, [rescheduleModalOpen, selectedBookingForReschedule, newDate, slotsReloadNonce]);
 
   const handleCancelBooking = async () => {
     if (!selectedBookingForCancel || cancelling) return;
@@ -268,17 +296,25 @@ export default function BookingsHubPage() {
     setRescheduleError(null);
 
     const durationMinutes = selectedBookingForReschedule.service?.durationMinutes || 60;
-    const newStartTs =
-      selectedRescheduleSlot.startTs ||
-      toUtcIsoFromIst(newDate, selectedRescheduleSlot.startTime);
-    const newEndTs =
-      selectedRescheduleSlot.endTs || addMinutesToUtcIso(newStartTs, durationMinutes);
+    const newStartTs = selectedRescheduleSlot.startIso
+      ? new Date(selectedRescheduleSlot.startIso).toISOString()
+      : toUtcIsoFromIst(newDate, selectedRescheduleSlot.startTime);
+    const newEndTs = selectedRescheduleSlot.endIso
+      ? new Date(selectedRescheduleSlot.endIso).toISOString()
+      : addMinutesToUtcIso(newStartTs, durationMinutes);
+
+    const defaultReason =
+      user?.role === 'PROVIDER'
+        ? 'Provider rescheduled appointment'
+        : user?.role === 'ADMIN'
+        ? 'Admin rescheduled appointment'
+        : 'Customer requested reschedule';
 
     try {
       const res = await ApiClient.post(`/bookings/${selectedBookingForReschedule.id}/reschedule`, {
         newStartTs,
         newEndTs,
-        reason: rescheduleReason.trim() || 'Customer requested reschedule',
+        reason: rescheduleReason.trim() || defaultReason,
       });
       if (res.success) {
         updateBookingLocal(selectedBookingForReschedule.id, {
@@ -556,7 +592,7 @@ export default function BookingsHubPage() {
                     ) : (
                       <span className="text-emerald-600 flex items-center gap-1">
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        <span>Protected by zero double-booking lock</span>
+                        <span>Your appointment time is reserved for you.</span>
                       </span>
                     )}
                   </div>
@@ -576,8 +612,8 @@ export default function BookingsHubPage() {
                       Details
                     </Button>
 
-                    {/* Pay Online Button for Pending Bookings */}
-                    {b.status === 'pending' && (
+                    {/* Pay Online Button only when live online payments are enabled */}
+                    {ONLINE_PAYMENTS_ENABLED && b.status === 'pending' && (
                       <Button
                         variant="primary"
                         size="sm"
@@ -592,7 +628,7 @@ export default function BookingsHubPage() {
                       </Button>
                     )}
 
-                    {/* GST Tax Invoice for Confirmed & Completed */}
+                    {/* Receipt / Payment Invoice for Confirmed & Completed */}
                     {['confirmed', 'completed', 'in_progress'].includes(b.status) && (
                       <Link href={`/bookings/${b.id}/invoice`}>
                         <Button
@@ -601,7 +637,7 @@ export default function BookingsHubPage() {
                           leftIcon={<FileText className="w-3.5 h-3.5 text-brand-500" />}
                           className="min-h-[44px] sm:min-h-0 touch-manipulation"
                         >
-                          GST Invoice
+                          {b.payment?.status === 'completed' ? 'Payment Receipt' : 'View Receipt'}
                         </Button>
                       </Link>
                     )}
@@ -645,7 +681,7 @@ export default function BookingsHubPage() {
                         size="sm"
                         onClick={() => {
                           setSelectedBookingForReschedule(b);
-                          setNewDate(new Date(b.startTs).toISOString().split('T')[0]);
+                          setNewDate(getIstDateString(b.startTs));
                           setRescheduleError(null);
                           setRescheduleReason('');
                           setRescheduleModalOpen(true);
@@ -675,8 +711,8 @@ export default function BookingsHubPage() {
                       </Button>
                     )}
 
-                    {/* Refund Button only when payment was actually completed */}
-                    {b.status === 'cancelled' && b.payment?.status === 'completed' && (
+                    {/* Online Refund Action only when live gateway is enabled */}
+                    {ONLINE_PAYMENTS_ENABLED && b.status === 'cancelled' && b.payment?.status === 'completed' && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -685,8 +721,13 @@ export default function BookingsHubPage() {
                         leftIcon={<RotateCcw className="w-3.5 h-3.5 text-emerald-500" />}
                         className="text-emerald-700 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
                       >
-                        {refundingId === b.id ? 'Refunding...' : 'Request Razorpay Refund'}
+                        {refundingId === b.id ? 'Processing...' : 'Request Refund'}
                       </Button>
+                    )}
+                    {!ONLINE_PAYMENTS_ENABLED && b.status === 'cancelled' && b.payment?.status === 'completed' && (
+                      <span className="text-[11px] font-medium text-slate-500 px-2 py-1">
+                        Online refunds are currently handled via support
+                      </span>
                     )}
                   </div>
                 </div>
@@ -855,7 +896,7 @@ export default function BookingsHubPage() {
           <Input
             label="New Date"
             type="date"
-            min={new Date().toISOString().split('T')[0]}
+            min={getIstDateString()}
             value={newDate}
             onChange={(e) => {
               setNewDate(e.target.value);
@@ -869,24 +910,34 @@ export default function BookingsHubPage() {
               Available Time Slots (IST)
             </label>
             {slotsLoading ? (
-              <div className="py-4 text-center text-xs text-slate-500">
-                Checking provider availability...
+              <div className="py-5 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+                <span>Checking provider availability...</span>
               </div>
             ) : slotsError ? (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs">
-                {slotsError}
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between gap-2">
+                <span>{slotsError}</span>
+                <button
+                  type="button"
+                  onClick={() => setSlotsReloadNonce((n) => n + 1)}
+                  className="font-bold underline shrink-0"
+                >
+                  Retry
+                </button>
               </div>
             ) : availableSlots.length === 0 ? (
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-center">
-                No open slots available on this date. Please select another date.
+                {slotsEmptyReason
+                  ? `${slotsEmptyReason}. Please select another date.`
+                  : 'No open slots available on this date. Please select another date.'}
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
                 {availableSlots.map((slot) => {
-                  const isSelected = selectedRescheduleSlot?.startTs === slot.startTs;
+                  const isSelected = selectedRescheduleSlot?.startIso === slot.startIso;
                   return (
                     <button
-                      key={slot.startTs}
+                      key={slot.startIso}
                       type="button"
                       onClick={() => {
                         setSelectedRescheduleSlot(slot);
@@ -898,7 +949,7 @@ export default function BookingsHubPage() {
                           : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
                       }`}
                     >
-                      {formatIstTimeRange(slot.startTs, slot.endTs)}
+                      {formatIstTimeRange(slot.startIso, slot.endIso)}
                     </button>
                   );
                 })}
@@ -921,7 +972,7 @@ export default function BookingsHubPage() {
 
           <div className="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-xs flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 shrink-0" />
-            <span>The selected slot is validated against live provider availability.</span>
+            <span>Only currently open times from your provider&apos;s schedule are shown.</span>
           </div>
 
           <div className="pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2">

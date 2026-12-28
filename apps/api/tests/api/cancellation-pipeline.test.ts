@@ -25,6 +25,9 @@ describe('Booking Cancellation Pipeline Audit (/api/v1/bookings/:id/cancel)', ()
   const originalAuditLogCreate = prisma.auditLog.create;
   const originalAuditLogFindMany = prisma.auditLog.findMany;
   const originalProviderFindUnique = prisma.provider.findUnique;
+  const originalTransaction = prisma.$transaction;
+  const originalQueryRaw = prisma.$queryRaw;
+  let lockChain = Promise.resolve();
 
   let storedBooking: any;
   let createdNotifications: any[] = [];
@@ -156,6 +159,17 @@ describe('Booking Cancellation Pipeline Audit (/api/v1/bookings/:id/cancel)', ()
       }
       return null;
     }) as any;
+
+    prisma.$queryRaw = (async () => [{ pg_advisory_xact_lock: '' }]) as any;
+    prisma.$transaction = (async (fn: any) => {
+      // Serialize concurrent mocked transactions just like PostgreSQL advisory lock
+      const next = lockChain.then(() => fn(prisma));
+      lockChain = next.then(
+        () => undefined,
+        () => undefined
+      );
+      return next;
+    }) as any;
   });
 
   after(() => {
@@ -166,6 +180,8 @@ describe('Booking Cancellation Pipeline Audit (/api/v1/bookings/:id/cancel)', ()
     prisma.auditLog.create = originalAuditLogCreate;
     prisma.auditLog.findMany = originalAuditLogFindMany;
     prisma.provider.findUnique = originalProviderFindUnique;
+    prisma.$transaction = originalTransaction;
+    prisma.$queryRaw = originalQueryRaw;
   });
 
   beforeEach(() => {

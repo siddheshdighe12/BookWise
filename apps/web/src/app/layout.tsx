@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: '%s | Bookwise Mumbai',
   },
   description:
-    'Mumbai’s verified local services platform. Book electricians, plumbers, tutors, tiffin, tailors, and repair specialists with upfront prices and guaranteed time slots.',
+    'Mumbai’s verified local services platform. Book electricians, plumbers, tutors, tiffin, tailors, and repair specialists with upfront prices and reserved time slots.',
   keywords: [
     'local services Mumbai',
     'electrician Andheri',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Bookwise | Trusted Help, Right in Your Neighbourhood (Mumbai)',
     description:
-      'Book verified electricians, plumbers, tutors, tiffin, and home repair experts in Mumbai with guaranteed slots and upfront transparent pricing.',
+      'Book verified electricians, plumbers, tutors, tiffin, and home repair experts in Mumbai with reserved time slots and upfront transparent pricing.',
     url: 'https://bookwise.in',
     siteName: 'Bookwise',
     locale: 'en_IN',
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Bookwise | Trusted Help, Right in Your Neighbourhood',
     description:
-      'Verified local service professionals across Mumbai. Upfront pricing, guaranteed time slots, and trusted doorstep service.',
+      'Verified local service professionals across Mumbai. Upfront pricing, reserved time slots, and trusted local service.',
   },
   appleWebApp: {
     capable: true,

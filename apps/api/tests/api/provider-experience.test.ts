@@ -14,18 +14,27 @@ const client = createTestClient(app);
 
 describe('Phase 4: Provider Experience APIs (Bookings Lifecycle, Analytics & Profile)', () => {
   const originalBookingFindUnique = prisma.booking.findUnique;
+  const originalBookingFindFirst = prisma.booking.findFirst;
   const originalBookingUpdate = prisma.booking.update;
   const originalBookingFindMany = prisma.booking.findMany;
   const originalProviderFindUnique = prisma.provider.findUnique;
   const originalProviderUpdate = prisma.provider.update;
+  const originalCategoryFindUnique = prisma.category.findUnique;
   const originalReviewFindMany = prisma.review.findMany;
   const originalMessageCount = prisma.message.count;
   const originalNotificationCreate = prisma.notification.create;
+  const originalTransaction = prisma.$transaction;
+  const originalQueryRaw = prisma.$queryRaw;
 
   let currentBookingStatus = 'pending';
 
   beforeEach(() => {
     currentBookingStatus = 'pending';
+
+    prisma.$queryRaw = (async () => [{ pg_advisory_xact_lock: '' }]) as any;
+    prisma.$transaction = (async (fn: any) => fn(prisma)) as any;
+
+    prisma.booking.findFirst = (async () => null) as any;
 
     prisma.booking.findUnique = (async (args: any) => {
       if (args?.where?.id !== 'bkg-prov-1') return null;
@@ -33,7 +42,12 @@ describe('Phase 4: Provider Experience APIs (Bookings Lifecycle, Analytics & Pro
         id: 'bkg-prov-1',
         bookingNumber: 'BW-999111-001',
         customerId: 'usr_cust_01',
+        providerId: 'prov_owner_1',
         status: currentBookingStatus,
+        startTs: new Date(Date.now() + 86400_000),
+        endTs: new Date(Date.now() + 90000_000),
+        customerAddress: 'Andheri West, Mumbai',
+        heldUntil: null,
         provider: {
           id: 'prov_owner_1',
           userId: TEST_PROVIDER.userId,
@@ -72,7 +86,13 @@ describe('Phase 4: Provider Experience APIs (Bookings Lifecycle, Analytics & Pro
       id: args.where.id,
       businessName: args.data.businessName || 'Shree Ganesh Electrical Works',
       isVerified: false,
+      user: { avatarUrl: 'https://example.com/photo.jpg' },
     })) as any;
+
+    prisma.category.findUnique = (async (args: any) =>
+      args?.where?.id === '11111111-1111-4111-8111-111111111111'
+        ? { id: args.where.id, name: 'Electrical' }
+        : null) as any;
 
     prisma.booking.findMany = (async () => [
       {
@@ -105,13 +125,17 @@ describe('Phase 4: Provider Experience APIs (Bookings Lifecycle, Analytics & Pro
 
   afterEach(() => {
     prisma.booking.findUnique = originalBookingFindUnique;
+    prisma.booking.findFirst = originalBookingFindFirst;
     prisma.booking.update = originalBookingUpdate;
     prisma.booking.findMany = originalBookingFindMany;
     prisma.provider.findUnique = originalProviderFindUnique;
     prisma.provider.update = originalProviderUpdate;
+    prisma.category.findUnique = originalCategoryFindUnique;
     prisma.review.findMany = originalReviewFindMany;
     prisma.message.count = originalMessageCount;
     prisma.notification.create = originalNotificationCreate;
+    prisma.$transaction = originalTransaction;
+    prisma.$queryRaw = originalQueryRaw;
   });
 
   it('enforces provider booking ownership and valid status transitions (accept -> start -> complete)', async () => {
@@ -175,7 +199,7 @@ describe('Phase 4: Provider Experience APIs (Bookings Lifecycle, Analytics & Pro
     assert.equal(res.body.data.servicePerformance[0].bookingsCount, 2);
   });
 
-  it('PUT /api/v1/providers/me never lets provider self-verify', async () => {
+  it('PUT /api/v1/providers/me never lets provider self-verify, flattens avatarUrl, and validates categoryId', async () => {
     const res = await client({
       method: 'PUT',
       url: '/api/v1/providers/me',
@@ -188,5 +212,17 @@ describe('Phase 4: Provider Experience APIs (Bookings Lifecycle, Analytics & Pro
 
     assert.equal(res.status, 200);
     assert.equal(res.body.data.isVerified, false);
+    assert.equal(res.body.data.avatarUrl, 'https://example.com/photo.jpg');
+
+    const badCategoryRes = await client({
+      method: 'PUT',
+      url: '/api/v1/providers/me',
+      headers: providerAuthHeader(),
+      body: {
+        categoryId: '99999999-9999-4999-8999-999999999999',
+      },
+    });
+    assert.equal(badCategoryRes.status, 404);
+    assert.equal(badCategoryRes.body.error?.code, 'CATEGORY_NOT_FOUND');
   });
 });

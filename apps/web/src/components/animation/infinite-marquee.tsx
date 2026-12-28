@@ -18,7 +18,7 @@ import {
 const MARQUEE_ITEMS = [
   { icon: Zap, label: 'Master Electricians', color: 'text-amber-500' },
   { icon: MapPin, label: 'Bandra West', color: 'text-brand-500' },
-  { icon: Wrench, label: 'Certified Plumbers', color: 'text-blue-500' },
+  { icon: Wrench, label: 'Skilled Plumbers', color: 'text-blue-500' },
   { icon: MapPin, label: 'Andheri West', color: 'text-brand-500' },
   { icon: Utensils, label: 'Daily Homestyle Tiffin', color: 'text-rose-500' },
   { icon: MapPin, label: 'Powai (Hiranandani)', color: 'text-brand-500' },
@@ -27,7 +27,7 @@ const MARQUEE_ITEMS = [
   { icon: Scissors, label: 'Boutique Tailors', color: 'text-purple-500' },
   { icon: MapPin, label: 'Dadar & Worli', color: 'text-brand-500' },
   { icon: Sparkles, label: 'Appliance & AC Repair', color: 'text-cyan-500' },
-  { icon: ShieldCheck, label: '100% Verified Providers', color: 'text-emerald-500' },
+  { icon: ShieldCheck, label: 'Verified Local Providers', color: 'text-emerald-500' },
   { icon: Star, label: '4.89★ Real Customer Reviews', color: 'text-amber-500' },
 ];
 

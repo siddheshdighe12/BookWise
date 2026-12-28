@@ -16,6 +16,7 @@ describe('Providers & Availability API Routes (/api/v1/providers)', () => {
   const originalAvailabilityRuleFindMany = prisma.availabilityRule.findMany;
   const originalAvailabilityExceptionFindMany = prisma.availabilityException.findMany;
   const originalBookingFindMany = prisma.booking.findMany;
+  const originalServiceFindMany = prisma.service.findMany;
 
   const mockProvider = {
     id: 'prov_test_0000000001',
@@ -165,8 +166,9 @@ describe('Providers & Availability API Routes (/api/v1/providers)', () => {
       },
     ]) as any;
 
-    prisma.availabilityExceptionFindMany = (async () => []) as any;
+    prisma.availabilityException.findMany = (async () => []) as any;
     prisma.booking.findMany = (async () => []) as any;
+    prisma.service.findMany = (async () => mockProvider.services) as any;
   });
 
   after(() => {
@@ -177,6 +179,7 @@ describe('Providers & Availability API Routes (/api/v1/providers)', () => {
     prisma.availabilityRule.findMany = originalAvailabilityRuleFindMany;
     prisma.availabilityException.findMany = originalAvailabilityExceptionFindMany;
     prisma.booking.findMany = originalBookingFindMany;
+    prisma.service.findMany = originalServiceFindMany;
   });
 
   describe('GET /api/v1/providers (Search & Filters)', () => {
@@ -404,6 +407,78 @@ describe('Providers & Availability API Routes (/api/v1/providers)', () => {
       assert.equal(res.body.success, true);
       assert.equal(updatedStatus, true);
       assert.equal(res.body.data.isVerified, true);
+    });
+
+    it('should hide unverified provider availability and services from public visitors and customers while retaining owner and admin access', async () => {
+      const unverifiedProv = {
+        ...mockProvider,
+        id: 'prov_unverified_vis_1',
+        userId: 'usr_unverified_owner_1',
+        isVerified: false,
+      };
+      const prevFindUnique = prisma.provider.findUnique;
+      prisma.provider.findUnique = (async (args: any) =>
+        args?.where?.id === unverifiedProv.id ? unverifiedProv : null) as any;
+
+      const ownerToken = generateTestAccessToken({
+        userId: unverifiedProv.userId,
+        email: 'unverified.owner@bookwise.in',
+        role: 'PROVIDER',
+      });
+      const futureIstDate = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date(Date.now() + 7 * 86400_000));
+
+      try {
+        // Anonymous public visitor -> 404
+        const anonAvail = await client({
+          method: 'GET',
+          url: `/api/v1/providers/${unverifiedProv.id}/availability?date=${futureIstDate}`,
+        });
+        assert.equal(anonAvail.status, 404);
+
+        const anonSvcs = await client({
+          method: 'GET',
+          url: `/api/v1/providers/${unverifiedProv.id}/services`,
+        });
+        assert.equal(anonSvcs.status, 404);
+
+        // Unrelated customer -> 404
+        const custAvail = await client({
+          method: 'GET',
+          url: `/api/v1/providers/${unverifiedProv.id}/availability?date=${futureIstDate}`,
+          headers: { Authorization: `Bearer ${customerToken}` },
+        });
+        assert.equal(custAvail.status, 404);
+
+        // Owning provider -> 200 (preserves Provider Hub Live Slot Simulator access)
+        const ownerAvail = await client({
+          method: 'GET',
+          url: `/api/v1/providers/${unverifiedProv.id}/availability?date=${futureIstDate}`,
+          headers: { Authorization: `Bearer ${ownerToken}` },
+        });
+        assert.equal(ownerAvail.status, 200);
+
+        const ownerSvcs = await client({
+          method: 'GET',
+          url: `/api/v1/providers/${unverifiedProv.id}/services`,
+          headers: { Authorization: `Bearer ${ownerToken}` },
+        });
+        assert.equal(ownerSvcs.status, 200);
+
+        // Admin -> 200
+        const adminAvail = await client({
+          method: 'GET',
+          url: `/api/v1/providers/${unverifiedProv.id}/availability?date=${futureIstDate}`,
+          headers: { Authorization: `Bearer ${adminToken}` },
+        });
+        assert.equal(adminAvail.status, 200);
+      } finally {
+        prisma.provider.findUnique = prevFindUnique;
+      }
     });
   });
 });

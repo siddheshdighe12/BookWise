@@ -16,6 +16,8 @@ const client = createTestClient(app);
 describe('Insecure Direct Object Reference (IDOR) Security Tests', () => {
   const originalBookingFindUnique = prisma.booking.findUnique;
   const originalNotificationUpdateMany = prisma.notification.updateMany;
+  const originalTransaction = prisma.$transaction;
+  const originalQueryRaw = prisma.$queryRaw;
 
   // Mock booking that strictly belongs to TEST_CUSTOMER_2
   const mockCustomer2Booking: any = {
@@ -73,11 +75,16 @@ describe('Insecure Direct Object Reference (IDOR) Security Tests', () => {
       }
       return { count: 1 };
     }) as any;
+
+    prisma.$queryRaw = (async () => [{ pg_advisory_xact_lock: '' }]) as any;
+    prisma.$transaction = (async (fn: any) => fn(prisma)) as any;
   });
 
   after(() => {
     prisma.booking.findUnique = originalBookingFindUnique;
     prisma.notification.updateMany = originalNotificationUpdateMany;
+    prisma.$transaction = originalTransaction;
+    prisma.$queryRaw = originalQueryRaw;
   });
 
   describe('Booking IDOR Safeguards', () => {

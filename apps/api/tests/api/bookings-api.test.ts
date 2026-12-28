@@ -17,12 +17,43 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
   const originalBookingUpdateMany = prisma.booking.updateMany;
   const originalProviderFindUnique = prisma.provider.findUnique;
   const originalServiceFindFirst = prisma.service.findFirst;
+  const originalAvailabilityRuleFindMany = prisma.availabilityRule.findMany;
+  const originalAvailabilityExceptionFindMany = prisma.availabilityException.findMany;
   const originalNotificationCreate = prisma.notification.create;
   const originalAuditLogCreate = prisma.auditLog.create;
   const originalAuditLogFindMany = prisma.auditLog.findMany;
+  const originalTransaction = prisma.$transaction;
+  const originalQueryRaw = prisma.$queryRaw;
 
   const mockProviderId = 'prov_test_bookings_001';
   const mockServiceId = 'srv_test_bookings_001';
+
+  const getFutureIstSlot = (daysAhead = 1, startHour = '10:00', endHour = '11:00') => {
+    const dt = new Date(Date.now() + daysAhead * 86400000);
+    const istDate = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(dt);
+    return {
+      date: istDate,
+      startTs: new Date(`${istDate}T${startHour}:00+05:30`).toISOString(),
+      endTs: new Date(`${istDate}T${endHour}:00+05:30`).toISOString(),
+    };
+  };
+
+  const weekdayRules = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'].map(
+    (dayOfWeek, i) => ({
+      id: `rule_${i}`,
+      providerId: mockProviderId,
+      dayOfWeek,
+      startTime: '09:00',
+      endTime: '18:00',
+      slotDurationMinutes: 60,
+      isActive: true,
+    })
+  );
 
   const mockBooking: any = {
     id: 'bkg_sample_12345',
@@ -31,13 +62,14 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
     providerId: mockProviderId,
     serviceId: mockServiceId,
     status: 'confirmed',
-    startTs: new Date(Date.now() + 86400000),
-    endTs: new Date(Date.now() + 90000000),
+    startTs: new Date(getFutureIstSlot(1, '10:00', '11:00').startTs),
+    endTs: new Date(getFutureIstSlot(1, '10:00', '11:00').endTs),
     totalAmount: 500,
     customerAddress: 'Flat 301, Silver Sands, Bandra West, Mumbai',
     service: {
       id: mockServiceId,
       title: 'Fan Repair',
+      durationMinutes: 60,
       price: 500,
     },
     provider: {
@@ -64,14 +96,17 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
   };
 
   before(() => {
-    prisma.provider.findUnique = (async () => ({ id: mockProviderId })) as any;
+    prisma.provider.findUnique = (async () => ({ id: mockProviderId, isVerified: true })) as any;
     prisma.service.findFirst = (async () => ({
       id: mockServiceId,
       providerId: mockProviderId,
       title: 'Fan Repair',
+      durationMinutes: 60,
       price: 500,
       isActive: true,
     })) as any;
+    prisma.availabilityRule.findMany = (async () => weekdayRules) as any;
+    prisma.availabilityException.findMany = (async () => []) as any;
 
     prisma.booking.findUnique = (async (args: any) => {
       if (args.where?.id === mockBooking.id) {
@@ -106,6 +141,8 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
       createdAt: new Date(),
     })) as any;
     prisma.auditLog.findMany = (async () => []) as any;
+    prisma.$queryRaw = (async () => [{ pg_advisory_xact_lock: '' }]) as any;
+    prisma.$transaction = (async (fn: any) => fn(prisma)) as any;
   });
 
   after(() => {
@@ -117,9 +154,13 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
     prisma.booking.updateMany = originalBookingUpdateMany;
     prisma.provider.findUnique = originalProviderFindUnique;
     prisma.service.findFirst = originalServiceFindFirst;
+    prisma.availabilityRule.findMany = originalAvailabilityRuleFindMany;
+    prisma.availabilityException.findMany = originalAvailabilityExceptionFindMany;
     prisma.notification.create = originalNotificationCreate;
     prisma.auditLog.create = originalAuditLogCreate;
     prisma.auditLog.findMany = originalAuditLogFindMany;
+    prisma.$transaction = originalTransaction;
+    prisma.$queryRaw = originalQueryRaw;
   });
 
   describe('POST /api/v1/bookings/hold', () => {
@@ -167,8 +208,7 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
       // Mock conflicting booking found
       prisma.booking.findFirst = (async () => ({ id: 'conflicting_bkg_123' })) as any;
 
-      const futureStart = new Date(Date.now() + 86400000).toISOString();
-      const futureEnd = new Date(Date.now() + 90000000).toISOString();
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
 
       const res = await client({
         method: 'POST',
@@ -177,8 +217,8 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
         body: {
           providerId: mockProviderId,
           serviceId: mockServiceId,
-          startTs: futureStart,
-          endTs: futureEnd,
+          startTs: slot.startTs,
+          endTs: slot.endTs,
         },
       });
 
@@ -191,8 +231,7 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
       // Mock no conflict
       prisma.booking.findFirst = (async () => null) as any;
 
-      const futureStart = new Date(Date.now() + 86400000).toISOString();
-      const futureEnd = new Date(Date.now() + 90000000).toISOString();
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
 
       const res = await client({
         method: 'POST',
@@ -201,8 +240,8 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
         body: {
           providerId: mockProviderId,
           serviceId: mockServiceId,
-          startTs: futureStart,
-          endTs: futureEnd,
+          startTs: slot.startTs,
+          endTs: slot.endTs,
         },
       });
 
@@ -215,8 +254,7 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
 
   describe('POST /api/v1/bookings', () => {
     it('should reject booking creation when customerAddress is missing (422 VALIDATION_ERROR)', async () => {
-      const futureStart = new Date(Date.now() + 86400000).toISOString();
-      const futureEnd = new Date(Date.now() + 90000000).toISOString();
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
 
       const res = await client({
         method: 'POST',
@@ -225,8 +263,8 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
         body: {
           providerId: mockProviderId,
           serviceId: mockServiceId,
-          startTs: futureStart,
-          endTs: futureEnd,
+          startTs: slot.startTs,
+          endTs: slot.endTs,
           // customerAddress missing
         },
       });
@@ -239,8 +277,7 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
     it('should create confirmed booking when valid payload is provided', async () => {
       prisma.booking.findFirst = (async () => null) as any;
 
-      const futureStart = new Date(Date.now() + 86400000).toISOString();
-      const futureEnd = new Date(Date.now() + 90000000).toISOString();
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
 
       const res = await client({
         method: 'POST',
@@ -249,8 +286,8 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
         body: {
           providerId: mockProviderId,
           serviceId: mockServiceId,
-          startTs: futureStart,
-          endTs: futureEnd,
+          startTs: slot.startTs,
+          endTs: slot.endTs,
           customerAddress: 'Flat 401, Sea View, Prabhadevi, Mumbai',
         },
       });
@@ -322,8 +359,7 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
         assert.deepEqual(emptyRes.body.data, []);
 
         // 2. Customer A creates a booking
-        const futureStart = new Date(Date.now() + 86400000).toISOString();
-        const futureEnd = new Date(Date.now() + 90000000).toISOString();
+        const slot = getFutureIstSlot(1, '10:00', '11:00');
         const createRes = await client({
           method: 'POST',
           url: '/api/v1/bookings',
@@ -331,8 +367,8 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
           body: {
             providerId: mockProviderId,
             serviceId: mockServiceId,
-            startTs: futureStart,
-            endTs: futureEnd,
+            startTs: slot.startTs,
+            endTs: slot.endTs,
             customerAddress: 'Flat 502, Pali Hill, Bandra West, Mumbai',
           },
         });
@@ -395,6 +431,148 @@ describe('Bookings API Routes (/api/v1/bookings)', () => {
       assert.equal(res.status, 200);
       assert.equal(res.body.success, true);
       assert.equal(res.body.data?.status, 'cancelled');
+    });
+  });
+
+  describe('Booking & Slot-Hold Validation Hardening', () => {
+    it('1. rejects unverified providers on /hold and direct booking with 403 PROVIDER_NOT_VERIFIED', async () => {
+      const prevProvider = prisma.provider.findUnique;
+      prisma.provider.findUnique = (async () => ({ id: mockProviderId, isVerified: false })) as any;
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
+
+      try {
+        const holdRes = await client({
+          method: 'POST',
+          url: '/api/v1/bookings/hold',
+          headers: customerAuthHeader(),
+          body: { providerId: mockProviderId, serviceId: mockServiceId, startTs: slot.startTs, endTs: slot.endTs },
+        });
+        assert.equal(holdRes.status, 403);
+        assert.equal(holdRes.body.error?.code, 'PROVIDER_NOT_VERIFIED');
+
+        const directRes = await client({
+          method: 'POST',
+          url: '/api/v1/bookings',
+          headers: customerAuthHeader(),
+          body: {
+            providerId: mockProviderId,
+            serviceId: mockServiceId,
+            startTs: slot.startTs,
+            endTs: slot.endTs,
+            customerAddress: 'Bandra West, Mumbai',
+          },
+        });
+        assert.equal(directRes.status, 403);
+        assert.equal(directRes.body.error?.code, 'PROVIDER_NOT_VERIFIED');
+      } finally {
+        prisma.provider.findUnique = prevProvider;
+      }
+    });
+
+    it('2. rejects slots outside provider working hours (409 SLOT_UNAVAILABLE)', async () => {
+      const slot = getFutureIstSlot(1, '20:00', '21:00');
+      const res = await client({
+        method: 'POST',
+        url: '/api/v1/bookings',
+        headers: customerAuthHeader(),
+        body: {
+          providerId: mockProviderId,
+          serviceId: mockServiceId,
+          startTs: slot.startTs,
+          endTs: slot.endTs,
+          customerAddress: 'Andheri West, Mumbai',
+        },
+      });
+      assert.equal(res.status, 409);
+      assert.equal(res.body.error?.code, 'SLOT_UNAVAILABLE');
+    });
+
+    it('3. rejects slots falling on a blocked availability exception (409 SLOT_UNAVAILABLE)', async () => {
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
+      const prevExc = prisma.availabilityException.findMany;
+      prisma.availabilityException.findMany = (async () => [
+        { date: slot.date, isAvailable: false, reason: 'Public Holiday Closed' },
+      ]) as any;
+
+      try {
+        const res = await client({
+          method: 'POST',
+          url: '/api/v1/bookings/hold',
+          headers: customerAuthHeader(),
+          body: { providerId: mockProviderId, serviceId: mockServiceId, startTs: slot.startTs, endTs: slot.endTs },
+        });
+        assert.equal(res.status, 409);
+        assert.equal(res.body.error?.code, 'SLOT_UNAVAILABLE');
+      } finally {
+        prisma.availabilityException.findMany = prevExc;
+      }
+    });
+
+    it('4. rejects bookings whose duration does not match service.durationMinutes (400 INVALID_DURATION)', async () => {
+      const slot = getFutureIstSlot(1, '10:00', '12:00'); // 120 mins for 60-min service
+      const res = await client({
+        method: 'POST',
+        url: '/api/v1/bookings/hold',
+        headers: customerAuthHeader(),
+        body: { providerId: mockProviderId, serviceId: mockServiceId, startTs: slot.startTs, endTs: slot.endTs },
+      });
+      assert.equal(res.status, 400);
+      assert.equal(res.body.error?.code, 'INVALID_DURATION');
+    });
+
+    it('5. rejects cross-day IST bookings (400 CROSS_DAY_SLOT)', async () => {
+      const day1 = getFutureIstSlot(1, '23:30', '23:59').date;
+      const day2 = getFutureIstSlot(2, '00:30', '01:00').date;
+      const res = await client({
+        method: 'POST',
+        url: '/api/v1/bookings',
+        headers: customerAuthHeader(),
+        body: {
+          providerId: mockProviderId,
+          serviceId: mockServiceId,
+          startTs: new Date(`${day1}T23:30:00+05:30`).toISOString(),
+          endTs: new Date(`${day2}T00:30:00+05:30`).toISOString(),
+          customerAddress: 'Dadar West, Mumbai',
+        },
+      });
+      assert.equal(res.status, 400);
+      assert.equal(res.body.error?.code, 'CROSS_DAY_SLOT');
+    });
+
+    it('6. rejects confirmation when hold payload mismatches reserved slotHoldId (400 HOLD_MISMATCH)', async () => {
+      const slot = getFutureIstSlot(1, '10:00', '11:00');
+      const otherSlot = getFutureIstSlot(1, '12:00', '13:00');
+      const prevFindUnique = prisma.booking.findUnique;
+      prisma.booking.findUnique = (async () => ({
+        id: 'hold_match_1',
+        customerId: TEST_CUSTOMER.userId,
+        providerId: mockProviderId,
+        serviceId: mockServiceId,
+        status: 'pending',
+        startTs: new Date(slot.startTs),
+        endTs: new Date(slot.endTs),
+        heldUntil: new Date(Date.now() + 300_000),
+      })) as any;
+
+      try {
+        const res = await client({
+          method: 'POST',
+          url: '/api/v1/bookings',
+          headers: customerAuthHeader(),
+          body: {
+            providerId: mockProviderId,
+            serviceId: mockServiceId,
+            startTs: otherSlot.startTs,
+            endTs: otherSlot.endTs,
+            slotHoldId: 'hold_match_1',
+            customerAddress: 'Andheri East, Mumbai',
+          },
+        });
+        assert.equal(res.status, 400);
+        assert.equal(res.body.error?.code, 'HOLD_MISMATCH');
+      } finally {
+        prisma.booking.findUnique = prevFindUnique;
+      }
     });
   });
 });

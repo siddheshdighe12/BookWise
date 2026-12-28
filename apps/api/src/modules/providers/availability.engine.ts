@@ -224,3 +224,93 @@ export function computeDayAvailability(options: ComputeSlotsOptions): DayAvailab
     slots,
   };
 }
+
+/**
+ * Formats a Date into IST calendar date ("YYYY-MM-DD") and minutes from midnight in Asia/Kolkata.
+ */
+export function getIstDateAndMinutes(date: Date): { date: string; minutes: number; dayOfWeek: DayOfWeek } {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const map: Record<string, string> = {};
+  for (const p of parts) {
+    map[p.type] = p.value;
+  }
+
+  const dateStr = `${map.year}-${map.month}-${map.day}`;
+  const hour = Number(map.hour) === 24 ? 0 : Number(map.hour);
+  const minute = Number(map.minute);
+  const [y, m, d] = dateStr.split('-').map((v) => parseInt(v, 10));
+  const dayIndex = new Date(Date.UTC(y, m - 1, d, 12, 0, 0)).getUTCDay();
+
+  return {
+    date: dateStr,
+    minutes: hour * 60 + minute,
+    dayOfWeek: DAY_NAMES[dayIndex],
+  };
+}
+
+/**
+ * Validates that a requested [startTs, endTs] slot falls within the provider's configured
+ * working hours / date exceptions in Asia/Kolkata using exact millisecond boundaries.
+ */
+export function validateSlotWithinProviderSchedule(params: {
+  startTs: Date;
+  endTs: Date;
+  rules: RawRule[];
+  exceptions: RawException[];
+}): { valid: true } | { valid: false; reason: string } {
+  const { startTs, endTs, rules, exceptions } = params;
+
+  if (!Number.isFinite(startTs.getTime()) || !Number.isFinite(endTs.getTime())) {
+    return { valid: false, reason: 'Invalid appointment start or end timestamp' };
+  }
+  if (startTs.getTime() >= endTs.getTime()) {
+    return { valid: false, reason: 'Slot end time must be after start time' };
+  }
+
+  const startIst = getIstDateAndMinutes(startTs);
+  const endIst = getIstDateAndMinutes(endTs);
+
+  if (startIst.date !== endIst.date) {
+    return { valid: false, reason: 'Appointment slots must start and end on the same IST calendar date' };
+  }
+
+  const startMs = startTs.getTime();
+  const endMs = endTs.getTime();
+
+  const exception = exceptions.find((e) => e.date === startIst.date);
+  if (exception) {
+    if (!exception.isAvailable) {
+      return { valid: false, reason: exception.reason || 'Provider is unavailable on this date' };
+    }
+    if (exception.startTime && exception.endTime) {
+      const openMs = createSlotDateTime(startIst.date, exception.startTime).getTime();
+      const closeMs = createSlotDateTime(startIst.date, exception.endTime).getTime();
+      if (openMs >= closeMs || startMs < openMs || endMs > closeMs) {
+        return { valid: false, reason: 'Selected time slot is outside custom working hours for this date' };
+      }
+      return { valid: true };
+    }
+  }
+
+  const activeRule = rules.find((r) => r.dayOfWeek === startIst.dayOfWeek && r.isActive);
+  if (!activeRule) {
+    return { valid: false, reason: 'Provider does not work on this day of the week' };
+  }
+
+  const ruleOpenMs = createSlotDateTime(startIst.date, activeRule.startTime).getTime();
+  const ruleCloseMs = createSlotDateTime(startIst.date, activeRule.endTime).getTime();
+  if (ruleOpenMs >= ruleCloseMs || startMs < ruleOpenMs || endMs > ruleCloseMs) {
+    return { valid: false, reason: 'Selected time slot falls outside provider working hours' };
+  }
+
+  return { valid: true };
+}
