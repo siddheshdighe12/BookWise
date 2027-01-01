@@ -240,14 +240,14 @@ function MessagesPageContent() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col overflow-x-clip">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-40 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Logo size="sm" className="sm:hidden shrink-0" />
             <Logo size="md" className="hidden sm:flex shrink-0" />
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest hidden sm:inline truncate">
+            <span className="text-xs font-bold text-[#64748B] dark:text-[#82978A] uppercase tracking-widest hidden sm:inline truncate">
               Messages Hub
             </span>
           </div>
@@ -255,13 +255,13 @@ function MessagesPageContent() {
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
               href="/bookings"
-              className="hidden sm:inline-block text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-block text-xs font-semibold text-[#64748B] dark:text-[#82978A] hover:text-[#17243A] dark:hover:text-[#F8F6F1] transition-colors whitespace-nowrap"
             >
               My Bookings
             </Link>
             <Link
               href="/providers"
-              className="hidden sm:inline-block text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-block text-xs font-semibold text-[#64748B] dark:text-[#82978A] hover:text-[#17243A] dark:hover:text-[#F8F6F1] transition-colors whitespace-nowrap"
             >
               Find Services
             </Link>
@@ -275,64 +275,64 @@ function MessagesPageContent() {
       <div className="flex-1 max-w-7xl w-full mx-auto p-2.5 sm:p-6 flex gap-6 h-[calc(100dvh-4rem)] pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:pb-6">
         {/* Left Conversations Sidebar */}
         <div
-          className={`w-full md:w-80 lg:w-96 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-xs ${
+          className={`w-full md:w-80 lg:w-96 bg-white dark:bg-[#141F30] rounded-3xl border border-[#E6E8EB] dark:border-[#1E2B40] flex flex-col overflow-hidden shadow-elevation-1 ${
             selectedBookingId ? 'hidden md:flex' : 'flex'
           }`}
         >
           {/* Search Header */}
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mb-3">
+          <div className="p-4 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+            <h1 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] mb-3">
               Conversations
-            </h2>
+            </h1>
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#64748B] dark:text-[#82978A] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search messages or bookings..."
-                className="w-full bg-slate-100 dark:bg-slate-800 pl-9 pr-4 py-2 rounded-xl text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 min-h-[40px] touch-manipulation"
+                className="w-full bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] pl-9 pr-4 py-2 rounded-xl text-base sm:text-xs text-[#17243A] dark:text-[#F8F6F1] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] min-h-[40px] touch-manipulation"
               />
             </div>
           </div>
 
           {/* Conversations List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/60">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E6E8EB] dark:divide-[#1E2B40]">
             {isLoading ? (
-              <div className="p-8 text-center text-xs text-slate-400">Loading chats...</div>
+              <div className="p-8 text-center text-xs text-[#64748B] dark:text-[#82978A]">Loading chats...</div>
             ) : !isAuthenticated && !isAuthLoading ? (
               <div className="p-8 text-center">
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <p className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                   Please sign in to view your messages
                 </p>
                 <Link
                   href="/auth/login?redirect=/messages"
-                  className="inline-block mt-3 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold"
+                  className="inline-block mt-3 px-4 py-2 rounded-xl bg-[#E9A23B] hover:bg-[#D68E28] text-[#17243A] text-xs font-bold"
                 >
                   Sign In
                 </Link>
               </div>
             ) : conversationsError ? (
               <div className="p-8 text-center">
-                <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                <p className="text-xs font-semibold text-[#9A5E08] dark:text-[#E9A23B]">
                   {conversationsError}
                 </p>
                 <button
                   type="button"
                   onClick={loadConversations}
-                  className="mt-2 text-xs font-bold text-brand-600 hover:underline"
+                  className="mt-2 text-xs font-bold text-[#17243A] dark:text-[#E9A23B] hover:underline"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredConversations.length === 0 ? (
               <div className="p-8 text-center">
-                <Inbox className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-                <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <Inbox className="w-8 h-8 text-[#82978A] mx-auto mb-2" />
+                <p className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                   No conversations yet
                 </p>
-                <p className="text-[11px] text-slate-400 mt-1">
-                  Book a service to chat directly with verified local providers.
+                <p className="text-[11px] text-[#64748B] dark:text-[#82978A] mt-1">
+                  Book a service to chat directly with local providers.
                 </p>
               </div>
             ) : (
@@ -344,20 +344,20 @@ function MessagesPageContent() {
                     onClick={() => setSelectedBookingId(conv.bookingId)}
                     className={`p-4 cursor-pointer transition-colors flex items-start gap-3 relative ${
                       isSelected
-                        ? 'bg-brand-50/60 dark:bg-brand-950/40 border-l-4 border-brand-600'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                        ? 'bg-[#F8F6F1] dark:bg-[#0E1624] border-l-4 border-[#17243A] dark:border-[#E9A23B]'
+                        : 'hover:bg-[#F8F6F1]/70 dark:hover:bg-[#0E1624]/60'
                     }`}
                   >
-                    <div className="w-11 h-11 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-xs">
-                      {conv.otherUser.name.charAt(0)}
+                    <div className="w-11 h-11 rounded-2xl bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center font-bold text-sm shrink-0">
+                      {conv.otherUser.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-bold text-xs text-slate-900 dark:text-white truncate">
+                        <span className="font-bold text-xs text-[#17243A] dark:text-[#F8F6F1] truncate">
                           {conv.otherUser.name}
                         </span>
                         {conv.lastMessage && (
-                          <span className="text-[10px] text-slate-400 shrink-0">
+                          <span className="text-[10px] text-[#64748B] dark:text-[#82978A] shrink-0 tabular-nums">
                             {new Date(conv.lastMessage.createdAt).toLocaleTimeString('en-IN', {
                               hour: '2-digit',
                               minute: '2-digit',
@@ -365,17 +365,17 @@ function MessagesPageContent() {
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mb-1">
+                      <div className="text-[11px] font-medium text-[#64748B] dark:text-[#82978A] truncate mb-1">
                         {conv.serviceTitle} • #{conv.bookingNumber}
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 truncate">
+                      <p className="text-xs text-[#475569] dark:text-[#CBD5E1] truncate">
                         {conv.lastMessage?.content || (
-                          <span className="italic text-slate-400">No messages yet</span>
+                          <span className="italic text-[#94A3B8]">No messages yet</span>
                         )}
                       </p>
                     </div>
                     {conv.unreadCount > 0 && (
-                      <span className="w-5 h-5 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#E9A23B] text-[#17243A] text-[10px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                         {conv.unreadCount}
                       </span>
                     )}
@@ -388,34 +388,34 @@ function MessagesPageContent() {
 
         {/* Right Active Chat Pane */}
         <div
-          className={`flex-1 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden shadow-xs ${
+          className={`flex-1 bg-white dark:bg-[#141F30] rounded-3xl border border-[#E6E8EB] dark:border-[#1E2B40] flex flex-col overflow-hidden shadow-elevation-1 ${
             !selectedBookingId ? 'hidden md:flex' : 'flex'
           }`}
         >
           {selectedConversation ? (
             <>
               {/* Active Conversation Header */}
-              <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-                <div className="flex items-center gap-3">
+              <div className="p-3 sm:p-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-between gap-2 bg-[#F8F6F1]/60 dark:bg-[#0E1624]/60">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={() => setSelectedBookingId(null)}
                     aria-label="Back to conversations"
-                    className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"
+                    className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-[#64748B] hover:bg-[#17243A]/5 shrink-0"
                   >
                     <ArrowLeft className="w-5 h-5" />
                   </button>
-                  <div className="w-10 h-10 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm">
-                    {selectedConversation.otherUser.name.charAt(0)}
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center font-bold text-sm shrink-0">
+                    {selectedConversation.otherUser.name.charAt(0).toUpperCase()}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <h3 className="font-bold text-sm text-[#17243A] dark:text-[#F8F6F1] truncate">
                         {selectedConversation.otherUser.name}
                       </h3>
-                      <ShieldCheck className="w-4 h-4 text-brand-600" />
+                      <ShieldCheck className="w-4 h-4 text-[#25845A] shrink-0" />
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-sm">
+                    <p className="text-xs text-[#64748B] dark:text-[#82978A] truncate">
                       {selectedConversation.serviceTitle} • #{selectedConversation.bookingNumber}
                     </p>
                   </div>
@@ -424,7 +424,7 @@ function MessagesPageContent() {
                 {selectedConversation.bookingId && (
                   <Link
                     href={`/bookings/${selectedConversation.bookingId}`}
-                    className="text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 dark:bg-brand-950/60 px-3 py-1.5 rounded-xl border border-brand-200/50 dark:border-brand-800/50"
+                    className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1] hover:bg-[#E6E8EB]/50 dark:hover:bg-[#1E2B40] bg-white dark:bg-[#0E1624] px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40]"
                   >
                     View Booking
                   </Link>
@@ -432,21 +432,21 @@ function MessagesPageContent() {
               </div>
 
               {/* Message Thread */}
-              <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/30 dark:bg-slate-950/30">
+              <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#F8F6F1]/50 dark:bg-[#0E1624]/40">
                 {isMessagesLoading ? (
-                  <div className="flex items-center justify-center h-full text-xs text-slate-400 gap-2">
-                    <Clock className="w-4 h-4 animate-spin text-brand-600" />
+                  <div className="flex items-center justify-center h-full text-xs text-[#64748B] gap-2">
+                    <Clock className="w-4 h-4 animate-spin text-[#17243A] dark:text-[#E9A23B]" />
                     Loading messages...
                   </div>
                 ) : activeMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center p-6">
-                    <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center mb-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#17243A]/5 dark:bg-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center mb-3">
                       <MessageSquare className="w-6 h-6" />
                     </div>
-                    <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                    <p className="text-sm font-bold text-[#17243A] dark:text-[#F8F6F1]">
                       Start the conversation
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1">
+                    <p className="text-xs text-[#64748B] dark:text-[#82978A] max-w-xs mt-1">
                       Directly message {selectedConversation.otherUser.name} for timing updates or address details.
                     </p>
                   </div>
@@ -461,14 +461,14 @@ function MessagesPageContent() {
                         <div
                           className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
                             isMine
-                              ? 'bg-brand-600 text-white rounded-br-xs'
-                              : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/60 rounded-bl-xs'
+                              ? 'bg-[#17243A] text-[#F8F6F1] rounded-br-xs'
+                              : 'bg-white dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-bl-xs'
                           }`}
                         >
                           <p className="break-words">{msg.content}</p>
                           <div
-                            className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
-                              isMine ? 'text-brand-200' : 'text-slate-400'
+                            className={`flex items-center justify-end gap-1 mt-1 text-[10px] tabular-nums ${
+                              isMine ? 'text-[#F8F6F1]/70' : 'text-[#64748B] dark:text-[#82978A]'
                             }`}
                           >
                             <span>
@@ -480,7 +480,7 @@ function MessagesPageContent() {
                             {isMine && (
                               <span>
                                 {msg.isRead ? (
-                                  <CheckCheck className="w-3.5 h-3.5 text-sky-200 inline" />
+                                  <CheckCheck className="w-3.5 h-3.5 text-[#E9A23B] inline" />
                                 ) : (
                                   <Check className="w-3.5 h-3.5 inline" />
                                 )}
@@ -494,15 +494,15 @@ function MessagesPageContent() {
                 )}
 
                 {isCounterpartyTyping && (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 italic px-2">
+                  <div className="flex items-center gap-1.5 text-xs text-[#64748B] dark:text-[#82978A] italic px-2">
                     <div className="flex gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#82978A] animate-bounce" />
                       <span
-                        className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce"
+                        className="w-1.5 h-1.5 rounded-full bg-[#82978A] animate-bounce"
                         style={{ animationDelay: '0.2s' }}
                       />
                       <span
-                        className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce"
+                        className="w-1.5 h-1.5 rounded-full bg-[#82978A] animate-bounce"
                         style={{ animationDelay: '0.4s' }}
                       />
                     </div>
@@ -514,14 +514,14 @@ function MessagesPageContent() {
               </div>
 
               {/* Quick Reply Chips */}
-              <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 flex gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="px-3 py-2 border-t border-[#E6E8EB] dark:border-[#1E2B40] bg-white dark:bg-[#141F30] flex gap-1.5 overflow-x-auto no-scrollbar">
                 {QUICK_REPLIES.map((reply, i) => (
                   <button
                     key={i}
                     onClick={() => handleSendMessage(reply)}
-                    className="shrink-0 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-950/60 dark:hover:text-brand-400 px-2.5 py-1 rounded-xl transition-colors border border-slate-200/50 dark:border-slate-700/50 flex items-center gap-1"
+                    className="shrink-0 text-[11px] font-medium text-[#17243A] dark:text-[#F8F6F1] bg-[#F8F6F1] dark:bg-[#0E1624] hover:border-[#17243A] dark:hover:border-[#E9A23B] px-2.5 py-1 rounded-xl transition-colors border border-[#E6E8EB] dark:border-[#1E2B40] flex items-center gap-1"
                   >
-                    <Sparkles className="w-3 h-3 text-brand-500" />
+                    <Sparkles className="w-3 h-3 text-[#E9A23B]" />
                     <span>{reply}</span>
                   </button>
                 ))}
@@ -529,12 +529,12 @@ function MessagesPageContent() {
 
               {/* Reconnection / Error Banners */}
               {!isSocketConnected && (
-                <div className="px-4 py-1.5 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/50 text-[11px] font-semibold text-amber-700 dark:text-amber-300 text-center">
+                <div className="px-4 py-1.5 bg-[#E9A23B]/15 border-b border-[#E9A23B]/30 text-[11px] font-semibold text-[#9A5E08] dark:text-[#E9A23B] text-center">
                   Reconnecting live chat... You can still send messages normally.
                 </div>
               )}
               {messagesError && (
-                <div className="px-4 py-2 bg-rose-50 dark:bg-rose-950/40 border-b border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between">
+                <div className="px-4 py-2 bg-[#C94C4C]/10 border-b border-[#C94C4C]/30 text-xs text-[#C94C4C] flex items-center justify-between">
                   <span>{messagesError}</span>
                   <button
                     type="button"
@@ -546,13 +546,13 @@ function MessagesPageContent() {
                 </div>
               )}
               {sendError && (
-                <div className="px-4 py-1.5 bg-rose-50 dark:bg-rose-950/40 border-t border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+                <div className="px-4 py-1.5 bg-[#C94C4C]/10 border-t border-[#C94C4C]/30 text-xs text-[#C94C4C]">
                   {sendError}
                 </div>
               )}
 
               {/* Chat Input */}
-              <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2">
+              <div className="p-3 border-t border-[#E6E8EB] dark:border-[#1E2B40] bg-white dark:bg-[#141F30] flex items-center gap-2">
                 <input
                   type="text"
                   value={inputText}
@@ -564,14 +564,14 @@ function MessagesPageContent() {
                     }
                   }}
                   placeholder={`Message ${selectedConversation.otherUser.name}...`}
-                  className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm px-4 py-2.5 rounded-xl border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-all placeholder:text-slate-400 touch-manipulation min-h-[44px]"
+                  className="flex-1 bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] text-base sm:text-sm px-4 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] focus:border-[#17243A] dark:focus:border-[#E9A23B] focus:outline-none transition-all placeholder:text-[#94A3B8] touch-manipulation min-h-[44px]"
                 />
                 <button
                   type="button"
                   onClick={() => handleSendMessage()}
                   disabled={!inputText.trim()}
                   aria-label="Send message"
-                  className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center touch-manipulation"
+                  className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-[#E9A23B] hover:bg-[#D68E28] disabled:opacity-50 text-[#17243A] font-semibold transition-all shadow-sm flex items-center justify-center touch-manipulation"
                 >
                   <Send className="w-4 h-4" />
                 </button>
@@ -579,13 +579,13 @@ function MessagesPageContent() {
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-              <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-3">
+              <div className="w-16 h-16 rounded-3xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-center text-[#82978A] mb-3">
                 <MessageSquare className="w-8 h-8" />
               </div>
-              <h3 className="font-bold text-sm text-slate-700 dark:text-slate-300">
+              <h3 className="font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
                 Select a conversation
               </h3>
-              <p className="text-xs text-slate-400 max-w-xs mt-1">
+              <p className="text-xs text-[#64748B] dark:text-[#82978A] max-w-xs mt-1">
                 Choose a booking from the left list to review appointment messages or send updates.
               </p>
             </div>
@@ -600,7 +600,7 @@ export default function MessagesPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center text-xs text-slate-500">
+        <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex items-center justify-center text-xs text-[#64748B] dark:text-[#82978A]">
           Loading messages...
         </div>
       }

@@ -59,25 +59,25 @@ export function FlagReviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0E1624]/70 backdrop-blur-xs">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden"
+        className="w-full max-w-md bg-white dark:bg-[#141F30] rounded-3xl shadow-elevation-2 border border-[#E6E8EB] dark:border-[#1E2B40] overflow-hidden"
       >
-        <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="p-5 border-b border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-between bg-[#F8F6F1]/70 dark:bg-[#0E1624]/70">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600">
+            <div className="p-2 rounded-xl bg-[#C94C4C]/10 text-[#C94C4C]">
               <Flag className="w-4 h-4" />
             </div>
-            <h3 className="font-heading font-extrabold text-base text-slate-900 dark:text-white">
+            <h3 className="font-heading font-bold text-base text-[#17243A] dark:text-[#F8F6F1]">
               Report Review
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            className="p-1.5 rounded-xl text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1]"
           >
             <X className="w-5 h-5" />
           </button>
@@ -85,13 +85,13 @@ export function FlagReviewModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-semibold">
+            <div className="p-3 rounded-xl bg-[#C94C4C]/10 text-[#C94C4C] text-xs font-semibold">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">
+            <label className="block text-xs font-bold text-[#17243A] dark:text-[#F8F6F1] mb-2">
               Why are you reporting this review?
             </label>
             <div className="space-y-2">
@@ -100,8 +100,8 @@ export function FlagReviewModal({
                   key={r.id}
                   className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
                     reason === r.id
-                      ? 'border-brand-500 bg-brand-50/50 dark:bg-brand-950/30'
-                      : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                      ? 'border-[#17243A] dark:border-[#E9A23B] bg-[#F8F6F1] dark:bg-[#0E1624]'
+                      : 'border-[#E6E8EB] dark:border-[#1E2B40] hover:bg-[#F8F6F1]/60 dark:hover:bg-[#0E1624]/60'
                   }`}
                 >
                   <input
@@ -110,13 +110,13 @@ export function FlagReviewModal({
                     value={r.id}
                     checked={reason === r.id}
                     onChange={(e) => setReason(e.target.value)}
-                    className="mt-0.5 text-brand-600 focus:ring-brand-500"
+                    className="mt-0.5 text-[#17243A] focus:ring-[#E9A23B] accent-[#17243A]"
                   />
                   <div>
-                    <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                    <span className="text-xs font-bold text-[#17243A] dark:text-[#F8F6F1] block">
                       {r.label}
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                    <span className="text-[11px] text-[#64748B] dark:text-[#82978A] block mt-0.5">
                       {r.desc}
                     </span>
                   </div>
@@ -126,7 +126,7 @@ export function FlagReviewModal({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-bold text-[#17243A] dark:text-[#F8F6F1] mb-1.5">
               Additional Details (Optional)
             </label>
             <textarea
@@ -135,19 +135,19 @@ export function FlagReviewModal({
               onChange={(e) => setDetails(e.target.value)}
               placeholder="Provide any context that will assist the moderation team..."
               maxLength={500}
-              className="w-full bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs p-3 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:outline-none placeholder:text-slate-400"
+              className="w-full bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] text-xs p-3 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] focus:border-[#17243A] dark:focus:border-[#E9A23B] focus:outline-none placeholder:text-[#94A3B8]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E6E8EB] dark:border-[#1E2B40]">
             <Button variant="ghost" type="button" onClick={onClose}>
               Cancel
             </Button>
             <Button
-              variant="primary"
+              variant="destructive"
               type="submit"
               disabled={submitting}
-              className="bg-rose-600 hover:bg-rose-700 font-bold text-white shadow-sm"
+              className="font-bold"
             >
               {submitting ? 'Submitting...' : 'Submit Report'}
             </Button>

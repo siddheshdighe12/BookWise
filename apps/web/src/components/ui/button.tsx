@@ -6,7 +6,7 @@ import { Loader2, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'glass';
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'glass' | 'amber' | 'navy';
   size?: 'sm' | 'md' | 'lg' | 'icon';
   isLoading?: boolean;
   isSuccess?: boolean;
@@ -33,23 +33,27 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variants = {
       primary:
-        'bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white shadow-md shadow-brand-500/20 border border-transparent focus-visible:ring-brand-500 hover:shadow-glow-sm transition-all',
+        'bg-[#17243A] hover:bg-[#233B5D] active:bg-[#111B2B] text-white shadow-sm border border-transparent focus-visible:ring-[#233B5D] transition-all',
+      navy:
+        'bg-[#17243A] hover:bg-[#233B5D] active:bg-[#111B2B] text-white shadow-sm border border-transparent focus-visible:ring-[#233B5D] transition-all',
+      amber:
+        'bg-[#E9A23B] hover:bg-[#D99129] active:bg-[#C6811E] text-[#17243A] shadow-sm border border-transparent focus-visible:ring-[#17243A] font-bold transition-all',
       secondary:
-        'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 focus-visible:ring-slate-400',
+        'bg-[#F8F6F1] hover:bg-[#EFECE3] dark:bg-[#17243A] dark:hover:bg-[#233B5D] text-[#202938] dark:text-[#F8F6F1] border border-[#E6E8EB] dark:border-[#233B5D] focus-visible:ring-[#687385]',
       outline:
-        'bg-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 focus-visible:ring-brand-500',
+        'bg-transparent hover:bg-[#F8F6F1] dark:hover:bg-[#17243A] text-[#202938] dark:text-[#F8F6F1] border border-[#E6E8EB] dark:border-[#233B5D] focus-visible:ring-[#233B5D]',
       ghost:
-        'bg-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 border border-transparent focus-visible:ring-brand-500',
+        'bg-transparent hover:bg-[#EFECE3]/70 dark:hover:bg-[#17243A] text-[#202938] dark:text-[#F8F6F1] border border-transparent focus-visible:ring-[#233B5D]',
       destructive:
-        'bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-500/20 border border-transparent focus-visible:ring-rose-500',
+        'bg-[#C94C4C] hover:bg-[#B23E3E] text-white shadow-sm border border-transparent focus-visible:ring-[#C94C4C]',
       glass:
-        'glass-panel hover:bg-white/90 dark:hover:bg-slate-800/80 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-white/10 shadow-sm',
+        'bg-white/95 dark:bg-[#141F30]/95 hover:bg-white dark:hover:bg-[#17243A] text-[#202938] dark:text-[#F8F6F1] border border-[#E6E8EB] dark:border-[#233B5D] shadow-sm',
     };
 
     const sizes = {
-      sm: 'h-8 px-3 text-xs gap-1.5 rounded-xl font-semibold',
-      md: 'h-10 px-4 text-xs sm:text-sm gap-2 rounded-xl font-bold',
-      lg: 'h-12 px-6 text-sm sm:text-base gap-2.5 rounded-2xl font-bold',
+      sm: 'h-9 px-3.5 text-xs gap-1.5 rounded-xl font-semibold',
+      md: 'h-10 px-4 text-xs sm:text-sm gap-2 rounded-xl font-semibold',
+      lg: 'h-12 px-6 text-sm sm:text-base gap-2.5 rounded-xl font-bold',
       icon: 'h-10 w-10 p-0 rounded-xl justify-center',
     };
 

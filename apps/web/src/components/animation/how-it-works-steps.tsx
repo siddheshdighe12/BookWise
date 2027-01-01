@@ -2,10 +2,11 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, ShieldCheck, Clock, CreditCard, CheckCircle2, ChevronRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ShieldCheck, Clock, FileCheck2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { CITY_CONFIG } from '@bookwise/shared';
 
 interface Step {
   number: string;
@@ -13,37 +14,37 @@ interface Step {
   subtitle: string;
   desc: string;
   badge: string;
-  icon: any;
+  icon: React.ComponentType<{ className?: string }>;
   highlight: string;
 }
 
 const STEPS: Step[] = [
   {
     number: '01',
-    title: 'Find Local Pros in Your Neighbourhood',
-    subtitle: 'Verified Mumbai Experts',
-    desc: 'Browse electricians, plumbers, tutors, tailors, and tiffin providers across Bandra, Andheri, Powai, Juhu, and other Mumbai localities with genuine customer ratings.',
-    badge: 'Admin-Reviewed Listings',
+    title: 'Choose a Verified Local Specialist',
+    subtitle: `${CITY_CONFIG.name} Neighbourhood Coverage`,
+    desc: `Search by service or area across ${CITY_CONFIG.areas.length} ${CITY_CONFIG.name} localities. Compare upfront rates and genuine reviews before booking.`,
+    badge: 'Admin-Reviewed',
     icon: ShieldCheck,
-    highlight: 'Verified Pros across Mumbai Localities',
+    highlight: 'Verified local listings',
   },
   {
     number: '02',
-    title: 'Pick Your Appointment Slot',
+    title: 'Reserve an Exact Time Slot',
     subtitle: 'No Double Bookings',
-    desc: 'Choose an open time slot. Your appointment time is held for 10 minutes while you finish your booking.',
-    badge: 'Exclusive Slot Hold',
+    desc: 'Pick a date and open IST time window directly from the provider schedule. Selected slots are held exclusively for 10 minutes during checkout.',
+    badge: 'Exclusive Hold',
     icon: Clock,
-    highlight: 'No Double Bookings',
+    highlight: '10-minute checkout lock',
   },
   {
     number: '03',
-    title: 'Book Smoothly & Track Updates',
-    subtitle: 'Upfront Pricing + In-App Chat',
-    desc: 'Book with transparent pricing, view your booking receipt, and message your provider directly inside BookWise.',
-    badge: 'Booking Receipt & In-App Chat',
-    icon: CreditCard,
-    highlight: 'Transparent Upfront Pricing',
+    title: 'Confirm & Track Your Visit',
+    subtitle: 'Direct In-App Coordination',
+    desc: 'Receive an instant booking confirmation, view your itemized receipt, and message your specialist directly inside BookWise.',
+    badge: 'In-App Chat',
+    icon: FileCheck2,
+    highlight: 'Transparent INR pricing',
   },
 ];
 
@@ -51,62 +52,28 @@ export function HowItWorksSteps() {
   const [activeStep, setActiveStep] = React.useState(0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="text-center max-w-2xl mx-auto mb-12">
-        <Badge variant="brand" size="sm" className="mb-2">
-          Effortless 3-Step Experience
-        </Badge>
-        <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-slate-900 dark:text-white">
-          How Bookwise works for you
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-          No double bookings. Transparent pricing. Trusted local help.
-        </p>
+    <div id="how-it-works" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div className="max-w-2xl">
+          <Badge variant="sage" size="sm" className="mb-3">
+            Simple 3-Step Process
+          </Badge>
+          <h2 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#17243A] dark:text-white">
+            How BookWise works for your household
+          </h2>
+          <p className="text-sm sm:text-base text-[#566173] dark:text-[#A9B4C6] mt-2 leading-relaxed">
+            Built for dependable home visits without phone tag, double bookings, or surprise fees.
+          </p>
+        </div>
+
+        <Link href="/providers" className="shrink-0">
+          <Button variant="amber" size="md" rightIcon={<ArrowRight className="w-4 h-4" />}>
+            Browse Services
+          </Button>
+        </Link>
       </div>
 
-      {/* SVG Connecting Progress Line (Desktop) */}
-      <div className="relative mb-8 hidden lg:block">
-        <svg
-          className="w-full h-8 text-slate-200 dark:text-slate-800"
-          fill="none"
-          viewBox="0 0 1000 32"
-          preserveAspectRatio="none"
-        >
-          {/* Background Track */}
-          <line
-            x1="160"
-            y1="16"
-            x2="840"
-            y2="16"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeDasharray="6 6"
-          />
-          {/* Active Animated SVG Fill Line */}
-          <motion.line
-            x1="160"
-            y1="16"
-            x2={activeStep === 0 ? '160' : activeStep === 1 ? '500' : '840'}
-            y2="16"
-            stroke="url(#lineGradient)"
-            strokeWidth="4"
-            initial={false}
-            animate={{
-              x2: activeStep === 0 ? 160 : activeStep === 1 ? 500 : 840,
-            }}
-            transition={{ type: 'spring', stiffness: 200, damping: 25 }}
-          />
-          <defs>
-            <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#4F46E5" />
-              <stop offset="50%" stopColor="#6366F1" />
-              <stop offset="100%" stopColor="#F59E0B" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
-      {/* 3 Step Cards */}
+      {/* 3 Step Architectural Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {STEPS.map((st, i) => {
           const Icon = st.icon;
@@ -115,62 +82,57 @@ export function HowItWorksSteps() {
             <motion.div
               key={st.number}
               onClick={() => setActiveStep(i)}
-              whileHover={{ y: -4 }}
-              className={`p-6 sm:p-7 rounded-3xl border transition-all cursor-pointer relative overflow-hidden ${
+              whileHover={{ y: -2 }}
+              className={`p-6 sm:p-8 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
                 isCurrent
-                  ? 'bg-brand-50/60 dark:bg-brand-950/40 border-brand-500 ring-2 ring-brand-500/20 shadow-elevation-2'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                  ? 'bg-[#F8F6F1] dark:bg-[#17243A] border-[#17243A] dark:border-[#E9A23B] shadow-elevation-2'
+                  : 'bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#233B5D] hover:border-[#233B5D]/40'
               }`}
             >
-              {/* Active Step Glow Pill */}
-              {isCurrent && (
-                <div className="absolute top-0 right-0 w-32 h-32 bg-brand-500/10 rounded-full blur-2xl pointer-events-none -mr-8 -mt-8" />
-              )}
-
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-3xl font-extrabold text-brand-600 dark:text-brand-400 font-heading">
-                  {st.number}
-                </span>
-                <Badge variant={isCurrent ? 'brand' : 'default'} size="sm">
-                  {st.badge}
-                </Badge>
-              </div>
-
-              <div className="flex items-center gap-2 mb-2">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                  isCurrent ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                }`}>
-                  <Icon className="w-4 h-4" />
+              <div>
+                <div className="flex items-center justify-between mb-6">
+                  <span className="text-2xl font-extrabold text-[#17243A] dark:text-[#E9A23B] font-heading tracking-tight">
+                    {st.number}
+                  </span>
+                  <Badge variant={isCurrent ? 'navy' : 'default'} size="sm">
+                    {st.badge}
+                  </Badge>
                 </div>
-                <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base">
-                  {st.title}
-                </h3>
+
+                <div className="flex items-center gap-3 mb-3">
+                  <div
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      isCurrent
+                        ? 'bg-[#E9A23B] text-[#17243A]'
+                        : 'bg-[#F8F6F1] dark:bg-[#233B5D] text-[#17243A] dark:text-white border border-[#E6E8EB] dark:border-white/10'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-heading font-bold text-[#17243A] dark:text-white text-lg">
+                    {st.title}
+                  </h3>
+                </div>
+
+                <div className="text-xs font-semibold text-[#8A5A10] dark:text-[#E9A23B] mb-2">
+                  {st.subtitle}
+                </div>
+                <p className="text-sm text-[#566173] dark:text-[#A9B4C6] leading-relaxed">
+                  {st.desc}
+                </p>
               </div>
 
-              <div className="text-[11px] font-bold text-accent-500 mb-2">{st.subtitle}</div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                {st.desc}
-              </p>
-
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
-                <span className="font-semibold text-slate-500 dark:text-slate-400">
+              <div className="mt-6 pt-4 border-t border-[#E6E8EB] dark:border-[#233B5D] flex items-center justify-between text-xs">
+                <span className="font-medium text-[#566173] dark:text-[#A9B4C6]">
                   {st.highlight}
                 </span>
-                <span className={`font-bold flex items-center gap-0.5 ${isCurrent ? 'text-brand-600' : 'text-slate-400'}`}>
+                <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">
                   Step {i + 1} of 3
                 </span>
               </div>
             </motion.div>
           );
         })}
-      </div>
-
-      <div className="mt-10 text-center">
-        <Link href="/providers">
-          <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-            Start Booking Now
-          </Button>
-        </Link>
       </div>
     </div>
   );

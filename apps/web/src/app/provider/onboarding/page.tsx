@@ -27,7 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { useAuthStore } from '@/stores/authStore';
 import { ApiClient } from '@/lib/api';
-import { MUMBAI_AREAS, DEFAULT_MUMBAI_CENTER } from '@bookwise/shared';
+import { CITY_CONFIG } from '@bookwise/shared';
 
 interface CategoryItem {
   id: string;
@@ -50,9 +50,9 @@ export default function ProviderOnboardingPage() {
   const [businessName, setBusinessName] = React.useState('');
   const [categoryId, setCategoryId] = React.useState('');
   const [hourlyRate, setHourlyRate] = React.useState('450');
-  const [selectedAreaSlug, setSelectedAreaSlug] = React.useState(MUMBAI_AREAS[0].slug);
+  const [selectedAreaSlug, setSelectedAreaSlug] = React.useState(CITY_CONFIG.areas[0]?.slug || '');
   const [address, setAddress] = React.useState('');
-  const [postalCode, setPostalCode] = React.useState(MUMBAI_AREAS[0].pin);
+  const [postalCode, setPostalCode] = React.useState(CITY_CONFIG.areas[0]?.pin || '');
   const [bio, setBio] = React.useState('');
 
   // Submission & Validation State
@@ -127,7 +127,7 @@ export default function ProviderOnboardingPage() {
   // Update PIN code when locality selection changes
   const handleAreaChange = (slug: string) => {
     setSelectedAreaSlug(slug);
-    const area = MUMBAI_AREAS.find((a) => a.slug === slug);
+    const area = CITY_CONFIG.areas.find((a) => a.slug === slug);
     if (area?.pin) {
       setPostalCode(area.pin);
       clearFieldError('postalCode');
@@ -189,17 +189,17 @@ export default function ProviderOnboardingPage() {
     setServerError(null);
 
     // Resolve geographic coordinates
-    const selectedArea = MUMBAI_AREAS.find((a) => a.slug === selectedAreaSlug);
-    const latitude = selectedArea?.lat || DEFAULT_MUMBAI_CENTER.lat;
-    const longitude = selectedArea?.lng || DEFAULT_MUMBAI_CENTER.lng;
+    const selectedArea = CITY_CONFIG.areas.find((a) => a.slug === selectedAreaSlug);
+    const latitude = selectedArea?.lat || CITY_CONFIG.center.lat;
+    const longitude = selectedArea?.lng || CITY_CONFIG.center.lng;
 
     const payload = {
       businessName: businessName.trim(),
       categoryId,
       hourlyRate: hourlyRate ? Number(hourlyRate) : undefined,
       address: address.trim(),
-      city: 'Mumbai',
-      state: 'Maharashtra',
+      city: CITY_CONFIG.name,
+      state: CITY_CONFIG.state,
       postalCode: postalCode.trim(),
       latitude,
       longitude,
@@ -243,40 +243,40 @@ export default function ProviderOnboardingPage() {
 
   if (isVerifyingAuth) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-4">
-        <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Verifying session...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F6F1] dark:bg-[#0E1624] gap-4">
+        <div className="w-10 h-10 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs text-[#64748B] dark:text-[#82978A] font-medium">Verifying session...</p>
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-4">
-        <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Redirecting to login...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F6F1] dark:bg-[#0E1624] gap-4">
+        <div className="w-10 h-10 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs text-[#64748B] dark:text-[#82978A] font-medium">Redirecting to login...</p>
       </div>
     );
   }
 
   if (user?.role === 'PROVIDER') {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-4">
-        <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Redirecting to provider dashboard...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F6F1] dark:bg-[#0E1624] gap-4">
+        <div className="w-10 h-10 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs text-[#64748B] dark:text-[#82978A] font-medium">Redirecting to provider dashboard...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col justify-between">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] flex flex-col justify-between">
       {/* Top Header */}
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+      <header className="border-b border-[#E6E8EB] dark:border-[#1E2B40] bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-500 hidden sm:inline">
-              Signed in as <strong className="text-slate-800 dark:text-slate-200">{user?.name || user?.email}</strong>
+            <span className="text-xs text-[#64748B] dark:text-[#82978A] hidden sm:inline">
+              Signed in as <strong className="text-[#17243A] dark:text-[#F8F6F1]">{user?.name || user?.email}</strong>
             </span>
             <ThemeToggle />
           </div>
@@ -292,32 +292,32 @@ export default function ProviderOnboardingPage() {
           className="space-y-6"
         >
           {/* Progress / Step Badge */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="brand" size="sm" className="gap-1.5 py-1 px-3">
-              <Sparkles className="w-3.5 h-3.5 text-accent-500" />
+              <Sparkles className="w-3.5 h-3.5 text-[#E9A23B]" />
               <span>Step 2 of 2: Provider Business Profile</span>
             </Badge>
-            <span className="text-xs text-slate-500 font-medium">Admin Review Required for Public Listing</span>
+            <span className="text-xs text-[#64748B] dark:text-[#82978A] font-medium">Admin Review Required for Public Listing</span>
           </div>
 
           {/* Heading */}
           <div>
-            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] tracking-tight">
               Complete Your Service Provider Listing
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Tell customers in Mumbai about your business, craft specialty, and rates so you can start receiving direct bookings.
+            <p className="mt-2 text-xs sm:text-sm text-[#64748B] dark:text-[#82978A]">
+              Tell customers in {CITY_CONFIG.name} about your business, craft specialty, and rates so you can start receiving direct bookings.
             </p>
           </div>
 
           {/* Category Load Error Banner */}
           {categoryError && (
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 flex items-start justify-between gap-3 text-rose-700 dark:text-rose-300">
+            <div className="p-4 rounded-2xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 flex items-start justify-between gap-3 text-[#C94C4C]">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
                 <div className="text-xs sm:text-sm">
                   <p className="font-bold">Unable to Load Categories</p>
-                  <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{categoryError}</p>
+                  <p className="mt-1 text-xs">{categoryError}</p>
                 </div>
               </div>
               <Button
@@ -334,12 +334,12 @@ export default function ProviderOnboardingPage() {
 
           {/* Uninitialized Categories Notice */}
           {!loadingCategories && !categoryError && categories.length === 0 && (
-            <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-3 text-amber-800 dark:text-amber-200 text-xs sm:text-sm">
-              <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#E9A23B]/15 border border-[#E9A23B]/40 flex items-start gap-3 text-[#9A5E08] dark:text-[#E9A23B] text-xs sm:text-sm">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">Service Categories Not Initialized</p>
-                <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                  No service categories were found in the database. Please initialize categories in the database (e.g. by running <code className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60 font-mono text-[11px]">npm run db:seed:categories</code>) before onboarding as a provider.
+                <p className="mt-1 text-xs">
+                  No service categories were found in the database. Please initialize categories in the database (e.g. by running <code className="px-1.5 py-0.5 rounded bg-white/60 dark:bg-[#0E1624] font-mono text-[11px]">npm run db:seed:categories</code>) before onboarding as a provider.
                 </p>
               </div>
             </div>
@@ -350,9 +350,9 @@ export default function ProviderOnboardingPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center gap-3 text-emerald-800 dark:text-emerald-200"
+              className="p-4 rounded-2xl bg-[#25845A]/15 border border-[#25845A]/30 flex items-center gap-3 text-[#25845A]"
             >
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
               <div className="text-sm font-medium">
                 <strong>Profile Created Successfully!</strong> Your provider application has been submitted for administrative verification. Loading your management console...
               </div>
@@ -361,14 +361,14 @@ export default function ProviderOnboardingPage() {
 
           {/* Error Banner */}
           {serverError && (
-            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 flex items-start gap-3 text-rose-700 dark:text-rose-300">
-              <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 flex items-start gap-3 text-[#C94C4C]">
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm font-medium">{serverError}</div>
             </div>
           )}
 
           {/* Main Card Form */}
-          <Card className="p-6 sm:p-8 rounded-3xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+          <Card className="p-6 sm:p-8 rounded-3xl border-[#E6E8EB] dark:border-[#1E2B40] bg-white dark:bg-[#141F30] shadow-elevation-1">
             <form onSubmit={handleSubmit} className="space-y-5" noValidate>
               {/* Business Name */}
               <Input
@@ -387,8 +387,8 @@ export default function ProviderOnboardingPage() {
 
               {/* Service Category */}
               <div className="space-y-1.5 text-left">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Primary Service Category <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#17243A] dark:text-[#F8F6F1]/90">
+                  Primary Service Category <span className="text-[#C94C4C]">*</span>
                 </label>
                 <div className="relative">
                   <select
@@ -398,7 +398,7 @@ export default function ProviderOnboardingPage() {
                       clearFieldError('categoryId');
                     }}
                     disabled={loadingCategories || categories.length === 0}
-                    className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all outline-none appearance-none disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full px-4 py-3 rounded-2xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] text-sm font-medium focus:ring-2 focus:ring-[#E9A23B] focus:border-[#17243A] transition-all outline-none appearance-none disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {loadingCategories ? (
                       <option value="">Loading service categories...</option>
@@ -412,10 +412,10 @@ export default function ProviderOnboardingPage() {
                       ))
                     )}
                   </select>
-                  <Layers className="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Layers className="w-4 h-4 text-[#64748B] dark:text-[#82978A] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
                 {formErrors.categoryId && (
-                  <p className="text-xs font-medium text-rose-500">{formErrors.categoryId}</p>
+                  <p className="text-xs font-medium text-[#C94C4C]">{formErrors.categoryId}</p>
                 )}
               </div>
 
@@ -436,23 +436,23 @@ export default function ProviderOnboardingPage() {
                 helperText="Estimated starting fee for consultations and general troubleshooting."
               />
 
-              {/* Primary Locality in Mumbai */}
+              {/* Primary Locality */}
               <div className="space-y-1.5 text-left">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Operating Mumbai Hub / Locality <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#17243A] dark:text-[#F8F6F1]/90">
+                  Operating {CITY_CONFIG.name} Hub / Locality <span className="text-[#C94C4C]">*</span>
                 </label>
                 <select
                   value={selectedAreaSlug}
                   onChange={(e) => handleAreaChange(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm font-medium focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all outline-none"
+                  className="w-full px-4 py-3 rounded-2xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] text-sm font-medium focus:ring-2 focus:ring-[#E9A23B] focus:border-[#17243A] transition-all outline-none"
                 >
-                  {MUMBAI_AREAS.map((area) => (
+                  {CITY_CONFIG.areas.map((area) => (
                     <option key={area.slug} value={area.slug}>
                       {area.name} ({area.zone}) — PIN {area.pin}
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">
                   Used for GPS geo-radius search so nearby customers find you first.
                 </p>
               </div>
@@ -491,8 +491,8 @@ export default function ProviderOnboardingPage() {
 
               {/* Bio & Skills Description */}
               <div className="space-y-1.5 text-left">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Business Description & Professional Experience <span className="text-rose-500">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[#17243A] dark:text-[#F8F6F1]/90">
+                  Business Description &amp; Professional Experience <span className="text-[#C94C4C]">*</span>
                 </label>
                 <textarea
                   rows={4}
@@ -502,32 +502,33 @@ export default function ProviderOnboardingPage() {
                     clearFieldError('bio');
                   }}
                   placeholder="Describe your expertise, certifications, years of service, and types of home repairs handled (at least 20 characters)..."
-                  className="w-full p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all outline-none resize-none"
+                  className="w-full p-4 rounded-2xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] text-sm focus:ring-2 focus:ring-[#E9A23B] focus:border-[#17243A] transition-all outline-none resize-none"
                 />
-                <div className="flex justify-between items-center text-[11px] text-slate-400">
+                <div className="flex justify-between items-center text-[11px] text-[#64748B] dark:text-[#82978A]">
                   <span>Minimum 20 characters required</span>
-                  <span className={bio.length < 20 ? 'text-amber-500' : 'text-emerald-500 font-medium'}>
+                  <span className={bio.length < 20 ? 'text-[#9A5E08] dark:text-[#E9A23B]' : 'text-[#25845A] font-medium'}>
                     {bio.length} characters
                   </span>
                 </div>
-                {formErrors.bio && <p className="text-xs font-medium text-rose-500">{formErrors.bio}</p>}
+                {formErrors.bio && <p className="text-xs font-medium text-[#C94C4C]">{formErrors.bio}</p>}
               </div>
 
               {/* Submit Button */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+              <div className="pt-4 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-between gap-4">
                 <Link
                   href="/"
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+                  className="text-xs font-semibold text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] transition-colors"
                 >
-                  Cancel & Return Home
+                  Cancel &amp; Return Home
                 </Link>
 
                 <Button
                   type="submit"
+                  variant="amber"
                   size="lg"
                   isLoading={isSubmitting}
                   disabled={isSubmitting || loadingCategories || categories.length === 0 || !categoryId}
-                  className="px-6 rounded-2xl shadow-lg shadow-brand-500/20 hover:shadow-brand-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-6 rounded-2xl font-bold disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span>Complete Onboarding</span>
                   <ArrowRight className="w-4 h-4 ml-2" />
@@ -537,18 +538,18 @@ export default function ProviderOnboardingPage() {
           </Card>
 
           {/* Trust Banner */}
-          <div className="p-4 rounded-2xl bg-slate-100/70 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 flex items-center gap-3 text-slate-600 dark:text-slate-400 text-xs">
-            <ShieldCheck className="w-5 h-5 text-brand-500 shrink-0" />
+          <div className="p-4 rounded-2xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] flex items-center gap-3 text-[#64748B] dark:text-[#82978A] text-xs">
+            <ShieldCheck className="w-5 h-5 text-[#25845A] shrink-0" />
             <span>
-              Your business listing will be reviewed by our platform administrators. Once approved, your profile and verified trust badge will become visible in Mumbai search results.
+              Your business listing will be reviewed by our platform administrators. Once approved, your profile and verified badge will become visible in {CITY_CONFIG.name} search results.
             </span>
           </div>
         </motion.div>
       </main>
 
       {/* Footer Minimal */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-400">
-        BookWise &copy; {new Date().getFullYear()} &mdash; Local Services Platform (Mumbai, India)
+      <footer className="border-t border-[#E6E8EB] dark:border-[#1E2B40] py-6 text-center text-xs text-[#64748B] dark:text-[#82978A]">
+        BookWise &copy; {new Date().getFullYear()} &mdash; Local Services Platform ({CITY_CONFIG.name}, India)
       </footer>
     </div>
   );

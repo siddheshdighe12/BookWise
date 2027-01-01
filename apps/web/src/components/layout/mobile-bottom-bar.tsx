@@ -152,7 +152,7 @@ export function MobileBottomBar() {
         transform: isVisible ? 'translateY(0%)' : 'translateY(115%)',
         transition: 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
       }}
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800/80 px-1.5 sm:px-2 pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-4px_25px_rgba(0,0,0,0.08)]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#F8F6F1]/95 dark:bg-[#0D1522]/95 backdrop-blur-xl border-t border-[#E6E8EB] dark:border-[#233B5D] px-1.5 sm:px-2 pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shadow-[0_-4px_20px_rgba(23,36,58,0.08)]"
     >
       <div className="flex items-center justify-around max-w-md mx-auto gap-0.5">
         {tabs.map((tab) => {
@@ -166,8 +166,8 @@ export function MobileBottomBar() {
               href={tab.href}
               className={`relative flex-1 min-w-0 flex flex-col items-center justify-center min-h-[48px] px-1 sm:px-2 py-1 rounded-2xl transition-all select-none ${
                 isActive
-                  ? 'text-brand-600 dark:text-brand-400 font-extrabold'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
+                  ? 'text-[#17243A] dark:text-[#E9A23B] font-extrabold'
+                  : 'text-[#566173] dark:text-[#A9B4C6] hover:text-[#17243A] dark:hover:text-white font-medium'
               }`}
             >
               <div className="relative flex items-center justify-center">
@@ -179,7 +179,7 @@ export function MobileBottomBar() {
 
                 {/* Live Unread Badge */}
                 {tab.hasBadge && (
-                  <span className="absolute -top-1 -right-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-brand-600 px-1 text-[9px] font-bold text-white ring-2 ring-white dark:ring-slate-950 animate-pulse">
+                  <span className="absolute -top-1 -right-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#17243A] dark:bg-[#E9A23B] px-1 text-[9px] font-bold text-white dark:text-[#17243A] ring-2 ring-[#F8F6F1] dark:ring-[#0D1522] animate-pulse">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -193,7 +193,7 @@ export function MobileBottomBar() {
               {isActive && (
                 <motion.div
                   layoutId="mobileActiveTabIndicator"
-                  className="absolute -bottom-0.5 w-6 h-1 rounded-full bg-brand-600 dark:bg-brand-400"
+                  className="absolute -bottom-0.5 w-6 h-1 rounded-full bg-[#17243A] dark:bg-[#E9A23B]"
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                 />
               )}

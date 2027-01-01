@@ -46,16 +46,16 @@ export function MobileBackHeader({
             type="button"
             onClick={handleBack}
             aria-label="Back to previous page"
-            className="touch-target-min min-h-[44px] min-w-[44px] -ml-2 p-2 rounded-2xl text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="touch-target-min min-h-[44px] min-w-[44px] -ml-2 p-2 rounded-xl text-[#17243A] dark:text-[#F8F6F1] hover:bg-[#17243A]/5 dark:hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A23B]"
           >
             <ChevronLeft className="w-5 h-5 stroke-[2.2px]" />
           </button>
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-heading font-extrabold text-slate-900 dark:text-white truncate">
+            <h1 className="text-base sm:text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] truncate">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-[11px] text-slate-400 font-medium truncate -mt-0.5">
+              <p className="text-[11px] text-[#64748B] dark:text-[#82978A] font-medium truncate -mt-0.5">
                 {subtitle}
               </p>
             )}
@@ -65,13 +65,13 @@ export function MobileBackHeader({
         {rightAction && <div className="shrink-0">{rightAction}</div>}
       </div>
 
-      {/* 2. Desktop Version (>= lg): Full Breadcrumb Trail (Preserved Exactly) */}
+      {/* 2. Desktop Version (>= lg): Full Breadcrumb Trail */}
       <nav aria-label="Breadcrumbs" className="hidden lg:flex items-center justify-between">
-        <ol className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+        <ol className="flex items-center gap-1.5 text-xs font-semibold text-[#64748B] dark:text-[#82978A]">
           <li>
             <Link
               href="/"
-              className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+              className="flex items-center gap-1 hover:text-[#17243A] dark:hover:text-[#F8F6F1] transition-colors"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
@@ -82,18 +82,18 @@ export function MobileBackHeader({
             return (
               <React.Fragment key={idx}>
                 <li>
-                  <ChevronRight className="w-3 h-3 text-slate-300 dark:text-slate-600" />
+                  <ChevronRight className="w-3 h-3 text-[#CBD5E1] dark:text-[#334155]" />
                 </li>
                 <li>
                   {crumb.href && !isLast ? (
                     <Link
                       href={crumb.href}
-                      className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors"
+                      className="hover:text-[#17243A] dark:hover:text-[#F8F6F1] transition-colors"
                     >
                       {crumb.label}
                     </Link>
                   ) : (
-                    <span className="text-slate-800 dark:text-slate-200 font-bold">
+                    <span className="text-[#17243A] dark:text-[#F8F6F1] font-bold">
                       {crumb.label}
                     </span>
                   )}

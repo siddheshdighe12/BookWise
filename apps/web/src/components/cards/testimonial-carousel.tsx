@@ -109,24 +109,24 @@ export function TestimonialCarousel() {
   if (isLoading) {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="h-[240px] rounded-3xl bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 animate-pulse flex flex-col justify-between">
+        <div className="h-[220px] rounded-2xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#233B5D] p-6 sm:p-8 animate-pulse flex flex-col justify-between">
           <div className="flex justify-between">
-            <div className="h-4 w-44 bg-slate-200 dark:bg-slate-800 rounded" />
-            <div className="h-3 w-24 bg-slate-200 dark:bg-slate-800 rounded" />
+            <div className="h-4 w-44 bg-[#EFECE3] dark:bg-[#233B5D] rounded" />
+            <div className="h-3 w-24 bg-[#EFECE3] dark:bg-[#233B5D] rounded" />
           </div>
           <div className="space-y-2">
-            <div className="h-4 w-full bg-slate-200 dark:bg-slate-800 rounded" />
-            <div className="h-4 w-4/5 bg-slate-200 dark:bg-slate-800 rounded" />
+            <div className="h-4 w-full bg-[#EFECE3] dark:bg-[#233B5D] rounded" />
+            <div className="h-4 w-4/5 bg-[#EFECE3] dark:bg-[#233B5D] rounded" />
           </div>
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between pt-4 border-t border-[#E6E8EB] dark:border-[#233B5D]">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800" />
+              <div className="w-10 h-10 rounded-xl bg-[#EFECE3] dark:bg-[#233B5D]" />
               <div className="space-y-1.5">
-                <div className="h-3.5 w-28 bg-slate-200 dark:bg-slate-800 rounded" />
-                <div className="h-3 w-20 bg-slate-200 dark:bg-slate-800 rounded" />
+                <div className="h-3.5 w-28 bg-[#EFECE3] dark:bg-[#233B5D] rounded" />
+                <div className="h-3 w-20 bg-[#EFECE3] dark:bg-[#233B5D] rounded" />
               </div>
             </div>
-            <div className="h-5 w-32 bg-slate-200 dark:bg-slate-800 rounded-full" />
+            <div className="h-5 w-32 bg-[#EFECE3] dark:bg-[#233B5D] rounded-full" />
           </div>
         </div>
       </div>
@@ -136,14 +136,14 @@ export function TestimonialCarousel() {
   if (errorState) {
     return (
       <div className="max-w-4xl mx-auto">
-        <Card className="p-8 border-amber-200 dark:border-amber-900/50 text-center bg-white/95 dark:bg-slate-900/95" glass>
-          <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-3" />
-          <h3 className="font-heading font-bold text-base text-slate-900 dark:text-white">
+        <Card className="p-8 border-[#E9A23B]/40 text-center bg-white dark:bg-[#141F30]">
+          <AlertCircle className="w-8 h-8 text-[#E9A23B] mx-auto mb-3" />
+          <h3 className="font-heading font-bold text-base text-[#17243A] dark:text-white">
             {errorState.isDatabaseUnavailable
               ? 'Customer Reviews Temporarily Unavailable'
               : 'Unable to Load Customer Reviews'}
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          <p className="text-xs text-[#566173] dark:text-[#A9B4C6] mt-1 max-w-md mx-auto">
             {errorState.message}
           </p>
           <Button
@@ -163,14 +163,14 @@ export function TestimonialCarousel() {
   if (reviews.length === 0) {
     return (
       <div className="max-w-4xl mx-auto">
-        <Card className="p-8 sm:p-10 border-slate-200 dark:border-slate-800 text-center bg-white/95 dark:bg-slate-900/95" glass>
-          <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center mx-auto mb-3">
+        <Card className="p-8 sm:p-10 border-[#E6E8EB] dark:border-[#233B5D] text-center bg-white dark:bg-[#141F30]">
+          <div className="w-12 h-12 rounded-2xl bg-[#F8F6F1] dark:bg-[#233B5D] border border-[#E6E8EB] dark:border-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center mx-auto mb-3">
             <MessageSquareHeart className="w-6 h-6" />
           </div>
-          <h3 className="font-heading font-bold text-base sm:text-lg text-slate-900 dark:text-white">
+          <h3 className="font-heading font-bold text-base sm:text-lg text-[#17243A] dark:text-white">
             Be among the first to share your BookWise experience.
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1.5 max-w-md mx-auto">
+          <p className="text-xs sm:text-sm text-[#566173] dark:text-[#A9B4C6] mt-1.5 max-w-md mx-auto">
             Only verified customers who have completed an appointment can publish a review here.
           </p>
           <div className="mt-5">
@@ -214,44 +214,44 @@ export function TestimonialCarousel() {
             transition={{ type: 'spring', stiffness: 300, damping: 25 }}
             className="w-full"
           >
-            <Card className="p-6 sm:p-8 border-slate-200 dark:border-slate-800 shadow-elevation-2 relative overflow-hidden bg-white/95 dark:bg-slate-900/95" glass>
-              <Quote className="absolute top-4 right-6 w-16 h-16 text-slate-100 dark:text-slate-800/80 -z-0 pointer-events-none" />
+            <Card className="p-6 sm:p-8 border-[#E6E8EB] dark:border-[#233B5D] shadow-elevation-2 relative overflow-hidden bg-white dark:bg-[#141F30]">
+              <Quote className="absolute top-4 right-6 w-14 h-14 text-[#F8F6F1] dark:text-[#233B5D]/40 -z-0 pointer-events-none" />
 
               <div className="relative z-10">
                 {/* Rating & Service */}
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <div className="flex items-center gap-1 text-amber-500">
+                  <div className="flex items-center gap-1 text-[#E9A23B]">
                     {Array.from({ length: starCount }).map((_, idx) => (
-                      <Star key={idx} className="w-4 h-4 fill-amber-500" />
+                      <Star key={idx} className="w-4 h-4 fill-[#E9A23B]" />
                     ))}
-                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-1.5">
+                    <span className="text-xs font-bold text-[#17243A] dark:text-white ml-1.5">
                       {active.serviceTitle}
                       {active.providerBusinessName ? ` • ${active.providerBusinessName}` : ''}
                     </span>
                   </div>
 
-                  <span className="text-[11px] text-slate-400 font-medium">
+                  <span className="text-xs text-[#687385] dark:text-[#A9B4C6] font-medium">
                     {formatIstDate(active.createdAt)}
                   </span>
                 </div>
 
                 {/* Comment */}
-                <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed italic mb-6">
+                <p className="text-sm sm:text-base text-[#202938] dark:text-slate-200 leading-relaxed mb-6">
                   &ldquo;{active.comment}&rdquo;
                 </p>
 
                 {/* Author Info */}
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-4 border-t border-[#E6E8EB] dark:border-[#233B5D] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm shadow-sm shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#17243A] text-white font-extrabold flex items-center justify-center text-sm shadow-sm shrink-0">
                       {getInitials(active.customerName)}
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
+                      <div className="text-sm font-bold text-[#17243A] dark:text-white">
                         {active.customerName}
                       </div>
-                      <div className="text-xs text-slate-500 flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-accent-500 shrink-0" />
+                      <div className="text-xs text-[#566173] dark:text-[#A9B4C6] flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-[#82978A] shrink-0" />
                         <span>{active.locality}</span>
                       </div>
                     </div>

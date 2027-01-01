@@ -47,11 +47,53 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { NotificationBell } from '@/components/notifications/notification-bell';
 import { Footer } from '@/components/layout/footer';
 import { useAuthStore } from '@/stores/authStore';
-import { ProviderItem } from '@/lib/mockData';
 import { ApiClient } from '@/lib/api';
 import { SlotPicker } from '@/components/availability/slot-picker';
-import { formatIstDate, formatIstTimeRange } from '@/lib/dateTime';
+import { formatIstDate, formatIstTimeRange, getIstDateString } from '@/lib/dateTime';
 import { formatCancellationSummary } from '@/lib/cancellationDisplay';
+import { CITY_CONFIG } from '@bookwise/shared';
+
+interface ProviderServiceItem {
+  id: string;
+  title: string;
+  description?: string;
+  price: number;
+  durationMinutes: number;
+  isActive: boolean;
+}
+
+interface ProviderAvailabilityRuleItem {
+  dayOfWeek: string;
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes: number;
+  isActive: boolean;
+}
+
+interface ProviderDashboardProfile {
+  id: string;
+  businessName: string;
+  avatarUrl?: string | null;
+  bio: string;
+  hourlyRate: number;
+  address: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  serviceRadiusKm: number;
+  ratingAverage: number;
+  ratingCount: number;
+  bayesianRating?: number;
+  isVerified: boolean;
+  category?: {
+    id: string;
+    name: string;
+    slug: string;
+    icon?: string;
+  };
+  services: ProviderServiceItem[];
+  availabilityRules: ProviderAvailabilityRuleItem[];
+}
 
 const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
 
@@ -77,7 +119,7 @@ export default function ProviderDashboardPage() {
   const [activeTab, setActiveTab] = React.useState<'bookings' | 'profile' | 'services' | 'availability' | 'preview' | 'analytics'>('bookings');
 
   // Currently managed provider loaded from real backend API
-  const [currentProvider, setCurrentProvider] = React.useState<ProviderItem | null>(null);
+  const [currentProvider, setCurrentProvider] = React.useState<ProviderDashboardProfile | null>(null);
   const [isLoadingProvider, setIsLoadingProvider] = React.useState<boolean>(true);
   const [profileError, setProfileError] = React.useState<string | null>(null);
 
@@ -119,7 +161,7 @@ export default function ProviderDashboardPage() {
   // Exception Modal State (real database exceptions only)
   const [isExceptionModalOpen, setIsExceptionModalOpen] = React.useState<boolean>(false);
   const [exceptionForm, setExceptionForm] = React.useState({
-    date: new Date().toISOString().split('T')[0],
+    date: getIstDateString(),
     isAvailable: false,
     reason: 'Planned Day Off / Holiday',
   });
@@ -137,15 +179,15 @@ export default function ProviderDashboardPage() {
     setIsLoadingProvider(true);
     setProfileError(null);
     try {
-      const res = await ApiClient.get<ProviderItem & { availabilityExceptions?: any[] }>('/providers/me');
+      const res = await ApiClient.get<ProviderDashboardProfile & { availabilityExceptions?: any[] }>('/providers/me');
       if (res.success && res.data) {
         setCurrentProvider({
           ...res.data,
           services: res.data.services || [],
           availabilityRules: res.data.availabilityRules || [],
           category: res.data.category || { id: '', name: 'Home Services', slug: 'home-services', icon: 'Briefcase' },
-          city: res.data.city || 'Mumbai',
-          state: res.data.state || 'Maharashtra',
+          city: res.data.city || CITY_CONFIG.name,
+          state: res.data.state || CITY_CONFIG.state,
         });
         setExceptions(
           (res.data.availabilityExceptions || []).map((exc: any) => ({
@@ -586,11 +628,11 @@ export default function ProviderDashboardPage() {
 
   if (isAuthLoading || isLoadingProvider) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-          <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-              <Link href="/" className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Link href="/" className="flex items-center gap-1.5 text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] transition-colors shrink-0">
                 <ChevronLeft className="w-5 h-5" />
                 <span className="text-xs font-semibold hidden sm:inline">Home</span>
               </Link>
@@ -606,9 +648,9 @@ export default function ProviderDashboardPage() {
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mb-4" />
-          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Loading Provider Hub...</p>
-          <p className="text-xs text-slate-500 mt-1">Retrieving verified business profile and services</p>
+          <div className="w-10 h-10 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin mb-4" />
+          <p className="text-sm font-semibold text-[#17243A] dark:text-[#F8F6F1]">Loading Provider Hub...</p>
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1">Retrieving verified business profile and services</p>
         </div>
         <Footer />
       </div>
@@ -617,11 +659,11 @@ export default function ProviderDashboardPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-          <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-              <Link href="/" className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Link href="/" className="flex items-center gap-1.5 text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] transition-colors shrink-0">
                 <ChevronLeft className="w-5 h-5" />
                 <span className="text-xs font-semibold hidden sm:inline">Home</span>
               </Link>
@@ -636,15 +678,15 @@ export default function ProviderDashboardPage() {
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#E9A23B]/15 text-[#9A5E08] dark:text-[#E9A23B] flex items-center justify-center mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">Authentication Required</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 mb-6">
+          <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">Authentication Required</h2>
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-2 mb-6">
             Please log in with your registered service provider account to access your business console.
           </p>
           <Link href="/auth/login?redirect=/dashboard/provider">
-            <Button variant="primary" size="md">
+            <Button variant="amber" size="md">
               Log In to Provider Hub
             </Button>
           </Link>
@@ -656,11 +698,11 @@ export default function ProviderDashboardPage() {
 
   if (user?.role !== 'PROVIDER') {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-          <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-              <Link href="/" className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Link href="/" className="flex items-center gap-1.5 text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] transition-colors shrink-0">
                 <ChevronLeft className="w-5 h-5" />
                 <span className="text-xs font-semibold hidden sm:inline">Home</span>
               </Link>
@@ -676,15 +718,15 @@ export default function ProviderDashboardPage() {
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-brand-100 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#17243A]/10 dark:bg-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center mb-4">
             <Briefcase className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">Provider Onboarding Required</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 mb-6">
-            You are signed in as <strong>{user?.email}</strong> (Customer). To offer your professional services on BookWise, complete provider registration.
+          <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">Provider Onboarding Required</h2>
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-2 mb-6">
+            You are signed in as <strong className="text-[#17243A] dark:text-[#F8F6F1]">{user?.email}</strong> (Customer). To offer your professional services on BookWise, complete provider registration.
           </p>
           <Link href="/provider/onboarding">
-            <Button variant="primary" size="md">
+            <Button variant="amber" size="md">
               Complete Provider Onboarding
             </Button>
           </Link>
@@ -696,11 +738,11 @@ export default function ProviderDashboardPage() {
 
   if (!currentProvider) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-          <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-              <Link href="/" className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <Link href="/" className="flex items-center gap-1.5 text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] transition-colors shrink-0">
                 <ChevronLeft className="w-5 h-5" />
                 <span className="text-xs font-semibold hidden sm:inline">Home</span>
               </Link>
@@ -716,11 +758,11 @@ export default function ProviderDashboardPage() {
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#C94C4C]/15 text-[#C94C4C] flex items-center justify-center mb-4">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">Unable to Load Provider Profile</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 mb-6">
+          <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">Unable to Load Provider Profile</h2>
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-2 mb-6">
             {profileError || 'No provider profile record found for this account. If you just registered, please complete onboarding.'}
           </p>
           <div className="flex items-center gap-3">
@@ -728,7 +770,7 @@ export default function ProviderDashboardPage() {
               Retry
             </Button>
             <Link href="/provider/onboarding">
-              <Button variant="primary" size="sm">
+              <Button variant="amber" size="sm">
                 Go to Onboarding
               </Button>
             </Link>
@@ -740,12 +782,12 @@ export default function ProviderDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between overflow-x-clip">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-            <Link href="/" className="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors shrink-0">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <Link href="/" className="flex items-center gap-1.5 text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] transition-colors shrink-0">
               <ChevronLeft className="w-5 h-5" />
               <span className="text-xs font-semibold hidden sm:inline">Home</span>
             </Link>
@@ -765,7 +807,7 @@ export default function ProviderDashboardPage() {
               href={`/providers/${currentProvider.id}`}
               target="_blank"
               aria-label="View public provider page"
-              className="sm:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+              className="sm:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A] hover:bg-[#F8F6F1] dark:hover:bg-[#141F30] shrink-0"
             >
               <Eye className="w-4 h-4" />
             </Link>
@@ -777,7 +819,7 @@ export default function ProviderDashboardPage() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-8 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-10 flex-1 w-full">
         {/* Toast alert */}
         <AnimatePresence>
           {saveSuccessMessage && (
@@ -785,7 +827,7 @@ export default function ProviderDashboardPage() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 p-3.5 sm:p-4 rounded-2xl bg-emerald-600 text-white shadow-xl flex items-center gap-2.5 text-xs font-bold max-w-sm sm:max-w-md"
+              className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 p-3.5 sm:p-4 rounded-2xl bg-[#25845A] text-white shadow-elevation-2 flex items-center gap-2.5 text-xs font-bold max-w-sm sm:max-w-md"
             >
               <CheckCircle2 className="w-4 h-4" />
               <span>{saveSuccessMessage}</span>
@@ -796,7 +838,7 @@ export default function ProviderDashboardPage() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-rose-600 text-white shadow-xl flex items-center gap-2.5 text-xs font-bold"
+              className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-[#C94C4C] text-white shadow-elevation-2 flex items-center gap-2.5 text-xs font-bold"
             >
               <AlertCircle className="w-4 h-4" />
               <span>{saveErrorMessage}</span>
@@ -806,43 +848,43 @@ export default function ProviderDashboardPage() {
 
         {/* Verification Status Notice */}
         {!currentProvider.isVerified && (
-          <div className="mb-6 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-3 text-amber-800 dark:text-amber-200 text-xs sm:text-sm">
-            <ShieldAlert className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-2xl bg-[#E9A23B]/15 border border-[#E9A23B]/40 flex items-start gap-3 text-[#9A5E08] dark:text-[#E9A23B] text-xs sm:text-sm">
+            <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Provider Verification Under Review</p>
-              <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                Your business profile has been registered and is pending administrator review before appearing in public Mumbai search listings. You can configure your services, availability, and profile details below.
+              <p className="mt-1 text-xs">
+                Your business profile has been registered and is pending administrator review before appearing in public {CITY_CONFIG.name} search listings. You can configure your services, availability, and profile details below.
               </p>
             </div>
           </div>
         )}
 
         {/* Header summary */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-sm mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-elevation-1 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 sm:gap-4">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white flex items-center justify-center font-heading font-extrabold text-xl sm:text-2xl shadow-md shrink-0">
-              {currentProvider.businessName.charAt(0)}
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center font-heading font-extrabold text-xl sm:text-2xl shadow-sm shrink-0">
+              {currentProvider.businessName.charAt(0).toUpperCase()}
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg sm:text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-lg sm:text-2xl font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">
                   {currentProvider.businessName}
                 </h1>
                 <Badge variant={currentProvider.isVerified ? "success" : "warning"} size="sm">
                   {currentProvider.isVerified ? "Active & Verified" : "Verification Pending"}
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {currentProvider.category?.name || 'Home Services'} &bull; {currentProvider.address}, {currentProvider.city || 'Mumbai'}
+              <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-0.5">
+                {currentProvider.category?.name || 'Home Services'} &bull; {currentProvider.address}, {currentProvider.city || CITY_CONFIG.name}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <div className="text-right">
-              <span className="text-[10px] text-slate-400">Overall Rating</span>
-              <div className="text-base font-extrabold text-brand-600">
-                {currentProvider.bayesianRating ? `${currentProvider.bayesianRating} / 5.0` : 'New Provider'}
+              <span className="text-[10px] text-[#64748B] dark:text-[#82978A]">Overall Rating</span>
+              <div className="text-base font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
+                {currentProvider.ratingCount > 0 && currentProvider.bayesianRating ? `${Number(currentProvider.bayesianRating).toFixed(1)} / 5.0` : 'New Provider'}
               </div>
             </div>
           </div>
@@ -850,36 +892,36 @@ export default function ProviderDashboardPage() {
 
         {/* Real Provider KPIs Summary */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
-          <Card className="p-4 border-slate-200 dark:border-slate-800">
-            <div className="text-[11px] font-semibold text-slate-500">Today&apos;s Bookings</div>
-            <div className="text-xl font-heading font-extrabold text-slate-900 dark:text-white mt-1">
+          <Card className="p-4 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#82978A]">Today&apos;s Bookings</div>
+            <div className="text-xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] mt-1 tabular-nums">
               {analyticsData?.kpis?.todayBookingsCount ?? 0}
             </div>
           </Card>
-          <Card className="p-4 border-slate-200 dark:border-slate-800">
-            <div className="text-[11px] font-semibold text-slate-500">Upcoming</div>
-            <div className="text-xl font-heading font-extrabold text-slate-900 dark:text-white mt-1">
+          <Card className="p-4 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#82978A]">Upcoming</div>
+            <div className="text-xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] mt-1 tabular-nums">
               {analyticsData?.kpis?.upcomingBookingsCount ?? 0}
             </div>
           </Card>
-          <Card className="p-4 border-slate-200 dark:border-slate-800">
-            <div className="text-[11px] font-semibold text-slate-500">Pending Requests</div>
-            <div className="text-xl font-heading font-extrabold text-amber-600 mt-1">
+          <Card className="p-4 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#82978A]">Pending Requests</div>
+            <div className="text-xl font-heading font-extrabold text-[#9A5E08] dark:text-[#E9A23B] mt-1 tabular-nums">
               {analyticsData?.kpis?.pendingBookingsCount ?? 0}
             </div>
           </Card>
-          <Card className="p-4 border-slate-200 dark:border-slate-800">
-            <div className="text-[11px] font-semibold text-slate-500">Total Booking Value</div>
-            <div className="text-xl font-heading font-extrabold text-brand-600 mt-1">
+          <Card className="p-4 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#82978A]">Total Booking Value</div>
+            <div className="text-xl font-heading font-extrabold text-[#17243A] dark:text-[#E9A23B] mt-1 tabular-nums">
               ₹{(analyticsData?.kpis?.totalBookingValue ?? 0).toLocaleString('en-IN')}
             </div>
-            <div className="text-[10px] text-slate-400 mt-0.5">
+            <div className="text-[10px] text-[#64748B] dark:text-[#82978A] mt-0.5 tabular-nums">
               Collected: ₹{(analyticsData?.kpis?.collectedPayments ?? 0).toLocaleString('en-IN')}
             </div>
           </Card>
-          <Card className="p-4 border-slate-200 dark:border-slate-800 col-span-2 sm:col-span-1">
-            <div className="text-[11px] font-semibold text-slate-500">Unread Messages</div>
-            <div className="text-xl font-heading font-extrabold text-slate-900 dark:text-white mt-1">
+          <Card className="p-4 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] col-span-2 sm:col-span-1">
+            <div className="text-[11px] font-semibold text-[#64748B] dark:text-[#82978A]">Unread Messages</div>
+            <div className="text-xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] mt-1 tabular-nums">
               {analyticsData?.kpis?.unreadMessagesCount ?? 0}
             </div>
           </Card>
@@ -906,10 +948,10 @@ export default function ProviderDashboardPage() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">
                   Incoming &amp; Active Bookings
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">
                   Manage appointments assigned to {currentProvider.businessName} (all times in IST)
                 </p>
               </div>
@@ -928,24 +970,24 @@ export default function ProviderDashboardPage() {
             </div>
 
             {loadingBookings ? (
-              <Card className="p-8 text-center">
-                <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                <p className="text-xs text-slate-500">Loading provider bookings...</p>
+              <Card className="p-8 text-center bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">Loading provider bookings...</p>
               </Card>
             ) : bookingsError ? (
-              <Card className="p-8 text-center border-amber-200 dark:border-amber-900/50">
-                <AlertCircle className="w-9 h-9 text-amber-500 mx-auto mb-2" />
-                <p className="text-sm font-bold text-slate-900 dark:text-white">Unable to Load Bookings</p>
-                <p className="text-xs text-slate-500 mt-1 mb-4">{bookingsError}</p>
+              <Card className="p-8 text-center bg-white dark:bg-[#141F30] border-[#E9A23B]/50">
+                <AlertCircle className="w-9 h-9 text-[#E9A23B] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#17243A] dark:text-[#F8F6F1]">Unable to Load Bookings</p>
+                <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1 mb-4">{bookingsError}</p>
                 <Button variant="outline" size="sm" onClick={fetchProviderBookings}>
                   Retry
                 </Button>
               </Card>
             ) : providerBookings.length === 0 ? (
-              <Card className="p-10 text-center">
-                <Calendar className="w-9 h-9 text-slate-400 mx-auto mb-2" />
-                <p className="text-sm font-bold text-slate-800 dark:text-slate-200">No bookings yet</p>
-                <p className="text-xs text-slate-500 mt-1">
+              <Card className="p-10 text-center bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                <Calendar className="w-9 h-9 text-[#82978A] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#17243A] dark:text-[#F8F6F1]">No bookings yet</p>
+                <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1">
                   Customer appointments will appear here once booked.
                 </p>
               </Card>
@@ -955,11 +997,11 @@ export default function ProviderDashboardPage() {
                   const isBusy = actionBookingId === b.id;
                   const isPaid = b.payment?.status === 'completed';
                   return (
-                    <Card key={b.id} className="p-5 border-slate-200 dark:border-slate-800 space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <Card key={b.id} className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] shadow-elevation-1 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono text-xs font-bold text-brand-600">
+                            <span className="font-mono text-xs font-bold text-[#9A5E08] dark:text-[#E9A23B]">
                               #{b.bookingNumber}
                             </span>
                             <Badge
@@ -977,45 +1019,45 @@ export default function ProviderDashboardPage() {
                               {b.status}
                             </Badge>
                           </div>
-                          <h3 className="font-heading font-bold text-base text-slate-900 dark:text-white mt-1">
+                          <h3 className="font-heading font-bold text-base text-[#17243A] dark:text-[#F8F6F1] mt-1">
                             {b.service.title}
                           </h3>
-                          <p className="text-xs text-slate-500">
-                            Customer: <strong className="text-slate-700 dark:text-slate-300">{b.customer?.name || 'Customer'}</strong>
+                          <p className="text-xs text-[#64748B] dark:text-[#82978A]">
+                            Customer: <strong className="text-[#17243A] dark:text-[#F8F6F1]">{b.customer?.name || 'Customer'}</strong>
                             {b.customer?.phone ? ` • ${b.customer.phone}` : ''}
                           </p>
                         </div>
 
                         <div className="text-left sm:text-right shrink-0">
-                          <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                          <div className="text-base font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
                             ₹{Number(b.totalAmount).toLocaleString('en-IN')}
                           </div>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                             {isPaid ? 'Paid Online' : 'Pending / Pay on Service'}
                           </span>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300">
-                        <div className="flex items-center gap-1.5 font-semibold">
-                          <Clock className="w-3.5 h-3.5 text-brand-500 shrink-0" />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#475569] dark:text-[#CBD5E1]">
+                        <div className="flex items-center gap-1.5 font-semibold tabular-nums">
+                          <Clock className="w-3.5 h-3.5 text-[#E9A23B] shrink-0" />
                           <span>
                             {formatIstDate(b.startTs)} &bull; {formatIstTimeRange(b.startTs, b.endTs)}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <MapPin className="w-3.5 h-3.5 text-accent-500 shrink-0" />
+                          <MapPin className="w-3.5 h-3.5 text-[#E9A23B] shrink-0" />
                           <span className="truncate">{b.customerAddress}</span>
                         </div>
                       </div>
 
                       {(b.status === 'cancelled' || b.cancellationReason) && (
-                        <div className="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                        <div className="text-xs text-[#C94C4C] font-medium">
                           {formatCancellationSummary(b)}
                         </div>
                       )}
 
-                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                      <div className="pt-3 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
                           <Link href={`/bookings/${b.id}`}>
                             <Button variant="outline" size="sm" leftIcon={<Eye className="w-3.5 h-3.5" />}>
@@ -1023,7 +1065,7 @@ export default function ProviderDashboardPage() {
                             </Button>
                           </Link>
                           <Link href={`/messages?bookingId=${b.id}`}>
-                            <Button variant="outline" size="sm" leftIcon={<MessageSquare className="w-3.5 h-3.5 text-brand-600" />}>
+                            <Button variant="outline" size="sm" leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}>
                               Message
                             </Button>
                           </Link>
@@ -1032,7 +1074,7 @@ export default function ProviderDashboardPage() {
                         <div className="flex flex-wrap items-center gap-2">
                           {b.status === 'pending' && (
                             <Button
-                              variant="primary"
+                              variant="amber"
                               size="sm"
                               disabled={isBusy}
                               onClick={() => handleBookingTransition(b.id, 'accept')}
@@ -1047,14 +1089,14 @@ export default function ProviderDashboardPage() {
                               size="sm"
                               disabled={isBusy}
                               onClick={() => handleBookingTransition(b.id, 'start')}
-                              leftIcon={<Play className="w-3.5 h-3.5 text-brand-600" />}
+                              leftIcon={<Play className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                             >
                               {isBusy ? 'Updating...' : 'Start Visit'}
                             </Button>
                           )}
                           {['confirmed', 'in_progress'].includes(b.status) && (
                             <Button
-                              variant="primary"
+                              variant="amber"
                               size="sm"
                               disabled={isBusy}
                               onClick={() => handleBookingTransition(b.id, 'complete')}
@@ -1068,7 +1110,7 @@ export default function ProviderDashboardPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                leftIcon={<Calendar className="w-3.5 h-3.5 text-brand-600" />}
+                                leftIcon={<Calendar className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                               >
                                 Reschedule
                               </Button>
@@ -1085,7 +1127,7 @@ export default function ProviderDashboardPage() {
                                 setRejectError(null);
                                 setRejectModalOpen(true);
                               }}
-                              className="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                              className="text-[#C94C4C] hover:bg-[#C94C4C]/10"
                               leftIcon={<XCircle className="w-3.5 h-3.5" />}
                             >
                               Reject / Cancel
@@ -1106,15 +1148,15 @@ export default function ProviderDashboardPage() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">
-                  Service Packages & Pricing
+                <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">
+                  Service Packages &amp; Pricing
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">
                   Configure the services, duration, and prices customers can select
                 </p>
               </div>
               <Button
-                variant="primary"
+                variant="amber"
                 size="sm"
                 onClick={handleOpenAddService}
                 leftIcon={<Plus className="w-4 h-4" />}
@@ -1129,47 +1171,47 @@ export default function ProviderDashboardPage() {
                   key={service.id}
                   className={`p-5 rounded-2xl border transition-all ${
                     service.isActive
-                      ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
-                      : 'border-slate-200/50 dark:border-slate-800/40 bg-slate-100/40 dark:bg-slate-900/30 opacity-70'
+                      ? 'border-[#E6E8EB] dark:border-[#1E2B40] bg-white dark:bg-[#141F30] shadow-elevation-1'
+                      : 'border-[#E6E8EB]/60 dark:border-[#1E2B40]/60 bg-[#F8F6F1] dark:bg-[#0E1624] opacity-75'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base">
+                        <h3 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base">
                           {service.title}
                         </h3>
                         <Badge variant={service.isActive ? 'brand' : 'default'} size="sm">
                           {service.isActive ? 'Active' : 'Hidden'}
                         </Badge>
                       </div>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                      <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1 leading-relaxed">
                         {service.description}
                       </p>
                     </div>
 
-                    <div className="text-right shrink-0">
-                      <div className="text-lg font-extrabold text-brand-600 dark:text-brand-400">
+                    <div className="text-right shrink-0 tabular-nums">
+                      <div className="text-lg font-extrabold text-[#17243A] dark:text-[#E9A23B]">
                         ₹{service.price}
                       </div>
-                      <span className="text-[10px] text-slate-500">{service.durationMinutes} mins</span>
+                      <span className="text-[10px] text-[#64748B] dark:text-[#82978A]">{service.durationMinutes} mins</span>
                     </div>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
+                  <div className="pt-4 mt-4 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-between">
                     <button
                       type="button"
                       onClick={() => handleToggleServiceActive(service.id)}
-                      className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 flex items-center gap-1.5"
+                      className="text-xs font-semibold text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] flex items-center gap-1.5"
                     >
                       {service.isActive ? (
                         <>
-                          <ToggleRight className="w-4 h-4 text-emerald-500" />
+                          <ToggleRight className="w-4 h-4 text-[#25845A]" />
                           <span>Visible to customers</span>
                         </>
                       ) : (
                         <>
-                          <ToggleLeft className="w-4 h-4 text-slate-400" />
+                          <ToggleLeft className="w-4 h-4 text-[#82978A]" />
                           <span>Hidden from booking</span>
                         </>
                       )}
@@ -1188,7 +1230,7 @@ export default function ProviderDashboardPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteService(service.id)}
-                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                        className="text-[#C94C4C] hover:text-[#C94C4C] hover:bg-[#C94C4C]/10"
                         leftIcon={<Trash2 className="w-3.5 h-3.5" />}
                       >
                         Delete
@@ -1205,27 +1247,28 @@ export default function ProviderDashboardPage() {
         {activeTab === 'availability' && (
           <div className="space-y-8">
             {/* Weekly Hours Builder */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 gap-3">
+            <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-6 sm:p-8 shadow-elevation-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] gap-3">
                 <div>
-                  <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">
                     Weekly Recurring Schedule
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#64748B] dark:text-[#82978A]">
                     Defines your standard operating hours. Slots will automatically generate within these bounds.
                   </p>
                 </div>
                 <Button
-                  variant="primary"
+                  variant="amber"
                   size="sm"
                   onClick={handleSaveSchedule}
+                  disabled={isSavingSchedule}
                   leftIcon={<Save className="w-4 h-4" />}
                 >
-                  Save Schedule
+                  {isSavingSchedule ? 'Saving...' : 'Save Schedule'}
                 </Button>
               </div>
 
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80 mt-2">
+              <div className="divide-y divide-[#E6E8EB] dark:divide-[#1E2B40] mt-2">
                 {DAYS.map((day) => {
                   const rule = currentProvider.availabilityRules.find((r) => r.dayOfWeek === day);
                   const isOpen = rule?.isActive ?? false;
@@ -1238,9 +1281,9 @@ export default function ProviderDashboardPage() {
                           id={`toggle-${day}`}
                           checked={isOpen}
                           onChange={() => handleToggleDay(day)}
-                          className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500"
+                          className="w-4 h-4 rounded text-[#17243A] focus:ring-[#E9A23B] accent-[#17243A] dark:accent-[#E9A23B]"
                         />
-                        <label htmlFor={`toggle-${day}`} className="font-bold text-xs sm:text-sm text-slate-800 dark:text-slate-200 cursor-pointer w-28">
+                        <label htmlFor={`toggle-${day}`} className="font-bold text-xs sm:text-sm text-[#17243A] dark:text-[#F8F6F1] cursor-pointer w-28">
                           {day}
                         </label>
                         <Badge variant={isOpen ? 'brand' : 'default'} size="sm">
@@ -1254,18 +1297,18 @@ export default function ProviderDashboardPage() {
                             type="time"
                             value={rule?.startTime || '09:00'}
                             onChange={(e) => handleUpdateTime(day, 'startTime', e.target.value)}
-                            className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-base sm:text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[44px] touch-manipulation"
+                            className="px-2.5 py-1.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-base sm:text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1] min-h-[44px] touch-manipulation tabular-nums"
                           />
-                          <span className="text-xs text-slate-400">to</span>
+                          <span className="text-xs text-[#64748B]">to</span>
                           <input
                             type="time"
                             value={rule?.endTime || '18:00'}
                             onChange={(e) => handleUpdateTime(day, 'endTime', e.target.value)}
-                            className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-base sm:text-xs font-semibold text-slate-800 dark:text-slate-200 min-h-[44px] touch-manipulation"
+                            className="px-2.5 py-1.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-base sm:text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1] min-h-[44px] touch-manipulation tabular-nums"
                           />
                         </div>
                       ) : (
-                        <div className="text-xs text-slate-400 italic pl-7 sm:pl-0">
+                        <div className="text-xs text-[#64748B] dark:text-[#82978A] italic pl-7 sm:pl-0">
                           Day off &bull; No slots will be bookable
                         </div>
                       )}
@@ -1276,14 +1319,14 @@ export default function ProviderDashboardPage() {
             </div>
 
             {/* Date-Specific Exceptions & Leave Panel */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-6 sm:p-8 shadow-elevation-1">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                 <div>
-                  <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">
-                    Holidays & Custom Date Exceptions
+                  <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">
+                    Holidays &amp; Custom Date Exceptions
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Block specific dates (vacation, doctor visit) or set custom holiday timings
+                  <p className="text-xs text-[#64748B] dark:text-[#82978A]">
+                    Block specific dates (vacation, personal leave) or set custom holiday timings
                   </p>
                 </div>
                 <Button
@@ -1298,22 +1341,22 @@ export default function ProviderDashboardPage() {
 
               <div className="mt-4 space-y-3">
                 {exceptions.length === 0 ? (
-                  <p className="text-xs text-slate-400 py-4 text-center">No date exceptions scheduled.</p>
+                  <p className="text-xs text-[#64748B] dark:text-[#82978A] py-4 text-center">No date exceptions scheduled.</p>
                 ) : (
                   exceptions.map((exc) => (
                     <div
                       key={exc.id}
-                      className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs"
+                      className="p-3.5 rounded-2xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-between text-xs"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 flex items-center justify-center font-bold">
+                        <div className="w-8 h-8 rounded-xl bg-[#C94C4C]/10 text-[#C94C4C] flex items-center justify-center font-bold">
                           <Calendar className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-slate-900 dark:text-white">
-                            {exc.date} &bull; <span className="text-rose-600">{exc.reason}</span>
+                          <div className="font-bold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
+                            {exc.date} &bull; <span className="text-[#C94C4C]">{exc.reason}</span>
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                             Entire day blocked from customer bookings
                           </div>
                         </div>
@@ -1323,7 +1366,7 @@ export default function ProviderDashboardPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDeleteException(exc.id)}
-                        className="text-rose-600"
+                        className="text-[#C94C4C] hover:bg-[#C94C4C]/10"
                         leftIcon={<Trash2 className="w-3.5 h-3.5" />}
                       >
                         Remove
@@ -1339,23 +1382,23 @@ export default function ProviderDashboardPage() {
         {/* TAB 3: LIVE SLOT SIMULATOR */}
         {activeTab === 'preview' && (
           <div className="space-y-4">
-            <div className="bg-brand-50/60 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800/60 rounded-2xl p-4 flex items-center gap-3 text-xs">
-              <Sparkles className="w-5 h-5 text-brand-600 shrink-0" />
-              <div>
-                <span className="font-bold text-slate-900 dark:text-white">
+            <div className="bg-[#E9A23B]/15 border border-[#E9A23B]/40 rounded-2xl p-4 flex items-center gap-3 text-xs">
+              <Sparkles className="w-5 h-5 text-[#9A5E08] dark:text-[#E9A23B] shrink-0" />
+              <div className="text-[#17243A] dark:text-[#F8F6F1]">
+                <span className="font-bold">
                   Live Customer Simulator:
                 </span>{' '}
-                This preview runs the exact same availability calculation engine customers see. Try changing your working hours in Tab 2 to verify!
+                This preview runs the exact same availability engine customers see. Try updating your working hours to verify.
               </div>
             </div>
 
             <SlotPicker
               providerId={currentProvider.id}
-              provider={currentProvider}
+              provider={currentProvider as any}
               selectedServiceId={currentProvider.services[0]?.id}
               serviceDurationMinutes={currentProvider.services[0]?.durationMinutes || 60}
               onSelectSlot={(slot, date) => {
-                alert(`Selected slot ${slot.startTime} on ${date}. Engine is working flawlessly!`);
+                triggerToast(`Verified open slot: ${date} at ${slot.startTime} – ${slot.endTime} IST`);
               }}
             />
           </div>
@@ -1363,21 +1406,21 @@ export default function ProviderDashboardPage() {
 
         {/* TAB 4: PROFILE SETTINGS */}
         {activeTab === 'profile' && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm max-w-3xl space-y-6">
+          <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-6 sm:p-8 shadow-elevation-1 max-w-3xl space-y-6">
             <div>
-              <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white mb-1">
+              <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] mb-1">
                 Provider Business Profile
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#64748B] dark:text-[#82978A]">
                 Update your business photo, public listing details, and service radius
               </p>
             </div>
 
             {/* Business Photo Upload Section */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-gradient-to-br from-brand-700 via-brand-900 to-slate-900 flex items-center justify-center shrink-0">
+                  <div className="w-20 h-20 rounded-2xl overflow-hidden border border-[#E6E8EB] dark:border-[#1E2B40] bg-gradient-to-br from-[#17243A] via-[#233B5D] to-[#0E1624] flex items-center justify-center shrink-0">
                     {photoPreviewUrl || (currentProvider as any).avatarUrl ? (
                       <img
                         src={photoPreviewUrl || (currentProvider as any).avatarUrl}
@@ -1385,23 +1428,23 @@ export default function ProviderDashboardPage() {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-2xl font-extrabold text-white/80">
-                        {currentProvider.businessName.charAt(0)}
+                      <span className="text-2xl font-extrabold text-[#F8F6F1]/85">
+                        {currentProvider.businessName.charAt(0).toUpperCase()}
                       </span>
                     )}
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">
+                    <div className="text-xs font-bold text-[#17243A] dark:text-[#F8F6F1]">
                       Business Card &amp; Profile Photo
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 max-w-sm">
+                    <p className="text-[11px] text-[#64748B] dark:text-[#82978A] mt-0.5 max-w-sm">
                       Upload a genuine photo of your shop, team, or equipment (JPEG, PNG, or WebP, max 5 MB). Shown on public search cards and your profile.
                     </p>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors min-h-[44px] sm:min-h-0">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E9A23B] hover:bg-[#D68E28] text-[#17243A] text-xs font-bold transition-colors min-h-[44px] sm:min-h-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>
                       {isUploadingPhoto
@@ -1426,7 +1469,7 @@ export default function ProviderDashboardPage() {
                       size="sm"
                       disabled={isUploadingPhoto}
                       onClick={handleRemoveBusinessPhoto}
-                      className="text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      className="text-[#C94C4C] hover:bg-[#C94C4C]/10"
                     >
                       Remove
                     </Button>
@@ -1435,7 +1478,7 @@ export default function ProviderDashboardPage() {
               </div>
 
               {photoError && (
-                <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+                <div className="p-2.5 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-xs text-[#C94C4C]">
                   {photoError}
                 </div>
               )}
@@ -1450,14 +1493,14 @@ export default function ProviderDashboardPage() {
               />
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  Business Description & Bio
+                <label className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
+                  Business Description &amp; Bio
                 </label>
                 <textarea
                   rows={4}
                   value={currentProvider.bio}
                   onChange={(e) => setCurrentProvider({ ...currentProvider, bio: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-base sm:text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 touch-manipulation"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-base sm:text-xs text-[#17243A] dark:text-[#F8F6F1] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] touch-manipulation"
                 />
               </div>
 
@@ -1469,8 +1512,8 @@ export default function ProviderDashboardPage() {
                   required
                 />
                 <Input
-                  label="PIN Code (Mumbai)"
-                  value={currentProvider.postalCode}
+                  label={`PIN Code (${CITY_CONFIG.name})`}
+                  value={currentProvider.postalCode || ''}
                   onChange={(e) => setCurrentProvider({ ...currentProvider, postalCode: e.target.value })}
                   required
                 />
@@ -1486,9 +1529,9 @@ export default function ProviderDashboardPage() {
                 />
 
                 <div className="space-y-1.5">
-                  <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <div className="flex justify-between text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                     <span>Service Radius</span>
-                    <span className="text-brand-600">{currentProvider.serviceRadiusKm} km</span>
+                    <span className="text-[#9A5E08] dark:text-[#E9A23B] tabular-nums">{currentProvider.serviceRadiusKm} km</span>
                   </div>
                   <input
                     type="range"
@@ -1498,18 +1541,18 @@ export default function ProviderDashboardPage() {
                     onChange={(e) =>
                       setCurrentProvider({ ...currentProvider, serviceRadiusKm: Number(e.target.value) })
                     }
-                    className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-600"
+                    className="w-full h-2 bg-[#E6E8EB] dark:bg-[#1E2B40] rounded-lg appearance-none cursor-pointer accent-[#E9A23B]"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+              <div className="pt-4 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex justify-end">
                 <Button
                   type="submit"
-                  variant="primary"
+                  variant="amber"
                   disabled={isSavingProfile}
                   leftIcon={<Save className="w-4 h-4" />}
-                  className="w-full sm:w-auto min-h-[48px] touch-manipulation"
+                  className="w-full sm:w-auto min-h-[48px] touch-manipulation font-bold"
                 >
                   {isSavingProfile ? 'Saving Profile...' : 'Save Profile Changes'}
                 </Button>
@@ -1522,77 +1565,77 @@ export default function ProviderDashboardPage() {
         {activeTab === 'analytics' && (
           <div className="space-y-6">
             {loadingAnalytics && !analyticsData ? (
-              <Card className="p-10 text-center">
-                <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                <p className="text-xs text-slate-500">Loading real revenue &amp; booking insights...</p>
+              <Card className="p-10 text-center bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">Loading real revenue &amp; booking insights...</p>
               </Card>
             ) : analyticsError && !analyticsData ? (
-              <Card className="p-8 text-center border-amber-200 dark:border-amber-900/50">
-                <AlertCircle className="w-9 h-9 text-amber-500 mx-auto mb-2" />
-                <p className="text-sm font-bold text-slate-900 dark:text-white">Unable to Load Analytics</p>
-                <p className="text-xs text-slate-500 mt-1 mb-4">{analyticsError}</p>
+              <Card className="p-8 text-center bg-white dark:bg-[#141F30] border-[#E9A23B]/50">
+                <AlertCircle className="w-9 h-9 text-[#E9A23B] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#17243A] dark:text-[#F8F6F1]">Unable to Load Analytics</p>
+                <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1 mb-4">{analyticsError}</p>
                 <Button variant="outline" size="sm" onClick={loadAnalytics}>Retry</Button>
               </Card>
             ) : (
               <>
                 {/* Top 4 Real KPI Metrics */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Total Booking Value</span>
-                      <div className="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xl bg-[#E9A23B]/15 text-[#9A5E08] dark:text-[#E9A23B] flex items-center justify-center">
                         <DollarSign className="w-4 h-4" />
                       </div>
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
                       ₹{(analyticsData?.kpis?.totalBookingValue ?? 0).toLocaleString('en-IN')}
                     </div>
-                    <div className="mt-2 text-xs text-slate-500">
+                    <div className="mt-2 text-xs text-[#64748B] dark:text-[#82978A] tabular-nums">
                       Collected Online: ₹{(analyticsData?.kpis?.collectedPayments ?? 0).toLocaleString('en-IN')} &bull; Pending: ₹{(analyticsData?.kpis?.pendingPaymentAmount ?? 0).toLocaleString('en-IN')}
                     </div>
                   </Card>
 
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Completed Visits</span>
-                      <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xl bg-[#25845A]/15 text-[#25845A] flex items-center justify-center">
                         <CheckCircle2 className="w-4 h-4" />
                       </div>
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
                       {analyticsData?.kpis?.completedBookingsCount ?? 0} visits
                     </div>
-                    <div className="mt-2 text-xs text-slate-500">
+                    <div className="mt-2 text-xs text-[#64748B] dark:text-[#82978A] tabular-nums">
                       {analyticsData?.conversion?.fulfillmentRate ?? 0}% fulfillment rate &bull; {analyticsData?.kpis?.cancelledBookingsCount ?? 0} cancelled
                     </div>
                   </Card>
 
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Avg Order Value (AOV)</span>
-                      <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-xl bg-[#17243A]/5 dark:bg-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center">
                         <Award className="w-4 h-4" />
                       </div>
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
                       ₹{(analyticsData?.financials?.averageOrderValue ?? 0).toLocaleString('en-IN')}
                     </div>
-                    <div className="mt-2 text-xs text-slate-500">
+                    <div className="mt-2 text-xs text-[#64748B] dark:text-[#82978A]">
                       Across completed bookings
                     </div>
                   </Card>
 
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Customer Rating</span>
-                      <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 flex items-center justify-center">
-                        <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
+                      <div className="w-8 h-8 rounded-xl bg-[#E9A23B]/15 text-[#E9A23B] flex items-center justify-center">
+                        <Star className="w-4 h-4 fill-[#E9A23B] text-[#E9A23B]" />
                       </div>
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
                       {currentProvider.ratingCount > 0 ? `${Number(currentProvider.ratingAverage).toFixed(1)}★` : 'New'}
                     </div>
-                    <div className="mt-2 text-xs text-slate-500">
+                    <div className="mt-2 text-xs text-[#64748B] dark:text-[#82978A] tabular-nums">
                       {analyticsData?.totalReviewsCount ?? currentProvider.ratingCount ?? 0} verified reviews
                     </div>
                   </Card>
@@ -1600,80 +1643,80 @@ export default function ProviderDashboardPage() {
 
                 {/* Split Grid: Payment Reconciliation vs Service Performance */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Card className="p-6 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                  <Card className="p-6 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] mb-4">
                       <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-brand-600" />
-                        <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white">
+                        <FileText className="w-4 h-4 text-[#E9A23B]" />
+                        <h3 className="font-heading font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
                           Booking Value &amp; Payment Collection
                         </h3>
                       </div>
                       <Badge variant="brand" size="sm">INR (₹)</Badge>
                     </div>
 
-                    <div className="space-y-3 text-xs">
+                    <div className="space-y-3 text-xs tabular-nums">
                       <div className="flex items-center justify-between py-1">
-                        <span className="text-slate-500">Total Active Booking Value:</span>
-                        <span className="font-bold text-slate-900 dark:text-white">
+                        <span className="text-[#64748B] dark:text-[#82978A]">Total Active Booking Value:</span>
+                        <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">
                           ₹{(analyticsData?.kpis?.totalBookingValue ?? 0).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center justify-between py-1">
-                        <span className="text-slate-500">Actual Collected Online Payments:</span>
-                        <span className="font-bold text-emerald-600">
+                        <span className="text-[#64748B] dark:text-[#82978A]">Actual Collected Online Payments:</span>
+                        <span className="font-bold text-[#25845A]">
                           ₹{(analyticsData?.kpis?.collectedPayments ?? 0).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center justify-between py-1">
-                        <span className="text-slate-500">Pending / Pay-on-Service Amount:</span>
-                        <span className="font-bold text-amber-600">
+                        <span className="text-[#64748B] dark:text-[#82978A]">Pending / Pay-on-Service Amount:</span>
+                        <span className="font-bold text-[#9A5E08] dark:text-[#E9A23B]">
                           ₹{(analyticsData?.kpis?.pendingPaymentAmount ?? 0).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center justify-between py-1">
-                        <span className="text-slate-500">Completed Bookings Value:</span>
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                        <span className="text-[#64748B] dark:text-[#82978A]">Completed Bookings Value:</span>
+                        <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                           ₹{(analyticsData?.financials?.completedGmv ?? 0).toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>
                   </Card>
 
-                  <Card className="p-6 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                  <Card className="p-6 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] mb-4">
                       <div className="flex items-center gap-2">
-                        <Percent className="w-4 h-4 text-emerald-600" />
-                        <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white">
+                        <Percent className="w-4 h-4 text-[#25845A]" />
+                        <h3 className="font-heading font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
                           Service Performance &amp; Conversion
                         </h3>
                       </div>
                       <Badge variant="success" size="sm">Live Metrics</Badge>
                     </div>
 
-                    <div className="space-y-3 text-xs">
+                    <div className="space-y-3 text-xs tabular-nums">
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Repeat Customer Rate:</span>
-                        <span className="font-bold text-emerald-600">
+                        <span className="text-[#64748B] dark:text-[#82978A]">Repeat Customer Rate:</span>
+                        <span className="font-bold text-[#25845A]">
                           {analyticsData?.conversion?.repeatCustomerRate ?? 0}%
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Cancellation Rate:</span>
-                        <span className="font-bold text-slate-700 dark:text-slate-300">
+                        <span className="text-[#64748B] dark:text-[#82978A]">Cancellation Rate:</span>
+                        <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">
                           {analyticsData?.conversion?.cancellationRate ?? 0}%
                         </span>
                       </div>
 
-                      <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <div className="font-bold text-slate-800 dark:text-slate-200 mb-2">Top Services</div>
+                      <div className="pt-2 border-t border-[#E6E8EB] dark:border-[#1E2B40]">
+                        <div className="font-bold text-[#17243A] dark:text-[#F8F6F1] mb-2">Top Services</div>
                         {(analyticsData?.servicePerformance || []).length === 0 ? (
-                          <p className="text-slate-400">No service booking activity recorded yet.</p>
+                          <p className="text-[#64748B] dark:text-[#82978A]">No service booking activity recorded yet.</p>
                         ) : (
                           <div className="space-y-2">
                             {analyticsData.servicePerformance.map((srv: any) => (
                               <div key={srv.serviceId} className="flex items-center justify-between">
-                                <span className="text-slate-700 dark:text-slate-300 truncate pr-2">{srv.title}</span>
-                                <span className="font-semibold text-slate-900 dark:text-white shrink-0">
+                                <span className="text-[#475569] dark:text-[#CBD5E1] truncate pr-2">{srv.title}</span>
+                                <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1] shrink-0">
                                   {srv.bookingsCount} bookings &bull; ₹{Number(srv.bookingValue).toLocaleString('en-IN')}
                                 </span>
                               </div>
@@ -1685,41 +1728,41 @@ export default function ProviderDashboardPage() {
                   </Card>
                 </div>
 
-                {/* Split Grid: Mumbai Localities Demand vs Rating Breakdown */}
+                {/* Split Grid: Localities Demand vs Rating Breakdown */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Card className="p-6 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                  <Card className="p-6 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] mb-4">
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-accent-500" />
-                        <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white">
-                          Mumbai Localities Served
+                        <MapPin className="w-4 h-4 text-[#E9A23B]" />
+                        <h3 className="font-heading font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
+                          {CITY_CONFIG.name} Localities Served
                         </h3>
                       </div>
-                      <span className="text-[11px] text-slate-400 font-bold">Share of Bookings</span>
+                      <span className="text-[11px] text-[#64748B] dark:text-[#82978A] font-bold">Share of Bookings</span>
                     </div>
 
                     {(analyticsData?.localityDemand || []).length === 0 ? (
-                      <p className="text-xs text-slate-400 py-4 text-center">
+                      <p className="text-xs text-[#64748B] dark:text-[#82978A] py-4 text-center">
                         No locality booking data recorded yet.
                       </p>
                     ) : (
-                      <div className="space-y-3 text-xs">
+                      <div className="space-y-3 text-xs tabular-nums">
                         {analyticsData.localityDemand.map((loc: any) => (
                           <div key={loc.locality}>
                             <div className="flex items-center justify-between mb-1">
-                              <span className="font-bold text-slate-800 dark:text-slate-200">{loc.locality}</span>
+                              <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">{loc.locality}</span>
                               <div className="text-right">
-                                <span className="font-bold text-slate-900 dark:text-white">
+                                <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">
                                   ₹{Number(loc.revenue || 0).toLocaleString('en-IN')}
                                 </span>
-                                <span className="text-slate-400 text-[10px] ml-1.5">
+                                <span className="text-[#64748B] dark:text-[#82978A] text-[10px] ml-1.5">
                                   ({loc.count} visits &bull; {loc.percentageShare}%)
                                 </span>
                               </div>
                             </div>
-                            <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                            <div className="w-full bg-[#F8F6F1] dark:bg-[#0E1624] h-1.5 rounded-full overflow-hidden">
                               <div
-                                className="bg-brand-600 h-1.5 rounded-full"
+                                className="bg-[#17243A] dark:bg-[#E9A23B] h-1.5 rounded-full"
                                 style={{ width: `${loc.percentageShare}%` }}
                               />
                             </div>
@@ -1729,35 +1772,35 @@ export default function ProviderDashboardPage() {
                     )}
                   </Card>
 
-                  <Card className="p-6 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
+                  <Card className="p-6 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] mb-4">
                       <div className="flex items-center gap-2">
-                        <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                        <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white">
+                        <Star className="w-4 h-4 text-[#E9A23B] fill-[#E9A23B]" />
+                        <h3 className="font-heading font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
                           Rating Distribution
                         </h3>
                       </div>
                       <Badge variant="warning" size="sm">Verified Reviews</Badge>
                     </div>
 
-                    <div className="space-y-2.5 text-xs">
+                    <div className="space-y-2.5 text-xs tabular-nums">
                       {[5, 4, 3, 2, 1].map((star) => {
                         const count = analyticsData?.ratingDistribution?.[star] ?? 0;
                         const total = analyticsData?.totalReviewsCount || 0;
                         const pct = total > 0 ? Math.round((count / total) * 100) : 0;
                         return (
                           <div key={star} className="flex items-center gap-3">
-                            <div className="flex items-center gap-1 w-12 font-bold text-slate-700 dark:text-slate-300">
+                            <div className="flex items-center gap-1 w-12 font-bold text-[#17243A] dark:text-[#F8F6F1]">
                               <span>{star}</span>
-                              <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
+                              <Star className="w-3 h-3 fill-[#E9A23B] text-[#E9A23B]" />
                             </div>
-                            <div className="flex-1 bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                            <div className="flex-1 bg-[#F8F6F1] dark:bg-[#0E1624] h-2 rounded-full overflow-hidden">
                               <div
-                                className="bg-amber-400 h-2 rounded-full"
+                                className="bg-[#E9A23B] h-2 rounded-full"
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
-                            <span className="text-[11px] text-slate-500 w-16 text-right font-mono">
+                            <span className="text-[11px] text-[#64748B] dark:text-[#82978A] w-16 text-right font-mono">
                               {count} ({pct}%)
                             </span>
                           </div>
@@ -1788,15 +1831,15 @@ export default function ProviderDashboardPage() {
           />
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Service Scope & Description
+            <label className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
+              Service Scope &amp; Description
             </label>
             <textarea
               rows={3}
               placeholder="Explain what is included in this visit..."
               value={serviceForm.description}
               onChange={(e) => setServiceForm({ ...serviceForm, description: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-xs text-[#17243A] dark:text-[#F8F6F1] focus:outline-none focus:ring-2 focus:ring-[#E9A23B]"
               required
             />
           </div>
@@ -1810,13 +1853,13 @@ export default function ProviderDashboardPage() {
               required
             />
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                 Duration (Minutes)
               </label>
               <select
                 value={serviceForm.durationMinutes}
                 onChange={(e) => setServiceForm({ ...serviceForm, durationMinutes: Number(e.target.value) })}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-xs text-[#17243A] dark:text-[#F8F6F1] focus:outline-none focus:ring-2 focus:ring-[#E9A23B]"
               >
                 <option value={30}>30 mins</option>
                 <option value={45}>45 mins</option>
@@ -1831,7 +1874,7 @@ export default function ProviderDashboardPage() {
             <Button type="button" variant="ghost" onClick={() => setIsServiceModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="amber" disabled={isSavingService}>
               {editingServiceId ? 'Save Changes' : 'Create Package'}
             </Button>
           </div>
@@ -1855,13 +1898,13 @@ export default function ProviderDashboardPage() {
 
           <Input
             label="Reason for Exception"
-            placeholder="e.g. Festival Leave, Family Wedding, Doctor Appointment"
+            placeholder="e.g. Personal Leave, Medical Appointment"
             value={exceptionForm.reason}
             onChange={(e) => setExceptionForm({ ...exceptionForm, reason: e.target.value })}
             required
           />
 
-          <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-[#E9A23B]/15 border border-[#E9A23B]/40 text-[#9A5E08] dark:text-[#E9A23B] text-xs flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>Customers will not be able to book any slots on this day.</span>
           </div>
@@ -1870,7 +1913,7 @@ export default function ProviderDashboardPage() {
             <Button type="button" variant="ghost" onClick={() => setIsExceptionModalOpen(false)}>
               Cancel
             </Button>
-            <Button type="button" variant="primary" disabled={isSavingException} onClick={handleAddException}>
+            <Button type="button" variant="amber" disabled={isSavingException} onClick={handleAddException}>
               {isSavingException ? 'Saving...' : 'Schedule Day Off'}
             </Button>
           </div>
@@ -1886,9 +1929,9 @@ export default function ProviderDashboardPage() {
         title="Reject / Cancel Booking"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-[#64748B] dark:text-[#82978A]">
             Provide a reason for cancelling booking{' '}
-            <strong className="text-slate-900 dark:text-white">
+            <strong className="text-[#17243A] dark:text-[#F8F6F1]">
               #{rejectTargetBooking?.bookingNumber}
             </strong>
             . The customer will be notified immediately.
@@ -1906,7 +1949,7 @@ export default function ProviderDashboardPage() {
           />
 
           {rejectError && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+            <div className="p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-xs text-[#C94C4C]">
               {rejectError}
             </div>
           )}

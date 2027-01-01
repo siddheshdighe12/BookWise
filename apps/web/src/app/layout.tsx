@@ -5,12 +5,11 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { ToastProvider } from '@/components/ui/toast';
 import { MobileBottomBar } from '@/components/layout/mobile-bottom-bar';
 import { ScrollProgress } from '@/components/animation/scroll-progress';
-import { CursorSpotlight } from '@/components/animation/cursor-spotlight';
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#4F46E5' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B0F17' },
+    { media: '(prefers-color-scheme: light)', color: '#17243A' },
+    { media: '(prefers-color-scheme: dark)', color: '#0D1522' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -135,25 +134,24 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen antialiased bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 selection:bg-brand-500 selection:text-white">
+      <body className="min-h-screen antialiased bg-[#F8F6F1] dark:bg-[#0D1522] text-[#202938] dark:text-[#F8F6F1] selection:bg-[#E9A23B] selection:text-[#17243A]">
         {/* Skip to Content for Screen Readers & Keyboard Users (a11y) */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-xl focus:shadow-xl focus:font-bold focus:outline-none focus:ring-2 focus:ring-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#17243A] focus:text-white focus:rounded-xl focus:shadow-xl focus:font-bold focus:outline-none focus:ring-2 focus:ring-[#E9A23B]"
         >
           Skip to main content
         </a>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <ToastProvider>
             <ScrollProgress />
-            <CursorSpotlight />
             <div id="main-content" className="w-full max-w-full overflow-x-clip pb-20 lg:pb-0">{children}</div>
             <MobileBottomBar />
           </ToastProvider>

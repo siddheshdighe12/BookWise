@@ -354,10 +354,10 @@ export default function BookingsHubPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Logo size="sm" className="shrink-0" />
             <Badge variant="brand" size="sm" className="hidden md:inline-flex shrink-0">
@@ -377,14 +377,14 @@ export default function BookingsHubPage() {
               </Button>
             </Link>
             <Link href="/providers" className="hidden sm:inline-flex">
-              <Button variant="primary" size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />}>
+              <Button variant="amber" size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />}>
                 Book New Service
               </Button>
             </Link>
             <Link
               href="/providers"
               aria-label="Book new service"
-              className="sm:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-sm shrink-0"
+              className="sm:hidden inline-flex items-center justify-center w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 rounded-xl bg-[#E9A23B] hover:bg-[#D68E28] text-[#17243A] shadow-sm shrink-0"
             >
               <Plus className="w-4 h-4" />
             </Link>
@@ -395,7 +395,7 @@ export default function BookingsHubPage() {
       </header>
 
       {/* Main Bookings Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-8 flex-1 w-full">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-10 flex-1 w-full">
         {/* Toast Notification */}
         <AnimatePresence>
           {toastMessage && (
@@ -403,9 +403,9 @@ export default function BookingsHubPage() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 p-3.5 sm:p-4 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xl flex items-center gap-2.5 text-xs font-bold max-w-sm sm:max-w-md"
+              className="fixed top-20 inset-x-4 sm:inset-x-auto sm:right-6 z-50 p-3.5 sm:p-4 rounded-2xl bg-[#17243A] text-[#F8F6F1] dark:bg-[#F8F6F1] dark:text-[#17243A] shadow-elevation-2 flex items-center gap-2.5 text-xs font-bold max-w-sm sm:max-w-md"
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <CheckCircle2 className="w-4 h-4 text-[#25845A]" />
               <span>{toastMessage}</span>
             </motion.div>
           )}
@@ -413,31 +413,31 @@ export default function BookingsHubPage() {
 
         {/* Header Title */}
         <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] tracking-tight">
             My Service Bookings
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#82978A] mt-1">
             Track upcoming doorstep visits, reschedule time slots, or view past service receipts.
           </p>
         </div>
 
         {/* Appointment Reminder Alert Banner */}
         {upcomingReminderBooking && (
-          <div className="mb-6 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/5 dark:from-amber-950/40 dark:via-orange-950/30 dark:to-slate-900 border border-amber-300/60 dark:border-amber-800/60 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="mb-6 p-4 sm:p-5 rounded-3xl bg-[#E9A23B]/10 dark:bg-[#E9A23B]/15 border border-[#E9A23B]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5">
-              <div className="p-2.5 rounded-2xl bg-amber-500 text-white shadow-md shadow-amber-500/20 shrink-0">
+              <div className="p-2.5 rounded-2xl bg-[#E9A23B] text-[#17243A] shadow-sm shrink-0">
                 <Clock className="w-5 h-5 animate-pulse" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h4 className="font-bold text-xs sm:text-sm text-[#17243A] dark:text-[#F8F6F1]">
                     Upcoming Service Appointment Today / Tomorrow
                   </h4>
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded-full border border-amber-300 dark:border-amber-700/60">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[#25845A]/15 text-[#25845A] px-2 py-0.5 rounded-full border border-[#25845A]/30">
                     Confirmed
                   </span>
                 </div>
-                <p className="text-xs text-amber-800/80 dark:text-amber-300/80 mt-0.5">
+                <p className="text-xs text-[#475569] dark:text-[#CBD5E1] mt-0.5">
                   <strong>{upcomingReminderBooking.service.title}</strong> with{' '}
                   {upcomingReminderBooking.provider.businessName} on{' '}
                   {formatDateTime(upcomingReminderBooking.startTs)}.
@@ -445,14 +445,14 @@ export default function BookingsHubPage() {
               </div>
             </div>
             <Button
-              variant="primary"
+              variant="amber"
               size="sm"
               onClick={() => {
                 setSelectedBookingForChat(upcomingReminderBooking);
                 setChatModalOpen(true);
               }}
               leftIcon={<MessageSquare className="w-3.5 h-3.5" />}
-              className="bg-amber-600 hover:bg-amber-700 text-white shrink-0 self-start sm:self-auto font-bold shadow-sm min-h-[44px] touch-manipulation"
+              className="shrink-0 self-start sm:self-auto font-bold min-h-[44px] touch-manipulation"
             >
               Chat with Provider
             </Button>
@@ -476,16 +476,16 @@ export default function BookingsHubPage() {
         {/* Bookings List */}
         {loading ? (
           <div className="text-center py-20">
-            <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <p className="text-xs text-slate-500">Loading your bookings...</p>
+            <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+            <p className="text-xs text-[#64748B] dark:text-[#82978A]">Loading your bookings...</p>
           </div>
         ) : error ? (
-          <div className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/50 rounded-3xl p-10 text-center">
-            <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
-            <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base">
+          <div className="bg-white dark:bg-[#141F30] border border-[#E9A23B]/50 rounded-3xl p-10 text-center">
+            <AlertCircle className="w-10 h-10 text-[#E9A23B] mx-auto mb-3" />
+            <h3 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base">
               Unable to Load Your Bookings
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
+            <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1 max-w-sm mx-auto">
               {error}
             </p>
             <Button
@@ -499,16 +499,16 @@ export default function BookingsHubPage() {
             </Button>
           </div>
         ) : filteredBookings.length === 0 ? (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center">
-            <Calendar className="w-10 h-10 text-slate-400 mx-auto mb-3" />
-            <h3 className="font-heading font-bold text-slate-800 dark:text-slate-200 text-base">
+          <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center shadow-elevation-1">
+            <Calendar className="w-10 h-10 text-[#82978A] mx-auto mb-3" />
+            <h3 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base">
               No bookings found in this view
             </h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-              You don't have any appointments matching this category. Need help with repairs or home services?
+            <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1 max-w-sm mx-auto">
+              You don&apos;t have any appointments matching this category. Need help with repairs or home services?
             </p>
             <Link href="/providers">
-              <Button variant="primary" size="sm" className="mt-4">
+              <Button variant="amber" size="sm" className="mt-4">
                 Explore Available Providers
               </Button>
             </Link>
@@ -518,79 +518,79 @@ export default function BookingsHubPage() {
             {filteredBookings.map((b) => (
               <Card
                 key={b.id}
-                className="p-5 sm:p-6 border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow"
+                className="p-5 sm:p-6 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] shadow-elevation-1 hover:shadow-elevation-2 transition-shadow"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 font-extrabold flex items-center justify-center text-sm shrink-0">
-                      {b.provider.businessName.charAt(0)}
+                    <div className="w-10 h-10 rounded-xl bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] font-extrabold flex items-center justify-center text-sm shrink-0">
+                      {b.provider.businessName.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs font-bold text-[#9A5E08] dark:text-[#E9A23B]">
                           {b.bookingNumber}
                         </span>
                         <Badge variant={getStatusBadgeVariant(b.status) as any} size="sm">
                           {b.status}
                         </Badge>
                       </div>
-                      <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base mt-0.5">
+                      <h3 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base mt-0.5">
                         {b.service.title}
                       </h3>
                     </div>
                   </div>
 
                   <div className="text-left sm:text-right shrink-0">
-                    <div className="text-base font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-base font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
                       ₹{b.totalAmount}
                     </div>
-                    <span className="text-[10px] text-slate-400">Fixed Upfront Rate</span>
+                    <span className="text-[10px] text-[#64748B] dark:text-[#82978A]">Fixed Upfront Rate</span>
                   </div>
                 </div>
 
                 {/* Details Row */}
                 <div className="py-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="space-y-1.5 min-w-0">
-                    <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-semibold">
-                      <Clock className="w-3.5 h-3.5 text-brand-500 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-[#17243A] dark:text-[#F8F6F1] font-semibold tabular-nums">
+                      <Clock className="w-3.5 h-3.5 text-[#E9A23B] shrink-0" />
                       <span>
                         {formatIstDate(b.startTs)} &bull; {formatIstTimeRange(b.startTs, b.endTs)}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-slate-500 min-w-0">
-                      <MapPin className="w-3.5 h-3.5 text-accent-500 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-[#64748B] dark:text-[#82978A] min-w-0">
+                      <MapPin className="w-3.5 h-3.5 text-[#E9A23B] shrink-0" />
                       <span className="truncate">{b.customerAddress}</span>
                     </div>
                   </div>
 
-                  <div className="space-y-1 text-slate-500 sm:text-right">
+                  <div className="space-y-1 text-[#64748B] dark:text-[#82978A] sm:text-right">
                     <div>
-                      Provider: <strong className="text-slate-800 dark:text-slate-200">{b.provider.businessName}</strong>
+                      Provider: <strong className="text-[#17243A] dark:text-[#F8F6F1]">{b.provider.businessName}</strong>
                     </div>
                     {b.notes && (
-                      <div className="italic text-[11px] text-slate-400">
-                        Notes: "{b.notes}"
+                      <div className="italic text-[11px] text-[#64748B] dark:text-[#82978A]">
+                        Notes: &ldquo;{b.notes}&rdquo;
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Actions Row */}
-                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-3 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold">
                     {b.status === 'pending' ? (
-                      <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                      <span className="text-[#9A5E08] dark:text-[#E9A23B] flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5" />
                         <span>Payment Pending &bull; Slot held safely</span>
                       </span>
                     ) : b.status === 'cancelled' ? (
-                      <span className="text-rose-500 flex items-center gap-1">
+                      <span className="text-[#C94C4C] flex items-center gap-1">
                         <XCircle className="w-3.5 h-3.5 shrink-0" />
                         <span>{formatCancellationSummary(b)}</span>
                       </span>
                     ) : (
-                      <span className="text-emerald-600 flex items-center gap-1">
+                      <span className="text-[#25845A] flex items-center gap-1">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         <span>Your appointment time is reserved for you.</span>
                       </span>
@@ -606,7 +606,7 @@ export default function BookingsHubPage() {
                         setSelectedBookingForDetail(b);
                         setDetailModalOpen(true);
                       }}
-                      leftIcon={<Eye className="w-3.5 h-3.5 text-slate-500" />}
+                      leftIcon={<Eye className="w-3.5 h-3.5 text-[#64748B] dark:text-[#82978A]" />}
                       className="min-h-[44px] sm:min-h-0 touch-manipulation"
                     >
                       Details
@@ -615,14 +615,14 @@ export default function BookingsHubPage() {
                     {/* Pay Online Button only when live online payments are enabled */}
                     {ONLINE_PAYMENTS_ENABLED && b.status === 'pending' && (
                       <Button
-                        variant="primary"
+                        variant="amber"
                         size="sm"
                         onClick={() => {
                           setSelectedBookingForPay(b);
                           setPayModalOpen(true);
                         }}
                         leftIcon={<CreditCard className="w-3.5 h-3.5" />}
-                        className="bg-brand-600 hover:bg-brand-700 text-white font-bold min-h-[44px] sm:min-h-0 touch-manipulation"
+                        className="font-bold min-h-[44px] sm:min-h-0 touch-manipulation"
                       >
                         Pay Online (Razorpay / UPI)
                       </Button>
@@ -634,7 +634,7 @@ export default function BookingsHubPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          leftIcon={<FileText className="w-3.5 h-3.5 text-brand-500" />}
+                          leftIcon={<FileText className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                           className="min-h-[44px] sm:min-h-0 touch-manipulation"
                         >
                           {b.payment?.status === 'completed' ? 'Payment Receipt' : 'View Receipt'}
@@ -645,14 +645,14 @@ export default function BookingsHubPage() {
                     {/* Write a Review for Completed Bookings */}
                     {b.status === 'completed' && (
                       <Button
-                        variant="primary"
+                        variant="amber"
                         size="sm"
                         onClick={() => {
                           setSelectedBookingForReview(b);
                           setReviewModalOpen(true);
                         }}
-                        leftIcon={<Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />}
-                        className="bg-amber-600 hover:bg-amber-700 text-white font-bold min-h-[44px] sm:min-h-0 touch-manipulation"
+                        leftIcon={<Star className="w-3.5 h-3.5 fill-[#17243A]" />}
+                        className="font-bold min-h-[44px] sm:min-h-0 touch-manipulation"
                       >
                         Write Review
                       </Button>
@@ -667,7 +667,7 @@ export default function BookingsHubPage() {
                           setSelectedBookingForChat(b);
                           setChatModalOpen(true);
                         }}
-                        leftIcon={<MessageSquare className="w-3.5 h-3.5 text-brand-600" />}
+                        leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                         className="min-h-[44px] sm:min-h-0 touch-manipulation"
                       >
                         Chat
@@ -704,7 +704,7 @@ export default function BookingsHubPage() {
                           setCancelReason('');
                           setCancelModalOpen(true);
                         }}
-                        className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 min-h-[44px] sm:min-h-0 touch-manipulation"
+                        className="text-[#C94C4C] hover:text-[#C94C4C] hover:bg-[#C94C4C]/10 min-h-[44px] sm:min-h-0 touch-manipulation"
                         leftIcon={<XCircle className="w-3.5 h-3.5" />}
                       >
                         Cancel
@@ -718,14 +718,14 @@ export default function BookingsHubPage() {
                         size="sm"
                         onClick={() => handleRequestRefund(b)}
                         disabled={refundingId === b.id}
-                        leftIcon={<RotateCcw className="w-3.5 h-3.5 text-emerald-500" />}
-                        className="text-emerald-700 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                        leftIcon={<RotateCcw className="w-3.5 h-3.5 text-[#25845A]" />}
+                        className="text-[#25845A] border-[#25845A]/30 hover:bg-[#25845A]/10"
                       >
                         {refundingId === b.id ? 'Processing...' : 'Request Refund'}
                       </Button>
                     )}
                     {!ONLINE_PAYMENTS_ENABLED && b.status === 'cancelled' && b.payment?.status === 'completed' && (
-                      <span className="text-[11px] font-medium text-slate-500 px-2 py-1">
+                      <span className="text-[11px] font-medium text-[#64748B] dark:text-[#82978A] px-2 py-1">
                         Online refunds are currently handled via support
                       </span>
                     )}
@@ -745,12 +745,12 @@ export default function BookingsHubPage() {
       >
         {selectedBookingForDetail && (
           <div className="space-y-4 text-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
               <div>
-                <div className="font-bold text-sm text-slate-900 dark:text-white">
+                <div className="font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
                   {selectedBookingForDetail.service.title}
                 </div>
-                <div className="text-slate-500 mt-0.5">
+                <div className="text-[#64748B] dark:text-[#82978A] mt-0.5">
                   {selectedBookingForDetail.provider.businessName} &bull;{' '}
                   {selectedBookingForDetail.service.durationMinutes} mins
                 </div>
@@ -760,38 +760,38 @@ export default function BookingsHubPage() {
               </Badge>
             </div>
 
-            <div className="space-y-2 text-slate-600 dark:text-slate-300">
+            <div className="space-y-2 text-[#475569] dark:text-[#CBD5E1]">
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white">Appointment (IST):</span>{' '}
+                <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Appointment (IST):</span>{' '}
                 {formatIstDate(selectedBookingForDetail.startTs)} &bull;{' '}
                 {formatIstTimeRange(selectedBookingForDetail.startTs, selectedBookingForDetail.endTs)}
               </div>
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white">Service Address:</span>{' '}
+                <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Service Address:</span>{' '}
                 {selectedBookingForDetail.customerAddress}
               </div>
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white">Provider Location:</span>{' '}
+                <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Provider Location:</span>{' '}
                 {selectedBookingForDetail.provider.address}, {selectedBookingForDetail.provider.city}
               </div>
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white">Booking Amount:</span>{' '}
+                <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Booking Amount:</span>{' '}
                 ₹{Number(selectedBookingForDetail.totalAmount).toLocaleString('en-IN')}
               </div>
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white">Payment Status:</span>{' '}
+                <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Payment Status:</span>{' '}
                 {selectedBookingForDetail.payment?.status
                   ? selectedBookingForDetail.payment.status.toUpperCase()
                   : 'Pay on Service / Pending Payment'}
               </div>
               {selectedBookingForDetail.notes && (
                 <div>
-                  <span className="font-semibold text-slate-900 dark:text-white">Notes:</span>{' '}
+                  <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Notes:</span>{' '}
                   {selectedBookingForDetail.notes}
                 </div>
               )}
               {(selectedBookingForDetail.status === 'cancelled' || selectedBookingForDetail.cancellationReason) && (
-                <div className="text-rose-600 dark:text-rose-400 space-y-0.5">
+                <div className="text-[#C94C4C] space-y-0.5">
                   {formatCancellationActorLabel(selectedBookingForDetail.cancelledByRole) && (
                     <div className="font-semibold">
                       {formatCancellationActorLabel(selectedBookingForDetail.cancelledByRole)}
@@ -833,9 +833,9 @@ export default function BookingsHubPage() {
         title="Cancel Appointment"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] leading-relaxed">
             Are you sure you want to cancel booking{' '}
-            <strong className="text-slate-900 dark:text-white">
+            <strong className="text-[#17243A] dark:text-[#F8F6F1]">
               {selectedBookingForCancel?.bookingNumber}
             </strong>? The slot will be returned to the provider&apos;s open availability.
           </p>
@@ -852,7 +852,7 @@ export default function BookingsHubPage() {
           />
 
           {cancelError && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+            <div className="p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-xs text-[#C94C4C]">
               {cancelError}
             </div>
           )}
@@ -887,9 +887,9 @@ export default function BookingsHubPage() {
         title="Reschedule Appointment Slot"
       >
         <div className="space-y-4">
-          <p className="text-xs text-slate-600 dark:text-slate-400">
+          <p className="text-xs text-[#64748B] dark:text-[#82978A]">
             Select a new date and available IST slot for{' '}
-            <strong>{selectedBookingForReschedule?.service.title}</strong> (
+            <strong className="text-[#17243A] dark:text-[#F8F6F1]">{selectedBookingForReschedule?.service.title}</strong> (
             {selectedBookingForReschedule?.service.durationMinutes || 60} mins):
           </p>
 
@@ -906,16 +906,16 @@ export default function BookingsHubPage() {
           />
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label className="block text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
               Available Time Slots (IST)
             </label>
             {slotsLoading ? (
-              <div className="py-5 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-                <div className="w-4 h-4 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+              <div className="py-5 text-center text-xs text-[#64748B] dark:text-[#82978A] flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
                 <span>Checking provider availability...</span>
               </div>
             ) : slotsError ? (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-amber-700 dark:text-amber-300 text-xs flex items-center justify-between gap-2">
+              <div className="p-3 rounded-xl bg-[#E9A23B]/15 border border-[#E9A23B]/40 text-[#9A5E08] dark:text-[#E9A23B] text-xs flex items-center justify-between gap-2">
                 <span>{slotsError}</span>
                 <button
                   type="button"
@@ -926,7 +926,7 @@ export default function BookingsHubPage() {
                 </button>
               </div>
             ) : availableSlots.length === 0 ? (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-center">
+              <div className="p-3 rounded-xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] text-xs text-[#64748B] dark:text-[#82978A] text-center">
                 {slotsEmptyReason
                   ? `${slotsEmptyReason}. Please select another date.`
                   : 'No open slots available on this date. Please select another date.'}
@@ -943,10 +943,10 @@ export default function BookingsHubPage() {
                         setSelectedRescheduleSlot(slot);
                         setRescheduleError(null);
                       }}
-                      className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all min-h-[44px] ${
+                      className={`px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all min-h-[44px] tabular-nums ${
                         isSelected
-                          ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
-                          : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400'
+                          ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] border-[#17243A] dark:border-[#E9A23B] shadow-sm'
+                          : 'bg-white dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] border-[#E6E8EB] dark:border-[#1E2B40] hover:border-[#17243A] dark:hover:border-[#E9A23B]'
                       }`}
                     >
                       {formatIstTimeRange(slot.startIso, slot.endIso)}
@@ -965,13 +965,13 @@ export default function BookingsHubPage() {
           />
 
           {rescheduleError && (
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs text-rose-700 dark:text-rose-300">
+            <div className="p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-xs text-[#C94C4C]">
               {rescheduleError}
             </div>
           )}
 
-          <div className="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 text-xs flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 shrink-0" />
+          <div className="p-3 rounded-xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#17243A] dark:text-[#F8F6F1] text-xs flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#25845A] shrink-0" />
             <span>Only currently open times from your provider&apos;s schedule are shown.</span>
           </div>
 
@@ -985,7 +985,7 @@ export default function BookingsHubPage() {
               Keep Current Time
             </Button>
             <Button
-              variant="primary"
+              variant="amber"
               disabled={rescheduling || !selectedRescheduleSlot}
               onClick={handleRescheduleBooking}
               className="min-h-[44px] touch-manipulation"

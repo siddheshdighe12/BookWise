@@ -43,6 +43,7 @@ import { Navbar } from '@/components/layout/navbar';
 import { MobileFilterDrawer, ProviderSortOption } from '@/components/search/mobile-filter-drawer';
 import { ApiClient } from '@/lib/api';
 import {
+  CITY_CONFIG,
   MUMBAI_AREAS,
   DEFAULT_MUMBAI_CENTER,
   Locality,
@@ -87,27 +88,18 @@ interface ProviderItem {
   distanceKm?: number;
 }
 
-const ALL_MUMBAI_LOCALITY: Locality = {
-  name: 'All Mumbai',
-  slug: 'all-mumbai',
+const ALL_CITY_LOCALITY: Locality = {
+  name: `All ${CITY_CONFIG.name}`,
+  slug: `all-${CITY_CONFIG.name.toLowerCase().replace(/\s+/g, '-')}`,
   zone: 'Citywide',
-  lat: DEFAULT_MUMBAI_CENTER.lat,
-  lng: DEFAULT_MUMBAI_CENTER.lng,
-  pin: '400001',
+  lat: CITY_CONFIG.center.lat,
+  lng: CITY_CONFIG.center.lng,
+  pin: CITY_CONFIG.areas[0]?.pin || '400001',
 };
 
-const POPULAR_MUMBAI_LOCALITIES = [
-  'All Mumbai',
-  'Andheri',
-  'Bandra',
-  'Juhu',
-  'Powai',
-  'Goregaon',
-  'Malad',
-  'Kandivali',
-  'Borivali',
-  'Dadar',
-  'Worli',
+const POPULAR_CITY_LOCALITIES = [
+  ALL_CITY_LOCALITY.name,
+  ...CITY_CONFIG.areas.slice(0, 10).map((a) => a.name),
 ];
 
 // Dynamically import ProviderMap with SSR disabled to prevent Leaflet window reference errors
@@ -116,9 +108,9 @@ const ProviderMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[550px] w-full rounded-3xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-2 text-xs font-semibold text-slate-500">
-          <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      <div className="h-[550px] w-full rounded-2xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#233B5D] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-2 text-xs font-semibold text-[#566173] dark:text-[#A9B4C6]">
+          <div className="w-8 h-8 border-3 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
           <span>Loading Interactive Map...</span>
         </div>
       </div>
@@ -164,14 +156,14 @@ function ProvidersListContent() {
     setMaxPrice(2000);
     setSearchQuery('');
     setDebouncedSearchQuery('');
-    setCurrentLocality(ALL_MUMBAI_LOCALITY);
-    setUserCoords(DEFAULT_MUMBAI_CENTER);
+    setCurrentLocality(ALL_CITY_LOCALITY);
+    setUserCoords(CITY_CONFIG.center);
     setPage(1);
   };
 
-  // User search origin location (Default All Mumbai so all verified providers load)
-  const [currentLocality, setCurrentLocality] = React.useState<Locality>(ALL_MUMBAI_LOCALITY);
-  const [userCoords, setUserCoords] = React.useState<{ lat: number; lng: number }>(DEFAULT_MUMBAI_CENTER);
+  // User search origin location (Default citywide so all verified providers load)
+  const [currentLocality, setCurrentLocality] = React.useState<Locality>(ALL_CITY_LOCALITY);
+  const [userCoords, setUserCoords] = React.useState<{ lat: number; lng: number }>(CITY_CONFIG.center);
 
   // Debounce search query
   React.useEffect(() => {
@@ -207,8 +199,8 @@ function ProvidersListContent() {
     if (cat) setSelectedCategory(cat);
 
     const locName = searchParams.get('locality');
-    if (locName && locName !== 'All Mumbai') {
-      const match = MUMBAI_AREAS.find(
+    if (locName && !locName.startsWith('All ')) {
+      const match = CITY_CONFIG.areas.find(
         (l) => l.name.toLowerCase() === locName.toLowerCase() || l.slug === locName.toLowerCase()
       );
       if (match) {
@@ -218,9 +210,9 @@ function ProvidersListContent() {
         setCurrentLocality({
           name: locName,
           slug: locName.toLowerCase().replace(/\s+/g, '-'),
-          zone: 'Mumbai',
-          lat: DEFAULT_MUMBAI_CENTER.lat,
-          lng: DEFAULT_MUMBAI_CENTER.lng,
+          zone: CITY_CONFIG.name,
+          lat: CITY_CONFIG.center.lat,
+          lng: CITY_CONFIG.center.lng,
           pin: '',
         });
       }
@@ -301,7 +293,7 @@ function ProvidersListContent() {
           queryParams.set('lat', String(userCoords.lat));
           queryParams.set('lng', String(userCoords.lng));
           queryParams.set('radiusKm', String(radiusKm));
-        } else if (currentLocality.name !== 'All Mumbai') {
+        } else if (!currentLocality.name.startsWith('All ')) {
           queryParams.set('locality', currentLocality.name.replace(/\s+(West|East)$/i, ''));
         }
 
@@ -313,7 +305,7 @@ function ProvidersListContent() {
         // Sync URL search parameters cleanly
         const urlParams = new URLSearchParams();
         if (selectedCategory !== 'all') urlParams.set('category', selectedCategory);
-        if (currentLocality.name !== 'All Mumbai') urlParams.set('locality', currentLocality.name);
+        if (!currentLocality.name.startsWith('All ')) urlParams.set('locality', currentLocality.name);
         if (debouncedSearchQuery) urlParams.set('q', debouncedSearchQuery);
         if (sortBy !== 'best_match') urlParams.set('sort', sortBy);
         if (page > 1) urlParams.set('page', String(page));
@@ -403,23 +395,16 @@ function ProvidersListContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0D1522] flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
       <Navbar
         currentLocality={currentLocality.name}
         onSelectLocality={(locName) => {
-          if (locName === 'All Mumbai') {
-            setCurrentLocality({
-              name: 'All Mumbai',
-              slug: 'all-mumbai',
-              zone: 'Citywide',
-              lat: DEFAULT_MUMBAI_CENTER.lat,
-              lng: DEFAULT_MUMBAI_CENTER.lng,
-              pin: '400001',
-            });
-            setUserCoords(DEFAULT_MUMBAI_CENTER);
+          if (locName.startsWith('All ')) {
+            setCurrentLocality(ALL_CITY_LOCALITY);
+            setUserCoords(CITY_CONFIG.center);
           } else {
-            const match = MUMBAI_AREAS.find((l) => l.name === locName);
+            const match = CITY_CONFIG.areas.find((l) => l.name === locName);
             if (match) {
               setCurrentLocality(match);
               setUserCoords({ lat: match.lat, lng: match.lng });
@@ -429,27 +414,46 @@ function ProvidersListContent() {
       />
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full overflow-x-clip">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full overflow-x-clip">
+        {/* Editorial Directory Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <Badge variant="sage" size="sm" className="mb-2">
+              {CITY_CONFIG.name} Service Directory
+            </Badge>
+            <h1 className="font-heading font-extrabold text-2xl sm:text-4xl tracking-tight text-[#17243A] dark:text-white">
+              Verified professionals in {currentLocality.name.startsWith('All ') ? CITY_CONFIG.name : currentLocality.name}
+            </h1>
+            <p className="text-sm text-[#566173] dark:text-[#A9B4C6] mt-1">
+              Filter by trade, locality, radius, or hourly rate and pick an open IST slot directly.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#233B5D] text-xs font-semibold text-[#17243A] dark:text-white shrink-0 self-start sm:self-auto">
+            <span className="w-2 h-2 rounded-full bg-[#25845A]" />
+            <span>Admin-Reviewed Providers Only</span>
+          </div>
+        </div>
+
         {/* Search & Spatial Filters Bar */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 shadow-sm mb-6 space-y-3 sm:space-y-4">
+        <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#233B5D] rounded-2xl p-3.5 sm:p-5 shadow-elevation-1 mb-6 space-y-3 sm:space-y-4">
           <div className="flex flex-col lg:flex-row gap-2.5 sm:gap-3">
             {/* Search Input Row with Mobile Filters Trigger */}
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3.5 top-3 w-4 h-4 text-[#687385]" />
                 <input
                   type="text"
                   placeholder="Search specialty, plumber, electrician..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-base md:text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#233B5D] bg-[#F8F6F1] dark:bg-[#0D1522] text-base md:text-sm text-[#202938] dark:text-white placeholder-[#687385] focus:outline-none focus:ring-2 focus:ring-[#233B5D]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search query"
-                    className="absolute right-2.5 top-2.5 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    className="absolute right-2.5 top-2.5 w-6 h-6 rounded-full flex items-center justify-center text-[#687385] hover:text-[#17243A] dark:hover:text-white"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -463,7 +467,7 @@ function ProvidersListContent() {
                 onClick={handleDetectLocation}
                 disabled={isDetectingLocation}
                 className="rounded-xl shrink-0 min-h-[44px] md:min-h-0"
-                leftIcon={<LocateFixed className={`w-3.5 h-3.5 text-brand-600 ${isDetectingLocation ? 'animate-spin' : ''}`} />}
+                leftIcon={<LocateFixed className={`w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B] ${isDetectingLocation ? 'animate-spin' : ''}`} />}
               >
                 <span className="hidden sm:inline">Nearby</span>
               </Button>
@@ -472,12 +476,12 @@ function ProvidersListContent() {
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(true)}
-                className="lg:hidden relative min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 shrink-0 active:scale-95 transition-all"
+                className="lg:hidden relative min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E6E8EB] dark:border-[#233B5D] bg-[#F8F6F1] dark:bg-[#0D1522] text-xs font-bold text-[#17243A] dark:text-white flex items-center gap-1.5 shrink-0 active:scale-95 transition-all"
               >
-                <SlidersHorizontal className="w-4 h-4 text-brand-600" />
+                <SlidersHorizontal className="w-4 h-4 text-[#17243A] dark:text-[#E9A23B]" />
                 <span>Filters</span>
                 {activeFiltersCount > 0 && (
-                  <span className="w-5 h-5 rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-[#E9A23B] text-[#17243A] text-[10px] font-extrabold flex items-center justify-center">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -486,45 +490,45 @@ function ProvidersListContent() {
 
             {/* Desktop Controls (Locality, Radius, Sort, View Mode Toggle) */}
             <div className="hidden lg:flex items-center gap-2.5 flex-wrap">
-              {/* Mumbai Locality Selector */}
+              {/* Locality Selector */}
               <select
-                aria-label="Filter by Mumbai locality"
+                aria-label={`Filter by ${CITY_CONFIG.name} locality`}
                 value={currentLocality.name}
                 onChange={(e) => {
                   const val = e.target.value;
                   setPage(1);
-                  if (val === 'All Mumbai') {
-                    setCurrentLocality(ALL_MUMBAI_LOCALITY);
-                    setUserCoords(DEFAULT_MUMBAI_CENTER);
+                  if (val.startsWith('All ')) {
+                    setCurrentLocality(ALL_CITY_LOCALITY);
+                    setUserCoords(CITY_CONFIG.center);
                   } else {
-                    const match = MUMBAI_AREAS.find(
+                    const match = CITY_CONFIG.areas.find(
                       (l) => l.name.toLowerCase() === val.toLowerCase() || l.name.toLowerCase().startsWith(val.toLowerCase())
                     );
                     setCurrentLocality(
                       match || {
                         name: val,
                         slug: val.toLowerCase().replace(/\s+/g, '-'),
-                        zone: 'Mumbai',
-                        lat: DEFAULT_MUMBAI_CENTER.lat,
-                        lng: DEFAULT_MUMBAI_CENTER.lng,
+                        zone: CITY_CONFIG.name,
+                        lat: CITY_CONFIG.center.lat,
+                        lng: CITY_CONFIG.center.lng,
                         pin: '',
                       }
                     );
                     if (match) setUserCoords({ lat: match.lat, lng: match.lng });
                   }
                 }}
-                className="px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="px-3 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#233B5D] bg-[#F8F6F1] dark:bg-[#0D1522] text-xs font-bold text-[#202938] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#233B5D]"
               >
-                {POPULAR_MUMBAI_LOCALITIES.map((area) => (
+                {POPULAR_CITY_LOCALITIES.map((area) => (
                   <option key={area} value={area}>
-                    {area === 'All Mumbai' ? 'All Mumbai' : area}
+                    {area}
                   </option>
                 ))}
               </select>
 
               {/* Radius Selector Pills */}
-              <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-950/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span className="text-[11px] font-bold text-slate-400 pl-2 pr-1">Radius:</span>
+              <div className="flex items-center gap-1 bg-[#F8F6F1] dark:bg-[#0D1522] p-1 rounded-xl border border-[#E6E8EB] dark:border-[#233B5D]">
+                <span className="text-[11px] font-bold text-[#687385] pl-2 pr-1">Radius:</span>
                 {[5, 10, 15, 25].map((km) => (
                   <button
                     key={km}
@@ -535,8 +539,8 @@ function ProvidersListContent() {
                     }}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                       radiusKm === km
-                        ? 'bg-brand-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                        ? 'bg-[#17243A] dark:bg-[#E9A23B] text-white dark:text-[#17243A] shadow-xs'
+                        : 'text-[#566173] dark:text-[#A9B4C6] hover:text-[#17243A] dark:hover:text-white'
                     }`}
                   >
                     {km}km
@@ -553,7 +557,7 @@ function ProvidersListContent() {
                     setSortBy(e.target.value as ProviderSortOption);
                     setPage(1);
                   }}
-                  className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-xs font-bold text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#233B5D] bg-[#F8F6F1] dark:bg-[#0D1522] text-xs font-bold text-[#202938] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#233B5D]"
                 >
                   <option value="best_match">Best Match (Verified)</option>
                   <option value="top_rated">Highest Rated</option>
@@ -566,14 +570,14 @@ function ProvidersListContent() {
               </div>
 
               {/* View Mode Toggle Button */}
-              <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 self-start sm:self-auto">
+              <div className="flex items-center p-1 rounded-xl bg-[#F8F6F1] dark:bg-[#0D1522] border border-[#E6E8EB] dark:border-[#233B5D] self-start sm:self-auto">
                 <button
                   type="button"
                   onClick={() => setViewMode('split')}
                   className={`p-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
                     viewMode === 'split'
-                      ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-white dark:text-[#17243A] shadow-xs'
+                      : 'text-[#566173] hover:text-[#17243A] dark:text-[#A9B4C6] dark:hover:text-white'
                   }`}
                   title="Split Map + List View"
                 >
@@ -585,8 +589,8 @@ function ProvidersListContent() {
                   onClick={() => setViewMode('grid')}
                   className={`p-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-all ${
                     viewMode === 'grid'
-                      ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-white dark:text-[#17243A] shadow-xs'
+                      : 'text-[#566173] hover:text-[#17243A] dark:text-[#A9B4C6] dark:hover:text-white'
                   }`}
                   title="Full Grid View"
                 >
@@ -607,8 +611,8 @@ function ProvidersListContent() {
               }}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all ${
                 selectedCategory === 'all'
-                  ? 'bg-brand-600 text-white shadow-sm'
-                  : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-brand-400'
+                  ? 'bg-[#17243A] dark:bg-[#E9A23B] text-white dark:text-[#17243A] shadow-xs'
+                  : 'bg-[#F8F6F1] dark:bg-[#0D1522] text-[#566173] dark:text-[#A9B4C6] border border-[#E6E8EB] dark:border-[#233B5D] hover:border-[#233B5D]'
               }`}
             >
               All Categories
@@ -626,8 +630,8 @@ function ProvidersListContent() {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-all ${
                     isSelected
-                      ? 'bg-brand-600 text-white shadow-sm'
-                      : 'bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-brand-400'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-white dark:text-[#17243A] shadow-xs'
+                      : 'bg-[#F8F6F1] dark:bg-[#0D1522] text-[#566173] dark:text-[#A9B4C6] border border-[#E6E8EB] dark:border-[#233B5D] hover:border-[#233B5D]'
                   }`}
                 >
                   {getCategoryIcon(cat.slug)}
@@ -742,32 +746,32 @@ function ProvidersListContent() {
                     <motion.div
                       key={p.id}
                       onMouseEnter={() => setSelectedProviderId(p.id)}
-                      className={`w-full max-w-full box-border overflow-hidden p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer lg:hover:-translate-y-0.5 hover:shadow-md ${
+                      className={`w-full max-w-full box-border overflow-hidden p-4 rounded-2xl border transition-all cursor-pointer lg:hover:-translate-y-0.5 hover:shadow-elevation-2 ${
                         isSelected
-                          ? 'border-brand-600 bg-brand-50/30 dark:bg-brand-950/20 ring-2 ring-brand-400/40 shadow-md'
-                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700'
+                          ? 'border-[#17243A] dark:border-[#E9A23B] bg-[#F8F6F1] dark:bg-[#17243A] ring-2 ring-[#E9A23B]/40 shadow-elevation-2'
+                          : 'border-[#E6E8EB] dark:border-[#233B5D] bg-white dark:bg-[#141F30] hover:border-[#233B5D]/40'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2.5 sm:gap-3 mb-2 min-w-0 w-full">
                         <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-sm">
+                          <div className="w-10 h-10 rounded-xl bg-[#17243A] dark:bg-[#233B5D] text-white font-extrabold flex items-center justify-center text-base shrink-0 shadow-xs">
                             {(p.businessName || 'P').charAt(0).toUpperCase()}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <h3 className="font-heading font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2 sm:line-clamp-1 break-words [overflow-wrap:anywhere] min-w-0">
+                              <h3 className="font-heading font-bold text-[#17243A] dark:text-white text-sm sm:text-base leading-snug line-clamp-2 sm:line-clamp-1 break-words [overflow-wrap:anywhere] min-w-0">
                                 {p.businessName || 'Service Provider'}
                               </h3>
-                              {p.isVerified && <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                              {p.isVerified && <ShieldCheck className="w-4 h-4 text-[#25845A] shrink-0" />}
                             </div>
-                            <span className="text-[11px] text-slate-500 flex items-start gap-1 min-w-0 mt-0.5">
-                              <MapPin className="w-3 h-3 text-accent-500 shrink-0 mt-0.5" />
+                            <span className="text-[11px] text-[#566173] dark:text-[#A9B4C6] flex items-start gap-1 min-w-0 mt-0.5">
+                              <MapPin className="w-3 h-3 text-[#82978A] shrink-0 mt-0.5" />
                               <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
-                                {p.address || p.city || 'Mumbai'}
+                                {p.address || p.city || CITY_CONFIG.name}
                                 {p.distanceKm !== undefined &&
                                   p.distanceKm !== null &&
                                   Number.isFinite(Number(p.distanceKm)) && (
-                                    <strong className="text-brand-600 ml-1 whitespace-nowrap">
+                                    <strong className="text-[#17243A] dark:text-[#E9A23B] ml-1 whitespace-nowrap">
                                       ({Number(p.distanceKm).toFixed(1)} km away)
                                     </strong>
                                   )}
@@ -777,27 +781,27 @@ function ProvidersListContent() {
                         </div>
 
                         <div className="text-right shrink-0 pl-1">
-                          <div className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white whitespace-nowrap">
+                          <div className="text-sm sm:text-base font-extrabold text-[#17243A] dark:text-white whitespace-nowrap">
                             ₹{p.hourlyRate}
                           </div>
-                          <span className="block text-[10px] text-slate-400 whitespace-nowrap">starting</span>
+                          <span className="block text-[10px] text-[#687385] whitespace-nowrap">starting</span>
                         </div>
                       </div>
 
-                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mb-3 break-words [overflow-wrap:anywhere]">
+                      <p className="text-xs text-[#566173] dark:text-[#A9B4C6] line-clamp-2 mb-3 break-words [overflow-wrap:anywhere]">
                         {p.bio}
                       </p>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 text-xs min-w-0">
-                        <div className="flex items-center gap-1 font-bold text-amber-500 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded-lg shrink-0">
-                          <Star className="w-3.5 h-3.5 fill-amber-500" />
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-[#E6E8EB] dark:border-[#233B5D] text-xs min-w-0">
+                        <div className="flex items-center gap-1 font-bold text-[#8A5A10] dark:text-[#E9A23B] bg-[#FDF6EA] dark:bg-[#E9A23B]/15 px-2.5 py-0.5 rounded-lg shrink-0">
+                          <Star className="w-3.5 h-3.5 fill-[#E9A23B] text-[#E9A23B]" />
                           {p.ratingCount > 0 ? (
                             <>
                               <span>{Number(p.ratingAverage).toFixed(1)}</span>
-                              <span className="text-[10px] text-slate-400 font-normal">({p.ratingCount})</span>
+                              <span className="text-[10px] text-[#687385] font-normal">({p.ratingCount})</span>
                             </>
                           ) : (
-                            <span className="text-[10px] text-slate-500 font-semibold">New</span>
+                            <span className="text-[10px] text-[#566173] dark:text-[#A9B4C6] font-semibold">New</span>
                           )}
                         </div>
 
@@ -975,16 +979,16 @@ function ProvidersListContent() {
             type="button"
             onClick={() => setMobileView(mobileView === 'list' ? 'map' : 'list')}
             aria-label={`Switch to ${mobileView === 'list' ? 'map' : 'list'} view`}
-            className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[45] px-5 py-2.5 rounded-full bg-slate-900/95 dark:bg-brand-600 text-white shadow-elevation-3 backdrop-blur-md border border-white/20 font-extrabold text-xs flex items-center gap-2 active:scale-95 transition-all touch-manipulation"
+            className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-[45] px-5 py-2.5 rounded-full bg-[#17243A] dark:bg-[#E9A23B] text-white dark:text-[#17243A] shadow-elevation-3 border border-white/15 font-extrabold text-xs flex items-center gap-2 active:scale-95 transition-all touch-manipulation"
           >
             {mobileView === 'list' ? (
               <>
-                <MapIcon className="w-4 h-4 text-amber-400" />
+                <MapIcon className="w-4 h-4 text-[#E9A23B] dark:text-[#17243A]" />
                 <span>Map View</span>
               </>
             ) : (
               <>
-                <Grid className="w-4 h-4 text-amber-400" />
+                <Grid className="w-4 h-4 text-[#E9A23B] dark:text-[#17243A]" />
                 <span>List View</span>
               </>
             )}

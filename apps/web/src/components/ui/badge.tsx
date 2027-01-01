@@ -10,7 +10,9 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
     | 'outline'
     | 'brand'
     | 'accent'
-    | 'glass';
+    | 'glass'
+    | 'navy'
+    | 'sage';
   size?: 'sm' | 'md';
   dot?: boolean;
   pulseDot?: boolean;
@@ -27,37 +29,43 @@ export function Badge({
 }: BadgeProps) {
   const variants = {
     default:
-      'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700',
+      'bg-[#F8F6F1] dark:bg-[#17243A] text-[#566173] dark:text-[#A9B4C6] border-[#E6E8EB] dark:border-[#233B5D]',
     brand:
-      'bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border-brand-200 dark:border-brand-800',
+      'bg-[#17243A]/5 dark:bg-[#233B5D]/40 text-[#17243A] dark:text-[#F8F6F1] border-[#E6E8EB] dark:border-[#233B5D]',
+    navy:
+      'bg-[#17243A] text-white border-[#233B5D]',
+    sage:
+      'bg-[#EEF2EF] dark:bg-[#82978A]/15 text-[#42554A] dark:text-[#B4C7BC] border-[#D3DDD6] dark:border-[#82978A]/30',
     accent:
-      'bg-accent-50 dark:bg-accent-950/60 text-accent-700 dark:text-accent-300 border-accent-200 dark:border-accent-800',
+      'bg-[#FDF6EA] dark:bg-[#E9A23B]/15 text-[#8A5A10] dark:text-[#E9A23B] border-[#FAE8C8] dark:border-[#E9A23B]/30',
     success:
-      'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800',
+      'bg-[#ECF6F1] dark:bg-[#25845A]/15 text-[#25845A] dark:text-[#6EE7B7] border-[#C6E6D5] dark:border-[#25845A]/30',
     warning:
-      'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800',
+      'bg-[#FDF6EA] dark:bg-[#E9A23B]/15 text-[#8A5A10] dark:text-[#FCD34D] border-[#FAE8C8] dark:border-[#E9A23B]/30',
     destructive:
-      'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800',
+      'bg-[#FDF2F2] dark:bg-[#C94C4C]/15 text-[#C94C4C] dark:text-[#FCA5A5] border-[#F5CECE] dark:border-[#C94C4C]/30',
     outline:
-      'bg-transparent text-slate-600 dark:text-slate-400 border-slate-300 dark:border-slate-700',
+      'bg-transparent text-[#566173] dark:text-[#A9B4C6] border-[#E6E8EB] dark:border-[#233B5D]',
     glass:
-      'glass-panel text-slate-700 dark:text-slate-200 border-slate-200/80 dark:border-white/10 shadow-xs',
+      'bg-white/95 dark:bg-[#141F30]/95 text-[#202938] dark:text-[#F8F6F1] border-[#E6E8EB] dark:border-[#233B5D]',
   };
 
   const sizes = {
-    sm: 'px-2 py-0.5 text-[10px] font-bold',
-    md: 'px-2.5 py-1 text-xs font-bold',
+    sm: 'px-2.5 py-0.5 text-[11px] font-semibold',
+    md: 'px-3 py-1 text-xs font-semibold',
   };
 
   const dotColors = {
-    default: 'bg-slate-400',
-    brand: 'bg-brand-500',
-    accent: 'bg-accent-500',
-    success: 'bg-emerald-500',
-    warning: 'bg-amber-500',
-    destructive: 'bg-rose-500',
-    outline: 'bg-slate-400',
-    glass: 'bg-brand-400',
+    default: 'bg-[#687385]',
+    brand: 'bg-[#233B5D]',
+    navy: 'bg-[#E9A23B]',
+    sage: 'bg-[#82978A]',
+    accent: 'bg-[#E9A23B]',
+    success: 'bg-[#25845A]',
+    warning: 'bg-[#E9A23B]',
+    destructive: 'bg-[#C94C4C]',
+    outline: 'bg-[#687385]',
+    glass: 'bg-[#233B5D]',
   };
 
   return (

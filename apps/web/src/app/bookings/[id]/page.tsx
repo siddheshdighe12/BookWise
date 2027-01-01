@@ -190,14 +190,14 @@ function BookingDetailContent() {
       : booking?.provider?.businessName || 'Provider';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between overflow-x-clip">
       <Navbar />
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full">
         <div className="mb-5 flex items-center justify-between gap-3">
           <Link
             href={backHref}
-            className="touch-target-min min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            className="touch-target-min min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-[#64748B] dark:text-[#82978A] hover:text-[#17243A] dark:hover:text-[#F8F6F1]"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>{backLabel}</span>
@@ -205,25 +205,25 @@ function BookingDetailContent() {
 
           <Link
             href="/messages"
-            className="text-xs font-semibold text-brand-600 hover:underline"
+            className="text-xs font-semibold text-[#17243A] dark:text-[#E9A23B] hover:underline"
           >
             Messages Hub
           </Link>
         </div>
 
         {isAuthLoading || loading ? (
-          <Card className="p-10 text-center">
-            <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-semibold text-slate-500">Loading booking details...</p>
+          <Card className="p-10 text-center bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-xs font-semibold text-[#64748B] dark:text-[#82978A]">Loading booking details...</p>
           </Card>
         ) : errorState || !booking ? (
-          <Card className="p-8 sm:p-10 text-center border-slate-200 dark:border-slate-800">
+          <Card className="p-8 sm:p-10 text-center bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
             {errorState?.kind === 'forbidden' ? (
-              <Lock className="w-10 h-10 text-rose-500 mx-auto mb-3" />
+              <Lock className="w-10 h-10 text-[#C94C4C] mx-auto mb-3" />
             ) : (
-              <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
+              <AlertCircle className="w-10 h-10 text-[#E9A23B] mx-auto mb-3" />
             )}
-            <h1 className="font-heading font-extrabold text-lg text-slate-900 dark:text-white mb-1">
+            <h1 className="font-heading font-bold text-lg text-[#17243A] dark:text-[#F8F6F1] mb-1">
               {errorState?.kind === 'forbidden'
                 ? 'Access Denied'
                 : errorState?.kind === 'unavailable'
@@ -232,7 +232,7 @@ function BookingDetailContent() {
                 ? 'Booking Not Found'
                 : 'Unable to Load Booking'}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-6">
+            <p className="text-xs text-[#64748B] dark:text-[#82978A] max-w-sm mx-auto mb-6">
               {errorState?.message || 'This booking could not be loaded.'}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -257,38 +257,38 @@ function BookingDetailContent() {
         ) : (
           <div className="space-y-5">
             {reminderTag && (
-              <div className="p-3.5 rounded-2xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 flex items-center gap-2.5 text-xs text-brand-700 dark:text-brand-300">
+              <div className="p-3.5 rounded-2xl bg-[#E9A23B]/15 border border-[#E9A23B]/40 flex items-center gap-2.5 text-xs text-[#9A5E08] dark:text-[#E9A23B]">
                 <Bell className="w-4 h-4 shrink-0" />
                 <span>Upcoming appointment reminder — please verify your address and arrival window below.</span>
               </div>
             )}
 
-            <Card className="p-5 sm:p-7 border-slate-200 dark:border-slate-800 space-y-6">
+            <Card className="p-5 sm:p-7 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] shadow-elevation-1 space-y-6">
               {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">
+                    <span className="font-mono text-xs font-bold text-[#9A5E08] dark:text-[#E9A23B]">
                       #{booking.bookingNumber}
                     </span>
                     <Badge variant={getStatusBadgeVariant(booking.status) as any} size="sm">
                       {booking.status}
                     </Badge>
                   </div>
-                  <h1 className="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white mt-1">
+                  <h1 className="font-heading font-bold text-xl sm:text-2xl text-[#17243A] dark:text-[#F8F6F1] mt-1 tracking-tight">
                     {booking.service.title}
                   </h1>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-0.5 tabular-nums">
                     {booking.service.durationMinutes}-minute service &bull; Booked on{' '}
                     {formatIstDateTime(booking.createdAt)}
                   </p>
                 </div>
 
                 <div className="text-left sm:text-right shrink-0">
-                  <div className="text-xl font-extrabold text-slate-900 dark:text-white">
+                  <div className="text-xl font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
                     ₹{Number(booking.totalAmount).toLocaleString('en-IN')}
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-500">
+                  <span className="text-[11px] font-semibold text-[#64748B] dark:text-[#82978A]">
                     {isPaid ? 'Paid Online' : 'Payment Pending / Pay on Service'}
                   </span>
                 </div>
@@ -296,34 +296,34 @@ function BookingDetailContent() {
 
               {/* Appointment & Location Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                  <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-brand-500" />
+                <div className="p-4 rounded-2xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] space-y-2">
+                  <div className="font-bold text-[#17243A] dark:text-[#F8F6F1] flex items-center gap-1.5">
+                    <Calendar className="w-4 h-4 text-[#E9A23B]" />
                     <span>Appointment Schedule (IST)</span>
                   </div>
-                  <div className="text-slate-700 dark:text-slate-300 font-semibold">
+                  <div className="text-[#17243A] dark:text-[#F8F6F1] font-semibold">
                     {formatIstDate(booking.startTs)}
                   </div>
-                  <div className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-brand-500" />
+                  <div className="text-[#64748B] dark:text-[#82978A] flex items-center gap-1.5 tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-[#E9A23B]" />
                     <span>{formatIstTimeRange(booking.startTs, booking.endTs)}</span>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                  <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <div className="p-4 rounded-2xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] space-y-2">
+                  <div className="font-bold text-[#17243A] dark:text-[#F8F6F1] flex items-center gap-1.5">
+                    <ShieldCheck className="w-4 h-4 text-[#25845A]" />
                     <span>Service Provider</span>
                   </div>
-                  <div className="text-slate-800 dark:text-slate-200 font-semibold">
+                  <div className="text-[#17243A] dark:text-[#F8F6F1] font-semibold">
                     {booking.provider.businessName}
                   </div>
-                  <div className="text-slate-500">
+                  <div className="text-[#64748B] dark:text-[#82978A]">
                     {booking.provider.address}, {booking.provider.city}
                   </div>
                   <Link
                     href={`/providers/${booking.provider.id}`}
-                    className="inline-block text-[11px] font-semibold text-brand-600 hover:underline"
+                    className="inline-block text-[11px] font-semibold text-[#17243A] dark:text-[#E9A23B] hover:underline"
                   >
                     View Provider Profile &rarr;
                   </Link>
@@ -331,11 +331,11 @@ function BookingDetailContent() {
               </div>
 
               {/* Service Address & Customer Info */}
-              <div className="space-y-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
-                  <MapPin className="w-4 h-4 text-accent-500 shrink-0 mt-0.5" />
+              <div className="space-y-3 text-xs pt-2 border-t border-[#E6E8EB] dark:border-[#1E2B40]">
+                <div className="flex items-start gap-2 text-[#475569] dark:text-[#CBD5E1]">
+                  <MapPin className="w-4 h-4 text-[#E9A23B] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold text-slate-900 dark:text-white block">
+                    <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1] block">
                       Service Address
                     </span>
                     <span>{booking.customerAddress}</span>
@@ -343,10 +343,10 @@ function BookingDetailContent() {
                 </div>
 
                 {booking.customer && (
-                  <div className="flex items-start gap-2 text-slate-600 dark:text-slate-300">
-                    <UserIcon className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-2 text-[#475569] dark:text-[#CBD5E1]">
+                    <UserIcon className="w-4 h-4 text-[#17243A] dark:text-[#E9A23B] shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold text-slate-900 dark:text-white block">
+                      <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1] block">
                         Customer
                       </span>
                       <span>
@@ -358,14 +358,14 @@ function BookingDetailContent() {
                 )}
 
                 {booking.notes && (
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300">
-                    <span className="font-semibold text-slate-900 dark:text-white">Notes:</span>{' '}
+                  <div className="p-3 rounded-xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#475569] dark:text-[#CBD5E1]">
+                    <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">Notes:</span>{' '}
                     {booking.notes}
                   </div>
                 )}
 
                 {(booking.status === 'cancelled' || booking.cancellationReason) && (
-                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 space-y-1">
+                  <div className="p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-[#C94C4C] space-y-1">
                     <div className="font-semibold">
                       {formatCancellationActorLabel(booking.cancelledByRole) || 'Booking Cancelled'}
                       {booking.cancelledByName ? ` (${booking.cancelledByName})` : ''}
@@ -381,14 +381,14 @@ function BookingDetailContent() {
               </div>
 
               {/* Actions */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   {['pending', 'confirmed', 'in_progress', 'completed'].includes(booking.status) && (
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setChatOpen(true)}
-                      leftIcon={<MessageSquare className="w-3.5 h-3.5 text-brand-600" />}
+                      leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                       className="min-h-[44px] sm:min-h-0 touch-manipulation"
                     >
                       Message {user?.role === 'PROVIDER' ? 'Customer' : 'Provider'}
@@ -400,7 +400,7 @@ function BookingDetailContent() {
                       <Button
                         variant="outline"
                         size="sm"
-                        leftIcon={<FileText className="w-3.5 h-3.5 text-brand-500" />}
+                        leftIcon={<FileText className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                         className="min-h-[44px] sm:min-h-0 touch-manipulation"
                       >
                         View Receipt / Invoice
@@ -440,8 +440,8 @@ export default function BookingDetailPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-          <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
+        <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >

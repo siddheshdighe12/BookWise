@@ -43,14 +43,14 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
             : undefined
         }
         className={cn(
-          'rounded-3xl border transition-all duration-200',
+          'rounded-2xl border transition-all duration-200',
           glass
-            ? 'glass-card border-slate-200/80 dark:border-white/10'
-            : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-white/10',
+            ? 'glass-card border-[#E6E8EB] dark:border-[#233B5D]'
+            : 'bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#233B5D]',
           elevations[elevation],
           hoverable &&
-            'hover:shadow-elevation-2 hover:border-brand-200 dark:hover:border-brand-800/80 cursor-pointer',
-          glow && 'hover:shadow-glow-brand',
+            'hover:shadow-elevation-2 hover:border-[#233B5D]/40 dark:hover:border-[#E9A23B]/40 cursor-pointer',
+          glow && 'hover:shadow-elevation-2',
           className
         )}
         {...props}

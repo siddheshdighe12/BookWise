@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { Navigation, Compass, AlertCircle } from 'lucide-react';
-import { MUMBAI_AREAS, Locality, calculateDistanceKm } from '@bookwise/shared';
+import { CITY_CONFIG, Locality, calculateDistanceKm } from '@bookwise/shared';
 
 export interface MapProviderItem {
   id: string;
@@ -249,8 +249,8 @@ export function ProviderMap({
       className: 'user-location-pin',
       html: `
         <div style="position: relative; width: 22px; height: 22px;">
-          <div style="position: absolute; width: 22px; height: 22px; border-radius: 9999px; background: rgba(79, 70, 229, 0.35); animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-          <div style="position: absolute; top: 4px; left: 4px; width: 14px; height: 14px; border-radius: 9999px; background: #4F46E5; border: 2.5px solid #ffffff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);"></div>
+          <div style="position: absolute; width: 22px; height: 22px; border-radius: 9999px; background: rgba(23, 36, 58, 0.25); animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
+          <div style="position: absolute; top: 4px; left: 4px; width: 14px; height: 14px; border-radius: 9999px; background: #17243A; border: 2.5px solid #ffffff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);"></div>
         </div>
       `,
       iconSize: [22, 22],
@@ -267,10 +267,10 @@ export function ProviderMap({
     if (showUserRadius) {
       circleRef.current = L.circle([userLocation.lat, userLocation.lng], {
         radius: radiusKm * 1000,
-        color: '#4F46E5',
+        color: '#17243A',
         weight: 1.5,
-        opacity: 0.6,
-        fillColor: '#6366F1',
+        opacity: 0.65,
+        fillColor: '#233B5D',
         fillOpacity: 0.08,
         dashArray: '4, 6',
       }).addTo(map);
@@ -303,7 +303,7 @@ export function ProviderMap({
       const ratingLabel = p.ratingCount > 0 ? `★${Number(p.ratingAverage).toFixed(1)}` : 'New';
       const categoryLabel = escapeHtml(p.category?.name || 'Local Service');
       const businessNameSafe = escapeHtml(p.businessName);
-      const addressSafe = escapeHtml(p.address || p.city || 'Mumbai');
+      const addressSafe = escapeHtml(p.address || p.city || CITY_CONFIG.name);
       const firstService = p.services?.[0];
 
       const pinHtml = `
@@ -312,14 +312,14 @@ export function ProviderMap({
             display: flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 8px;
+            padding: 4px 9px;
             border-radius: 9999px;
-            background: ${isSelected ? '#F59E0B' : '#4F46E5'};
-            color: #ffffff;
+            background: ${isSelected ? '#E9A23B' : '#17243A'};
+            color: ${isSelected ? '#17243A' : '#ffffff'};
             font-size: 11px;
             font-weight: 700;
-            font-family: system-ui, sans-serif;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            font-family: Inter, system-ui, sans-serif;
+            box-shadow: 0 4px 10px rgba(23,36,58,0.28);
             border: 2px solid #ffffff;
             white-space: nowrap;
           ">
@@ -337,43 +337,43 @@ export function ProviderMap({
       });
 
       const popupHtml = `
-        <div style="width: 240px; padding: 12px; font-family: system-ui, sans-serif;">
+        <div style="width: 240px; padding: 12px; font-family: Inter, system-ui, sans-serif;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px;">
-            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; background: #EEF2FF; color: #4F46E5; padding: 2px 6px; border-radius: 6px;">
+            <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; background: #F8F6F1; color: #17243A; padding: 2px 6px; border-radius: 6px; border: 1px solid #E6E8EB;">
               ${categoryLabel}
             </span>
-            <span style="font-size: 11px; font-weight: 700; color: #D97706;">
+            <span style="font-size: 11px; font-weight: 700; color: #8A5A10;">
               ${p.ratingCount > 0 ? `★ ${Number(p.ratingAverage).toFixed(1)} (${p.ratingCount})` : 'New'}
             </span>
           </div>
 
-          <div style="font-size: 13px; font-weight: 800; color: #0F172A; line-height: 1.25; margin-bottom: 4px;">
+          <div style="font-size: 13px; font-weight: 800; color: #17243A; line-height: 1.25; margin-bottom: 4px;">
             ${businessNameSafe}
           </div>
 
-          <div style="font-size: 11px; color: #64748B; margin-bottom: 6px;">
-            ${addressSafe}${distance !== undefined ? ` &bull; <strong style="color: #4F46E5;">${distance} km away</strong>` : ''}
+          <div style="font-size: 11px; color: #566173; margin-bottom: 6px;">
+            ${addressSafe}${distance !== undefined ? ` &bull; <strong style="color: #17243A;">${distance} km away</strong>` : ''}
           </div>
 
           ${
             firstService
-              ? `<div style="font-size: 11px; color: #334155; margin-bottom: 8px; background: #F8FAFC; padding: 4px 6px; border-radius: 6px;">
+              ? `<div style="font-size: 11px; color: #202938; margin-bottom: 8px; background: #F8F6F1; padding: 4px 6px; border-radius: 6px;">
                   ${escapeHtml(firstService.title)} &bull; <strong>₹${firstService.price}</strong>
                 </div>`
               : ''
           }
 
-          <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #E2E8F0; padding-top: 8px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #E6E8EB; padding-top: 8px;">
             <div>
-              <span style="font-size: 9px; color: #94A3B8; display: block;">Starting at</span>
-              <span style="font-size: 14px; font-weight: 800; color: #4F46E5;">₹${p.hourlyRate}</span>
+              <span style="font-size: 9px; color: #687385; display: block;">Starting at</span>
+              <span style="font-size: 14px; font-weight: 800; color: #17243A;">₹${p.hourlyRate}</span>
             </div>
             <a href="/providers/${encodeURIComponent(p.id)}" style="
               display: inline-block;
-              background: #4F46E5;
-              color: #ffffff;
+              background: #E9A23B;
+              color: #17243A;
               font-size: 11px;
-              font-weight: 700;
+              font-weight: 800;
               padding: 6px 12px;
               border-radius: 8px;
               text-decoration: none;
@@ -420,7 +420,7 @@ export function ProviderMap({
   };
 
   return (
-    <div className="relative isolate z-0 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md bg-slate-100 dark:bg-slate-900">
+    <div className="relative isolate z-0 rounded-2xl overflow-hidden border border-[#E6E8EB] dark:border-[#233B5D] shadow-elevation-1 bg-white dark:bg-[#141F30]">
       {/* Map Container */}
       <div ref={mapContainerRef} className={className} />
 
@@ -429,14 +429,14 @@ export function ProviderMap({
         <button
           type="button"
           onClick={handleRecenter}
-          className="pointer-events-auto px-3 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 shadow-lg hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-all"
+          className="pointer-events-auto px-3 py-2 rounded-xl bg-white/95 dark:bg-[#141F30]/95 backdrop-blur-md border border-[#E6E8EB] dark:border-[#233B5D] text-xs font-bold text-[#17243A] dark:text-white shadow-elevation-2 hover:bg-[#F8F6F1] dark:hover:bg-[#17243A] flex items-center gap-1.5 transition-all"
         >
-          <Navigation className="w-3.5 h-3.5 text-brand-600" />
+          <Navigation className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />
           <span>Center on Locality</span>
         </button>
 
         {unmappedCount > 0 && (
-          <div className="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 text-[11px] font-medium text-slate-600 dark:text-slate-300 shadow">
+          <div className="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/95 dark:bg-[#141F30]/95 border border-[#E6E8EB] dark:border-[#233B5D] text-[11px] font-medium text-[#566173] dark:text-[#A9B4C6] shadow">
             {unmappedCount} listed provider{unmappedCount > 1 ? 's' : ''} without map coordinates
           </div>
         )}
@@ -444,7 +444,7 @@ export function ProviderMap({
 
       {/* Tile Load Failure Fallback Banner */}
       {tileErrorCount >= 3 && (
-        <div className="absolute top-16 left-4 right-4 z-[400] p-3 rounded-xl bg-amber-50/95 dark:bg-amber-950/95 border border-amber-200 dark:border-amber-800 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2 shadow">
+        <div className="absolute top-16 left-4 right-4 z-[400] p-3 rounded-xl bg-[#FDF6EA]/95 dark:bg-[#17243A]/95 border border-[#E9A23B]/40 text-xs text-[#8A5A10] dark:text-[#E9A23B] flex items-center gap-2 shadow">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>Map tiles could not be loaded right now. Use the provider list to browse and book.</span>
         </div>
@@ -452,13 +452,13 @@ export function ProviderMap({
 
       {/* Locality Quick Selector Overlay at Bottom */}
       <div className="absolute bottom-4 left-4 right-4 z-[400]">
-        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 shadow-xl flex items-center gap-2 overflow-x-auto scrollbar-none">
-          <div className="flex items-center gap-1 text-[11px] font-bold text-slate-400 shrink-0 pl-1">
-            <Compass className="w-3.5 h-3.5 text-accent-500" />
-            <span>Mumbai Hubs:</span>
+        <div className="bg-white/95 dark:bg-[#141F30]/95 backdrop-blur-md border border-[#E6E8EB] dark:border-[#233B5D] rounded-xl p-2 shadow-elevation-2 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#687385] shrink-0 pl-1.5">
+            <Compass className="w-3.5 h-3.5 text-[#E9A23B]" />
+            <span>{CITY_CONFIG.name} Hubs:</span>
           </div>
 
-          {MUMBAI_AREAS.map((loc) => (
+          {CITY_CONFIG.areas.map((loc) => (
             <button
               key={loc.slug}
               type="button"
@@ -468,7 +468,7 @@ export function ProviderMap({
                   onLocalityChange(loc);
                 }
               }}
-              className="px-2.5 py-1 rounded-xl text-[11px] font-bold text-slate-700 dark:text-slate-300 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-950/60 dark:hover:text-brand-400 border border-transparent hover:border-brand-200 dark:hover:border-brand-800 shrink-0 transition-all"
+              className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#202938] dark:text-slate-200 hover:bg-[#17243A] hover:text-white dark:hover:bg-[#E9A23B] dark:hover:text-[#17243A] shrink-0 transition-colors"
             >
               {loc.name}
             </button>

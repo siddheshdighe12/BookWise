@@ -28,6 +28,7 @@ import { Footer } from '@/components/layout/footer';
 import { ConfettiCanvas } from '@/components/animation/confetti';
 import { ApiClient } from '@/lib/api';
 import { formatIstDate, formatIstTimeRange } from '@/lib/dateTime';
+import { CITY_CONFIG } from '@bookwise/shared';
 
 type ConfirmationErrorKind = 'not_found' | 'forbidden' | 'unavailable' | 'generic';
 
@@ -115,15 +116,15 @@ function BookingConfirmationContent() {
     const details = encodeURIComponent(
       `Appointment with ${booking.provider?.businessName}. Booking reference: ${booking.bookingNumber}.`
     );
-    const location = encodeURIComponent(booking.customerAddress || 'Mumbai');
+    const location = encodeURIComponent(booking.customerAddress || CITY_CONFIG.name);
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}`;
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <Logo size="sm" className="shrink-0" />
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link href="/bookings" className="hidden sm:inline-flex">
@@ -147,54 +148,54 @@ function BookingConfirmationContent() {
         {/* 3-Step Progress Stepper (All Completed) */}
         <div className="mb-6 sm:mb-8 max-w-xl mx-auto">
           <div className="flex items-center justify-between relative px-2">
-            <div className="absolute top-4 left-6 right-6 h-0.5 bg-brand-600 -translate-y-1/2 -z-0" />
+            <div className="absolute top-4 left-6 right-6 h-0.5 bg-[#17243A] dark:bg-[#E9A23B] -translate-y-1/2 -z-0" />
 
             {/* Step 1 */}
             <div className="flex flex-col items-center gap-1.5 relative z-10 text-center">
-              <div className="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shadow-md shadow-brand-500/30">
+              <div className="w-8 h-8 rounded-full bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center text-xs font-bold shadow-sm">
                 ✓
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300">Service</span>
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#17243A] dark:text-[#F8F6F1]">Service</span>
             </div>
 
             {/* Step 2 */}
             <div className="flex flex-col items-center gap-1.5 relative z-10 text-center">
-              <div className="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shadow-md shadow-brand-500/30">
+              <div className="w-8 h-8 rounded-full bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center text-xs font-bold shadow-sm">
                 ✓
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300">Address & Notes</span>
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#17243A] dark:text-[#F8F6F1]">Address &amp; Notes</span>
             </div>
 
             {/* Step 3 */}
             <div className="flex flex-col items-center gap-1.5 relative z-10 text-center">
-              <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold ring-4 ring-emerald-500/20 shadow-md shadow-emerald-500/30">
+              <div className="w-8 h-8 rounded-full bg-[#25845A] text-white flex items-center justify-center text-xs font-bold ring-4 ring-[#25845A]/20 shadow-sm">
                 ✓
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Confirmed Visit</span>
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#25845A]">Confirmed Visit</span>
             </div>
           </div>
         </div>
 
         {loading ? (
           <div className="text-center py-20">
-            <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-semibold text-slate-500">Loading Confirmation...</p>
+            <div className="w-10 h-10 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-xs font-semibold text-[#64748B] dark:text-[#82978A]">Loading Confirmation...</p>
           </div>
         ) : errorState || !booking ? (
-          <Card className="p-8 sm:p-10 text-center border-slate-200 dark:border-slate-800">
+          <Card className="p-8 sm:p-10 text-center bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
             {errorState?.kind === 'forbidden' ? (
-              <Lock className="w-10 h-10 text-rose-500 mx-auto mb-3" />
+              <Lock className="w-10 h-10 text-[#C94C4C] mx-auto mb-3" />
             ) : (
-              <AlertCircle className="w-10 h-10 text-amber-500 mx-auto mb-3" />
+              <AlertCircle className="w-10 h-10 text-[#E9A23B] mx-auto mb-3" />
             )}
-            <h1 className="font-heading font-extrabold text-lg text-slate-900 dark:text-white mb-1">
+            <h1 className="font-heading font-bold text-lg text-[#17243A] dark:text-[#F8F6F1] mb-1">
               {errorState?.kind === 'forbidden'
                 ? 'Access Denied'
                 : errorState?.kind === 'not_found'
                 ? 'Booking Not Found'
                 : 'Unable to Load Booking Confirmation'}
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-6">
+            <p className="text-xs text-[#64748B] dark:text-[#82978A] max-w-sm mx-auto mb-6">
               {errorState?.message || 'Booking details could not be retrieved.'}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -226,9 +227,9 @@ function BookingConfirmationContent() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-center shadow-lg relative overflow-hidden"
+              className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-2xl sm:rounded-3xl p-6 sm:p-8 text-center shadow-elevation-2 relative overflow-hidden"
             >
-              <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow-sm">
+              <div className="w-16 h-16 rounded-full bg-[#25845A]/15 border border-[#25845A]/30 text-[#25845A] flex items-center justify-center mx-auto mb-4">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
@@ -252,14 +253,14 @@ function BookingConfirmationContent() {
                   : booking.status}
               </Badge>
 
-              <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] tracking-tight">
                 {booking.status === 'confirmed'
                   ? "You're All Booked!"
                   : booking.status === 'cancelled'
                   ? 'Booking Cancelled'
                   : 'Booking Details'}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#82978A] mt-1 max-w-md mx-auto">
                 {booking.status === 'confirmed'
                   ? 'Your appointment time is reserved exclusively for you. Your provider is scheduled to arrive at the confirmed time.'
                   : booking.status === 'cancelled'
@@ -267,37 +268,37 @@ function BookingConfirmationContent() {
                   : 'Review your current appointment and payment details below.'}
               </p>
 
-              <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
+              <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] text-xs font-mono font-bold text-[#17243A] dark:text-[#F8F6F1]">
                 <span>Ref:</span>
-                <span className="text-brand-600 dark:text-brand-400">{booking.bookingNumber}</span>
+                <span className="text-[#9A5E08] dark:text-[#E9A23B]">{booking.bookingNumber}</span>
               </div>
             </motion.div>
 
             {/* Appointment Details Card */}
-            <Card className="border-slate-200 dark:border-slate-800 p-4 sm:p-8 rounded-2xl sm:rounded-3xl shadow-sm">
-              <h3 className="font-heading font-bold text-slate-900 dark:text-white text-base pb-3 border-b border-slate-100 dark:border-slate-800">
+            <Card className="bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] p-4 sm:p-8 rounded-2xl sm:rounded-3xl shadow-elevation-1">
+              <h3 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base pb-3 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                 Appointment Summary
               </h3>
 
-              <div className="divide-y divide-slate-100 dark:divide-slate-800/80 text-xs">
+              <div className="divide-y divide-[#E6E8EB] dark:divide-[#1E2B40] text-xs">
                 {/* Provider & Service */}
                 <div className="py-4 flex justify-between items-start gap-4">
                   <div>
-                    <span className="text-slate-400 text-[11px] block">Service</span>
-                    <span className="font-bold text-slate-900 dark:text-white text-sm">
+                    <span className="text-[#64748B] dark:text-[#82978A] text-[11px] block">Service</span>
+                    <span className="font-bold text-[#17243A] dark:text-[#F8F6F1] text-sm">
                       {booking.service?.title}
                     </span>
-                    <span className="text-slate-500 block mt-0.5">
-                      Provided by <strong>{booking.provider?.businessName}</strong>
+                    <span className="text-[#64748B] dark:text-[#82978A] block mt-0.5">
+                      Provided by <strong className="text-[#17243A] dark:text-[#F8F6F1]">{booking.provider?.businessName}</strong>
                     </span>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-slate-400 text-[11px] block">Total Amount</span>
-                    <span className="text-base font-extrabold text-brand-600 dark:text-brand-400">
+                    <span className="text-[#64748B] dark:text-[#82978A] text-[11px] block">Total Amount</span>
+                    <span className="text-base font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
                       ₹{Number(booking.totalAmount).toLocaleString('en-IN')}
                     </span>
-                    <span className="text-[10px] text-slate-500 block">
+                    <span className="text-[10px] text-[#64748B] dark:text-[#82978A] block">
                       {booking.payment?.status === 'completed'
                         ? 'Paid Online'
                         : booking.payment?.status === 'refunded'
@@ -309,12 +310,12 @@ function BookingConfirmationContent() {
 
                 {/* Date & Time */}
                 <div className="py-4 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#17243A]/5 dark:bg-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center shrink-0">
                     <Calendar className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[11px] block">Scheduled Time</span>
-                    <span className="font-bold text-slate-900 dark:text-white text-sm">
+                    <span className="text-[#64748B] dark:text-[#82978A] text-[11px] block">Scheduled Time</span>
+                    <span className="font-bold text-[#17243A] dark:text-[#F8F6F1] text-sm">
                       {formatIstDate(booking.startTs)} &bull;{' '}
                       {formatIstTimeRange(booking.startTs, booking.endTs)}
                     </span>
@@ -323,12 +324,12 @@ function BookingConfirmationContent() {
 
                 {/* Delivery Address */}
                 <div className="py-4 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-accent-50 dark:bg-accent-950/60 text-accent-600 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#E9A23B]/15 text-[#9A5E08] dark:text-[#E9A23B] flex items-center justify-center shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-slate-400 text-[11px] block">Service Location</span>
-                    <span className="font-bold text-slate-900 dark:text-white text-sm">
+                    <span className="text-[#64748B] dark:text-[#82978A] text-[11px] block">Service Location</span>
+                    <span className="font-bold text-[#17243A] dark:text-[#F8F6F1] text-sm">
                       {booking.customerAddress}
                     </span>
                   </div>
@@ -336,7 +337,7 @@ function BookingConfirmationContent() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-6 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-6 mt-2 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex flex-wrap items-center justify-between gap-3">
                 <a
                   href={generateGoogleCalendarUrl()}
                   target="_blank"
@@ -354,7 +355,7 @@ function BookingConfirmationContent() {
                     size="sm"
                     className="w-full sm:w-auto min-h-[44px] sm:min-h-0"
                     onClick={() => setChatOpen(true)}
-                    leftIcon={<MessageSquare className="w-3.5 h-3.5 text-brand-600" />}
+                    leftIcon={<MessageSquare className="w-3.5 h-3.5 text-[#17243A] dark:text-[#E9A23B]" />}
                   >
                     Chat with Provider
                   </Button>
@@ -366,7 +367,7 @@ function BookingConfirmationContent() {
                   </Link>
 
                   <Link href="/bookings" className="w-full sm:w-auto">
-                    <Button variant="primary" size="sm" className="w-full sm:w-auto min-h-[44px] sm:min-h-0" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
+                    <Button variant="amber" size="sm" className="w-full sm:w-auto min-h-[44px] sm:min-h-0" rightIcon={<ArrowRight className="w-3.5 h-3.5" />}>
                       View My Bookings
                     </Button>
                   </Link>
@@ -375,10 +376,10 @@ function BookingConfirmationContent() {
             </Card>
 
             {/* Reserved Slot Info Box */}
-            <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3 text-xs text-slate-600 dark:text-slate-400">
-              <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
+            <div className="p-4 rounded-2xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] flex items-center gap-3 text-xs text-[#64748B] dark:text-[#82978A]">
+              <ShieldCheck className="w-5 h-5 text-[#25845A] shrink-0" />
               <div>
-                <strong className="text-slate-900 dark:text-white">No Double Bookings:</strong> Your appointment time is reserved for you. You can reschedule or cancel anytime up to 2 hours prior to the visit.
+                <strong className="text-[#17243A] dark:text-[#F8F6F1]">No Double Bookings:</strong> Your appointment time is reserved for you. You can reschedule or cancel anytime up to 2 hours prior to the visit.
               </div>
             </div>
           </div>
@@ -407,10 +408,10 @@ export default function BookingConfirmationPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex items-center justify-center">
           <div className="flex flex-col items-center gap-2">
-            <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs font-semibold text-slate-500">Loading Confirmation...</p>
+            <div className="w-8 h-8 border-3 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs font-semibold text-[#64748B] dark:text-[#82978A]">Loading Confirmation...</p>
           </div>
         </div>
       }

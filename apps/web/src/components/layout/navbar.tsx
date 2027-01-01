@@ -132,18 +132,18 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
               type="button"
               aria-haspopup="listbox"
               aria-expanded={localityDropdownOpen}
-              aria-label="Select Mumbai locality"
+              aria-label={`Select ${CITY_CONFIG.name} locality`}
               onClick={() => {
                 setLocalityDropdownOpen(!localityDropdownOpen);
                 setUserDropdownOpen(false);
               }}
-              className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-900/90 hover:bg-slate-200/80 dark:hover:bg-slate-800/80 px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 transition-colors focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none min-h-[36px] min-[375px]:min-h-[40px] lg:min-h-0"
+              className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-semibold text-[#202938] dark:text-slate-200 bg-white dark:bg-[#141F30] hover:bg-[#EFECE3]/70 dark:hover:bg-[#17243A] px-2.5 sm:px-3 py-1.5 rounded-xl border border-[#E6E8EB] dark:border-[#233B5D] transition-colors focus-visible:ring-2 focus-visible:ring-[#233B5D] focus-visible:outline-none min-h-[36px] min-[375px]:min-h-[40px] lg:min-h-0"
             >
-              <MapPin className="w-3.5 h-3.5 text-accent-500 shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#E9A23B] shrink-0" />
               <span className="truncate max-w-[66px] min-[375px]:max-w-[96px] sm:max-w-[130px]">
-                {currentLocality === 'All Mumbai' ? 'Mumbai' : currentLocality}
+                {currentLocality?.startsWith('All ') ? CITY_CONFIG.name : currentLocality}
               </span>
-              <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
+              <ChevronDown className="w-3 h-3 text-[#687385] shrink-0" />
             </button>
 
             {localityDropdownOpen && (
@@ -152,11 +152,11 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
                   className="fixed inset-0 z-40"
                   onClick={() => setLocalityDropdownOpen(false)}
                 />
-                <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 p-2.5">
-                  <div className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                    <span>Select Mumbai Area</span>
-                    <span className="text-[10px] text-brand-600 dark:text-brand-400 lowercase font-normal">
-                      18 localities
+                <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#233B5D] shadow-elevation-3 z-50 p-2.5">
+                  <div className="px-2 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#687385] flex items-center justify-between">
+                    <span>Select {CITY_CONFIG.name} Area</span>
+                    <span className="text-[10px] text-[#233B5D] dark:text-[#E9A23B] lowercase font-medium">
+                      {CITY_CONFIG.areas.length} localities
                     </span>
                   </div>
 
@@ -177,16 +177,16 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
                     <button
                       type="button"
                       onClick={() => {
-                        onSelectLocality?.('All Mumbai');
+                        onSelectLocality?.(`All ${CITY_CONFIG.name}`);
                         setLocalityDropdownOpen(false);
                       }}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
-                        currentLocality === 'All Mumbai'
+                        currentLocality?.startsWith('All ')
                           ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400'
                           : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      All Mumbai (Citywide)
+                      All {CITY_CONFIG.name} (Citywide)
                     </button>
 
                     {filteredLocalities.map((loc) => (
@@ -229,10 +229,10 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
             return (
               <Link key={link.href} href={link.href}>
                 <span
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-brand-800/60 shadow-xs'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/70'
+                      ? 'bg-[#17243A] dark:bg-[#233B5D] text-white shadow-xs'
+                      : 'text-[#566173] dark:text-[#A9B4C6] hover:text-[#17243A] dark:hover:text-white hover:bg-[#EFECE3]/60 dark:hover:bg-[#17243A]/70'
                   }`}
                 >
                   {link.label}
@@ -349,7 +349,7 @@ export function Navbar({ currentLocality = 'All Mumbai', onSelectLocality }: Nav
                 </Button>
               </Link>
               <Link href="/auth/signup">
-                <Button variant="primary" size="sm">
+                <Button variant="navy" size="sm">
                   Get started
                 </Button>
               </Link>

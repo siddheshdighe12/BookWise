@@ -165,7 +165,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-[#F8F6F1] dark:bg-[#0E1624]">
       {/* Left Column: Form */}
       <div className="flex flex-col justify-between p-4 sm:p-12 lg:p-16">
         <div className="flex items-center justify-between">
@@ -180,18 +180,18 @@ export default function SignupPage() {
           className="max-w-md w-full mx-auto my-auto py-6 sm:py-8"
         >
           <div className="mb-6">
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#17243A] dark:text-[#F8F6F1] tracking-tight">
               Create an account
             </h1>
 
-            <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-              Join Bookwise today to book verified local services or offer your expert skills.
+            <p className="mt-2 text-xs sm:text-sm text-[#64748B] dark:text-[#82978A]">
+              Join BookWise today to book local services or offer your professional skills.
             </p>
           </div>
 
           {/* Role Selector Tabs */}
           <div className="mb-6">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#17243A] dark:text-[#F8F6F1]/90 mb-2">
               Select your role
             </label>
 
@@ -201,15 +201,15 @@ export default function SignupPage() {
                 onClick={() => setRole(UserRole.CUSTOMER)}
                 className={`flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all min-h-[50px] touch-manipulation ${
                   role === UserRole.CUSTOMER
-                    ? 'border-brand-600 bg-brand-50/60 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 ring-2 ring-brand-500/20'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                    ? 'border-[#17243A] dark:border-[#E9A23B] bg-white dark:bg-[#141F30] text-[#17243A] dark:text-[#F8F6F1] ring-2 ring-[#E9A23B]/35 shadow-sm'
+                    : 'border-[#E6E8EB] dark:border-[#1E2B40] bg-white/70 dark:bg-[#141F30]/60 text-[#64748B] dark:text-[#82978A] hover:border-[#17243A]/40'
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                     role === UserRole.CUSTOMER
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                      : 'bg-[#F8F6F1] dark:bg-[#0E1624] text-[#64748B] dark:text-[#82978A]'
                   }`}
                 >
                   <User className="w-4 h-4" />
@@ -217,7 +217,7 @@ export default function SignupPage() {
 
                 <div>
                   <div className="text-xs font-bold leading-tight">Customer</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                     Book services
                   </div>
                 </div>
@@ -228,15 +228,15 @@ export default function SignupPage() {
                 onClick={() => setRole(UserRole.PROVIDER)}
                 className={`flex items-center gap-2.5 p-3 rounded-2xl border text-left transition-all min-h-[50px] touch-manipulation ${
                   role === UserRole.PROVIDER
-                    ? 'border-brand-600 bg-brand-50/60 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 ring-2 ring-brand-500/20'
-                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-slate-300'
+                    ? 'border-[#17243A] dark:border-[#E9A23B] bg-white dark:bg-[#141F30] text-[#17243A] dark:text-[#F8F6F1] ring-2 ring-[#E9A23B]/35 shadow-sm'
+                    : 'border-[#E6E8EB] dark:border-[#1E2B40] bg-white/70 dark:bg-[#141F30]/60 text-[#64748B] dark:text-[#82978A] hover:border-[#17243A]/40'
                 }`}
               >
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                     role === UserRole.PROVIDER
-                      ? 'bg-brand-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                      : 'bg-[#F8F6F1] dark:bg-[#0E1624] text-[#64748B] dark:text-[#82978A]'
                   }`}
                 >
                   <Briefcase className="w-4 h-4" />
@@ -244,8 +244,8 @@ export default function SignupPage() {
 
                 <div>
                   <div className="text-xs font-bold leading-tight">Provider</div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Earn & accept gigs
+                  <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
+                    Offer services
                   </div>
                 </div>
               </button>
@@ -254,7 +254,7 @@ export default function SignupPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
             {error && (
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs font-medium text-rose-600 dark:text-rose-400">
+              <div className="p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-xs font-medium text-[#C94C4C]">
                 {error}
               </div>
             )}
@@ -295,7 +295,7 @@ export default function SignupPage() {
               inputMode="numeric"
               pattern="[0-9]*"
               maxLength={10}
-              prefix="🇮🇳 +91"
+              prefix="+91"
               value={phone}
               onChange={(e) => {
                 const formatted = formatPhoneInput(e.target.value);
@@ -327,21 +327,21 @@ export default function SignupPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center focus:outline-none touch-manipulation"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center focus:outline-none touch-manipulation text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1]"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (
-                      <EyeOff className="w-4 h-4 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300" />
+                      <EyeOff className="w-4 h-4" />
                     ) : (
-                      <Eye className="w-4 h-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300" />
+                      <Eye className="w-4 h-4" />
                     )}
                   </button>
                 }
               />
 
               {/* Password Requirements Checklist */}
-              <div className="p-3 rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800/60 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              <div className="p-3 rounded-2xl bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] dark:text-[#82978A]">
                   Password requirements:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -351,14 +351,14 @@ export default function SignupPage() {
                       className={cn(
                         'flex items-center gap-1.5 text-xs transition-colors',
                         c.met
-                          ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
-                          : 'text-slate-500 dark:text-slate-400'
+                          ? 'text-[#25845A] font-semibold'
+                          : 'text-[#64748B] dark:text-[#82978A]'
                       )}
                     >
                       {c.met ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0 stroke-[3]" />
+                        <Check className="w-3.5 h-3.5 text-[#25845A] shrink-0 stroke-[3]" />
                       ) : (
-                        <span className="w-3.5 h-3.5 flex items-center justify-center text-slate-400 shrink-0 text-sm leading-none">
+                        <span className="w-3.5 h-3.5 flex items-center justify-center text-[#94A3B8] shrink-0 text-sm leading-none">
                           &bull;
                         </span>
                       )}
@@ -371,7 +371,7 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              variant="primary"
+              variant="amber"
               size="lg"
               className="w-full mt-3 min-h-[48px] touch-manipulation font-bold"
               isLoading={isSignupLoading}
@@ -383,66 +383,66 @@ export default function SignupPage() {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-6 text-center text-sm text-[#64748B] dark:text-[#82978A]">
             Already have an account?{' '}
             <Link
               href="/auth/login"
-              className="font-bold text-brand-600 dark:text-brand-400 hover:underline"
+              className="font-bold text-[#17243A] dark:text-[#E9A23B] hover:underline"
             >
               Sign in
             </Link>
           </p>
         </motion.div>
 
-        <div className="text-center text-xs text-slate-400">
-          By signing up, you agree to Bookwise Terms of Service & Privacy Policy.
+        <div className="text-center text-xs text-[#64748B] dark:text-[#82978A]">
+          By signing up, you agree to BookWise Terms of Service &amp; Privacy Policy.
         </div>
       </div>
 
       {/* Right Column: Visual Benefits */}
-      <div className="hidden lg:flex flex-col justify-between p-16 bg-gradient-to-br from-brand-900 via-indigo-950 to-slate-950 text-white relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-accent-500/15 via-transparent to-transparent pointer-events-none" />
+      <div className="hidden lg:flex flex-col justify-between p-16 bg-gradient-to-br from-[#17243A] via-[#233B5D] to-[#0E1624] text-[#F8F6F1] relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,_var(--tw-gradient-stops))] from-[#E9A23B]/15 via-transparent to-transparent pointer-events-none" />
 
         <div className="relative z-10 flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-accent-400" />
-          <span className="text-sm font-semibold tracking-wide text-brand-200">
-            Verified Local Providers
+          <ShieldCheck className="w-5 h-5 text-[#E9A23B]" />
+          <span className="text-sm font-semibold tracking-wide text-[#F8F6F1]/90">
+            Admin-Reviewed Local Professionals
           </span>
         </div>
 
         <div className="relative z-10 space-y-6 max-w-lg">
-          <h2 className="font-heading text-4xl font-extrabold tracking-tight leading-tight">
+          <h2 className="font-heading text-4xl font-bold tracking-tight leading-tight text-white">
             {role === UserRole.PROVIDER
-              ? 'Grow your local service business with 0% upfront listing fees.'
-              : 'Discover trusted professionals right in your neighborhood.'}
+              ? 'Manage your services, weekly hours, and bookings in one console.'
+              : 'Discover local professionals right in your neighbourhood.'}
           </h2>
 
-          <p className="text-base text-brand-100/80 leading-relaxed">
+          <p className="text-base text-[#F8F6F1]/80 leading-relaxed">
             {role === UserRole.PROVIDER
-              ? 'Receive genuine booking requests, manage your schedule with weekly working hours, and track your earnings in one place.'
-              : 'Select exact convenient time slots with upfront pricing. No unexpected delays or endless phone haggling.'}
+              ? 'Receive booking requests, manage your schedule with weekly working hours, and track your booking value cleanly.'
+              : 'Select exact convenient time slots with transparent upfront pricing in INR.'}
           </p>
 
-          <ul className="space-y-3 pt-2 text-sm text-brand-200">
+          <ul className="space-y-3 pt-2 text-sm text-[#F8F6F1]/90">
             <li className="flex items-center gap-2.5">
-              <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
-              <span>Transparent upfront pricing in INR</span>
+              <Check className="w-4 h-4 text-[#E9A23B] stroke-[3]" />
+              <span>Transparent upfront pricing in INR (₹)</span>
             </li>
 
             <li className="flex items-center gap-2.5">
-              <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
-              <span>In-app messaging and live appointment tracking</span>
+              <Check className="w-4 h-4 text-[#E9A23B] stroke-[3]" />
+              <span>Direct booking chat and live appointment updates</span>
             </li>
 
             <li className="flex items-center gap-2.5">
-              <Check className="w-4 h-4 text-emerald-400 stroke-[3]" />
-              <span>Clear pricing and downloadable booking receipts</span>
+              <Check className="w-4 h-4 text-[#E9A23B] stroke-[3]" />
+              <span>Clear pricing and printable booking receipts</span>
             </li>
           </ul>
         </div>
 
-        <div className="relative z-10 text-xs text-brand-400/80">
-          &copy; {new Date().getFullYear()} Bookwise Technologies India Pvt Ltd.
+        <div className="relative z-10 text-xs text-[#82978A]">
+          &copy; {new Date().getFullYear()} BookWise Local Services.
         </div>
       </div>
     </div>

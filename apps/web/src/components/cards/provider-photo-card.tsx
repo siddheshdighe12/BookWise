@@ -92,7 +92,7 @@ export function ProviderPhotoCard({
             ? 'transform 0.12s ease-out, box-shadow 0.3s ease-out'
             : 'transform 0.5s ease-out, box-shadow 0.3s ease-out',
         }}
-        className="relative w-full max-w-full box-border h-[390px] sm:h-[410px] rounded-3xl overflow-hidden border border-slate-200/90 dark:border-slate-800/80 bg-slate-900 shadow-lg group-hover:shadow-[0_12px_36px_rgba(99,102,241,0.25)] group-hover:border-brand-500/60 transition-all active:scale-[0.98] touch-manipulation"
+        className="relative w-full max-w-full box-border h-[390px] sm:h-[410px] rounded-2xl overflow-hidden border border-[#E6E8EB] dark:border-[#233B5D] bg-[#17243A] shadow-elevation-2 group-hover:shadow-elevation-3 group-hover:border-[#E9A23B]/70 transition-all active:scale-[0.98] touch-manipulation"
       >
         {/* Cover Photo or Neutral BookWise Branded Placeholder */}
         {isRenderableImageUrl && !imgError ? (
@@ -102,30 +102,30 @@ export function ProviderPhotoCard({
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             onError={() => setImgError(true)}
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-108 group-hover:translate-y-[-2px]"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-brand-800 via-slate-900 to-slate-950 flex flex-col items-center justify-center">
+          <div className="absolute inset-0 bg-gradient-to-br from-[#17243A] via-[#1C2E4A] to-[#0D1522] flex flex-col items-center justify-center">
             <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center shadow-inner mb-2">
-              <span className="text-2xl font-heading font-extrabold text-white/80">
+              <span className="text-2xl font-heading font-extrabold text-white/85">
                 {safeBusinessName.charAt(0).toUpperCase()}
               </span>
             </div>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-white/40">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-white/50">
               BookWise Verified
             </span>
           </div>
         )}
 
         {/* Contrast Scrim (WCAG AA Compliant) */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-slate-950/25 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0D1522] via-[#17243A]/65 to-[#17243A]/20 pointer-events-none" />
 
-        {/* Light glare effect */}
+        {/* Subtle Top Highlight */}
         {isHovered && (
           <div
             className="absolute inset-0 pointer-events-none transition-opacity duration-300"
             style={{
-              background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.15) 0%, transparent 55%)`,
+              background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.1) 0%, transparent 55%)`,
             }}
           />
         )}
@@ -135,17 +135,17 @@ export function ProviderPhotoCard({
           {/* Top Bar: Category Chip + Hourly Rate Pill */}
           <div className="flex items-start justify-between gap-2 min-w-0">
             <div className="flex flex-col gap-1.5 items-start min-w-0 flex-1">
-              <span className="max-w-full truncate px-3 py-1 rounded-xl bg-white/15 dark:bg-slate-900/60 backdrop-blur-md border border-white/20 text-xs font-bold text-white shadow-sm">
+              <span className="max-w-full truncate px-3 py-1 rounded-xl bg-white/95 dark:bg-[#17243A]/90 border border-[#E6E8EB]/40 text-xs font-bold text-[#17243A] dark:text-white shadow-sm">
                 {categoryName}
               </span>
               {isFeatured && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/30 backdrop-blur-md border border-amber-400/40 text-[10px] font-bold text-amber-200 whitespace-nowrap">
-                  <Award className="w-3 h-3 text-amber-300 shrink-0" /> Top Rated
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E9A23B] text-[#17243A] text-[10px] font-extrabold whitespace-nowrap">
+                  <Award className="w-3 h-3 shrink-0" /> Top Rated
                 </span>
               )}
             </div>
 
-            <div className="px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/20 text-xs font-extrabold text-brand-300 shadow-md whitespace-nowrap shrink-0">
+            <div className="px-3 py-1 rounded-xl bg-[#17243A]/90 border border-white/15 text-xs font-extrabold text-[#E9A23B] shadow-md whitespace-nowrap shrink-0">
               ₹{safeHourlyRate}/hr
             </div>
           </div>
@@ -154,7 +154,7 @@ export function ProviderPhotoCard({
           <div className="space-y-2.5 pt-4 transition-transform duration-300 group-hover:-translate-y-1">
             {/* Availability pill */}
             {nextAvailableSlot && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-emerald-500/40 text-[10px] font-semibold text-emerald-300">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#17243A]/90 border border-[#25845A]/50 text-[10px] font-semibold text-emerald-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span>Next slot: {nextAvailableSlot}</span>
               </div>
@@ -162,11 +162,11 @@ export function ProviderPhotoCard({
 
             <div>
               <div className="flex items-center gap-1.5">
-                <h4 className="font-heading font-extrabold text-lg text-white group-hover:text-amber-300 transition-colors truncate">
+                <h4 className="font-heading font-extrabold text-lg text-white group-hover:text-[#E9A23B] transition-colors truncate">
                   {businessName}
                 </h4>
                 {isVerified && (
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#6EE7B7] shrink-0" />
                 )}
               </div>
               {name && name !== businessName && (

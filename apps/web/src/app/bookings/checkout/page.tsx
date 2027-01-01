@@ -29,10 +29,27 @@ import { Footer } from '@/components/layout/footer';
 import { MobileBackHeader } from '@/components/navigation/mobile-back-header';
 import { useAuthStore } from '@/stores/authStore';
 import { useBookingsStore } from '@/stores/bookingsStore';
-import { ProviderItem } from '@/lib/mockData';
-import { MUMBAI_AREAS } from '@bookwise/shared';
+import { CITY_CONFIG } from '@bookwise/shared';
 import { ApiClient } from '@/lib/api';
-import { toUtcIsoFromIst } from '@/lib/dateTime';
+import { getIstDateString, toUtcIsoFromIst } from '@/lib/dateTime';
+
+interface CheckoutService {
+  id: string;
+  title: string;
+  price: number;
+  durationMinutes: number;
+}
+
+interface CheckoutProvider {
+  id: string;
+  businessName: string;
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+  services: CheckoutService[];
+}
 
 function formatApiError(error?: { message?: string; details?: Array<{ path?: string; message?: string }> }): string {
   if (!error) return 'Unable to confirm booking. Please verify your details and try again.';
@@ -53,14 +70,14 @@ function BookingCheckoutContent() {
 
   const providerId = searchParams.get('providerId') || '';
   const serviceId = searchParams.get('serviceId') || '';
-  const dateStr = searchParams.get('date') || new Date().toISOString().split('T')[0];
+  const dateStr = searchParams.get('date') || getIstDateString();
   const startTime = searchParams.get('startTime') || '10:00';
   const endTime = searchParams.get('endTime') || '11:00';
 
   const { user, isAuthenticated, isLoading: isAuthLoading, checkSession } = useAuthStore();
   const fetchBookings = useBookingsStore((state) => state.fetchBookings);
 
-  const [provider, setProvider] = React.useState<ProviderItem | null>(null);
+  const [provider, setProvider] = React.useState<CheckoutProvider | null>(null);
   const [loadingProvider, setLoadingProvider] = React.useState<boolean>(true);
   const [providerError, setProviderError] = React.useState<string | null>(null);
   const [slotHoldId, setSlotHoldId] = React.useState<string | null>(null);
@@ -71,12 +88,18 @@ function BookingCheckoutContent() {
   // 10-Minute Hold Countdown Timer (600 seconds)
   const [secondsRemaining, setSecondsRemaining] = React.useState<number>(600);
 
-  // Address & Notes Form State
-  const [selectedLocality, setSelectedLocality] = React.useState(MUMBAI_AREAS[0].name);
-  const [flatBuilding, setFlatBuilding] = React.useState('#402, Sea View Apartments, Linking Road');
-  const [pinCode, setPinCode] = React.useState(MUMBAI_AREAS[0].pin);
-  const [phone, setPhone] = React.useState('+91 98765 10001');
+  // Address & Notes Form State (real user data or blank input, no demo placeholders)
+  const [selectedLocality, setSelectedLocality] = React.useState(CITY_CONFIG.areas[0]?.name || '');
+  const [flatBuilding, setFlatBuilding] = React.useState('');
+  const [pinCode, setPinCode] = React.useState(CITY_CONFIG.areas[0]?.pin || '');
+  const [phone, setPhone] = React.useState(user?.phone || '');
   const [notes, setNotes] = React.useState('');
+
+  React.useEffect(() => {
+    if (user?.phone && !phone) {
+      setPhone(user.phone);
+    }
+  }, [user?.phone, phone]);
 
   // Load real provider and service details from backend API
   React.useEffect(() => {
@@ -98,7 +121,7 @@ function BookingCheckoutContent() {
       setLoadingProvider(true);
       setProviderError(null);
       try {
-        const res = await ApiClient.get<ProviderItem>(`/providers/${providerId}`);
+        const res = await ApiClient.get<CheckoutProvider>(`/providers/${providerId}`);
         if (isMounted) {
           if (res.success && res.data) {
             setProvider(res.data);
@@ -215,14 +238,14 @@ function BookingCheckoutContent() {
     }
 
     if (!/^\d{6}$/.test(pinCode.trim())) {
-      setErrorMessage('Please enter a valid 6-digit Mumbai PIN code.');
+      setErrorMessage(`Please enter a valid 6-digit ${CITY_CONFIG.name} PIN code.`);
       return;
     }
 
     setSubmitting(true);
     setErrorMessage(null);
 
-    const fullAddress = `${flatBuilding.trim()}, ${selectedLocality}, Mumbai, Maharashtra ${pinCode.trim()}`;
+    const fullAddress = `${flatBuilding.trim()}, ${selectedLocality}, ${CITY_CONFIG.name}, ${CITY_CONFIG.state} ${pinCode.trim()}`;
 
     try {
       const startTs = toUtcIsoFromIst(dateStr, startTime);
@@ -256,10 +279,10 @@ function BookingCheckoutContent() {
 
   if (loadingProvider) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex items-center justify-center">
         <div className="flex flex-col items-center gap-2">
-          <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-semibold text-slate-500">Loading provider and service details...</p>
+          <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-semibold text-[#64748B] dark:text-[#82978A]">Loading provider and service details...</p>
         </div>
       </div>
     );
@@ -267,19 +290,19 @@ function BookingCheckoutContent() {
 
   if (!provider || !activeService) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <Logo size="sm" />
             <ThemeToggle />
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <AlertCircle className="w-10 h-10 text-rose-500 mb-3" />
-          <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">
+          <AlertCircle className="w-10 h-10 text-[#C94C4C] mb-3" />
+          <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">
             Unable to Prepare Checkout
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 mb-6">
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-2 mb-6">
             {providerError || 'The requested provider or service could not be found.'}
           </p>
           <Link href="/providers">
@@ -294,22 +317,22 @@ function BookingCheckoutContent() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between overflow-x-clip">
       {/* Header */}
-      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Link
               href={`/providers/${provider.id}`}
-              className="touch-target-min min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 shrink-0"
+              className="touch-target-min min-h-[38px] min-w-[38px] sm:min-h-0 sm:min-w-0 flex items-center gap-1 text-xs font-semibold text-[#64748B] dark:text-[#82978A] hover:text-[#17243A] dark:hover:text-[#F8F6F1] shrink-0"
               aria-label="Back to provider details"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden min-[375px]:inline">Back</span>
             </Link>
             <Logo size="sm" className="shrink-0" />
-            <span className="text-xs font-bold text-slate-400 hidden md:inline">&bull;</span>
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 hidden md:inline truncate">
+            <span className="text-xs font-bold text-[#CBD5E1] dark:text-[#334155] hidden md:inline">&bull;</span>
+            <span className="text-xs font-bold text-[#17243A] dark:text-[#F8F6F1] hidden md:inline truncate">
               Booking Checkout
             </span>
           </div>
@@ -317,10 +340,10 @@ function BookingCheckoutContent() {
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Live 10-Minute Hold Indicator */}
             <div
-              className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition-colors whitespace-nowrap tabular-nums ${
                 secondsRemaining > 120
-                  ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'
-                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 animate-pulse'
+                  ? 'bg-[#E9A23B]/15 text-[#9A5E08] dark:text-[#E9A23B] border-[#E9A23B]/40'
+                  : 'bg-[#C94C4C]/10 text-[#C94C4C] border-[#C94C4C]/40 animate-pulse'
               }`}
             >
               <Clock className="w-3.5 h-3.5 shrink-0" />
@@ -353,35 +376,35 @@ function BookingCheckoutContent() {
         {/* 3-Step Animated Stepper */}
         <nav aria-label="Checkout Progress" className="mb-6 sm:mb-8 max-w-xl mx-auto">
           <div className="flex items-center justify-between relative px-2">
-            <div className="absolute top-4 left-6 right-6 h-0.5 bg-slate-200 dark:bg-slate-800 -translate-y-1/2 -z-0" />
-            <div className="absolute top-4 left-6 w-1/2 h-0.5 bg-brand-600 -translate-y-1/2 -z-0 transition-all duration-500" />
+            <div className="absolute top-4 left-6 right-6 h-0.5 bg-[#E6E8EB] dark:bg-[#1E2B40] -translate-y-1/2 -z-0" />
+            <div className="absolute top-4 left-6 w-1/2 h-0.5 bg-[#17243A] dark:bg-[#E9A23B] -translate-y-1/2 -z-0 transition-all duration-500" />
 
             {/* Step 1 */}
             <div className="flex flex-col items-center gap-1.5 relative z-10 text-center">
-              <div className="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold shadow-md shadow-brand-500/30">
+              <div className="w-8 h-8 rounded-full bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center text-xs font-bold shadow-sm">
                 ✓
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-slate-700 dark:text-slate-300">
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#17243A] dark:text-[#F8F6F1]">
                 Service
               </span>
             </div>
 
             {/* Step 2 */}
             <div className="flex flex-col items-center gap-1.5 relative z-10 text-center">
-              <div className="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold ring-4 ring-brand-500/20 shadow-md shadow-brand-500/30">
+              <div className="w-8 h-8 rounded-full bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center text-xs font-bold ring-4 ring-[#E9A23B]/25 shadow-sm">
                 2
               </div>
-              <span className="text-[10px] sm:text-[11px] font-bold text-brand-600 dark:text-brand-400">
-                Address & Notes
+              <span className="text-[10px] sm:text-[11px] font-bold text-[#17243A] dark:text-[#E9A23B]">
+                Address &amp; Notes
               </span>
             </div>
 
             {/* Step 3 */}
             <div className="flex flex-col items-center gap-1.5 relative z-10 text-center">
-              <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center justify-center text-xs font-bold">
+              <div className="w-8 h-8 rounded-full bg-[#E6E8EB] dark:bg-[#1E2B40] text-[#64748B] dark:text-[#82978A] flex items-center justify-center text-xs font-bold">
                 3
               </div>
-              <span className="text-[10px] sm:text-[11px] font-medium text-slate-400">
+              <span className="text-[10px] sm:text-[11px] font-medium text-[#64748B] dark:text-[#82978A]">
                 Confirmed Visit
               </span>
             </div>
@@ -389,17 +412,17 @@ function BookingCheckoutContent() {
         </nav>
 
         <div className="mb-6">
-          <h1 className="text-xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-xl sm:text-3xl font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] tracking-tight">
             Confirm Your Service Booking
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#82978A] mt-1">
             Your appointment slot is temporarily reserved. Complete your address details below to confirm your booking.
           </p>
         </div>
 
         {/* Expired Slot Warning */}
         {secondsRemaining === 0 && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 flex items-center justify-between text-xs text-rose-700 dark:text-rose-300">
+          <div className="mb-6 p-4 rounded-2xl bg-[#C94C4C]/10 border border-[#C94C4C]/40 flex flex-wrap items-center justify-between gap-3 text-xs text-[#C94C4C]">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>Your 10-minute reserved slot has expired. The slot may now be claimed by other customers.</span>
@@ -417,17 +440,17 @@ function BookingCheckoutContent() {
           <div className="lg:col-span-7 space-y-6">
             <form onSubmit={handleConfirmBooking} id="booking-form" className="space-y-6">
               {/* Service Address Card */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
-                <div className="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
-                  <div className="w-8 h-8 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 flex items-center justify-center">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-elevation-1">
+                <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+                  <div className="w-8 h-8 rounded-xl bg-[#17243A]/5 dark:bg-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="font-heading font-bold text-slate-900 dark:text-white text-base">
-                      Service Address in Mumbai
+                    <h2 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base">
+                      Service Address in {CITY_CONFIG.name}
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Where the technician will visit for this service appointment
+                    <p className="text-xs text-[#64748B] dark:text-[#82978A]">
+                      Where the service professional will visit for this appointment
                     </p>
                   </div>
                 </div>
@@ -435,21 +458,21 @@ function BookingCheckoutContent() {
                 <div className="space-y-4">
                   {/* Quick Locality Selector */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Mumbai Locality / Area
+                    <label className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
+                      {CITY_CONFIG.name} Locality / Area
                     </label>
                     <select
                       value={selectedLocality}
                       onChange={(e) => {
-                        const loc = MUMBAI_AREAS.find((l) => l.name === e.target.value);
+                        const loc = CITY_CONFIG.areas.find((l) => l.name === e.target.value);
                         if (loc) {
                           setSelectedLocality(loc.name);
                           setPinCode(loc.pin);
                         }
                       }}
-                      className="w-full h-11 px-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-base md:text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 touch-manipulation"
+                      className="w-full h-11 px-3.5 rounded-2xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-base md:text-xs font-bold text-[#17243A] dark:text-[#F8F6F1] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] touch-manipulation"
                     >
-                      {MUMBAI_AREAS.map((loc) => (
+                      {CITY_CONFIG.areas.map((loc) => (
                         <option key={loc.name} value={loc.name}>
                           {loc.name} (PIN: {loc.pin})
                         </option>
@@ -459,7 +482,7 @@ function BookingCheckoutContent() {
 
                   <Input
                     label="Flat / House No. & Street Details"
-                    placeholder="e.g. #304, Emerald Court, 12th Main Road"
+                    placeholder="e.g. #304, Building Name, Street / Landmark"
                     value={flatBuilding}
                     onChange={(e) => setFlatBuilding(e.target.value)}
                     required
@@ -468,13 +491,14 @@ function BookingCheckoutContent() {
                   <div className="grid grid-cols-2 gap-3">
                     <Input
                       label="PIN Code"
+                      placeholder="6-digit PIN"
                       value={pinCode}
                       onChange={(e) => setPinCode(e.target.value)}
                       required
                     />
                     <Input
                       label="City"
-                      value="Mumbai, Maharashtra"
+                      value={`${CITY_CONFIG.name}, ${CITY_CONFIG.state}`}
                       disabled
                     />
                   </div>
@@ -482,17 +506,17 @@ function BookingCheckoutContent() {
               </div>
 
               {/* Contact & Special Notes Card */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
-                <div className="flex items-center gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
-                  <div className="w-8 h-8 rounded-xl bg-accent-50 dark:bg-accent-950/60 text-accent-600 flex items-center justify-center">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-elevation-1">
+                <div className="flex items-center gap-2.5 pb-4 mb-4 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+                  <div className="w-8 h-8 rounded-xl bg-[#E9A23B]/15 text-[#9A5E08] dark:text-[#E9A23B] flex items-center justify-center shrink-0">
                     <FileText className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="font-heading font-bold text-slate-900 dark:text-white text-base">
-                      Contact Phone & Instructions
+                    <h2 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base">
+                      Contact Phone &amp; Instructions
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      The service pro will call this number prior to arrival
+                    <p className="text-xs text-[#64748B] dark:text-[#82978A]">
+                      The provider may use your booking details or chat if arrival directions are needed
                     </p>
                   </div>
                 </div>
@@ -501,21 +525,22 @@ function BookingCheckoutContent() {
                   <Input
                     label="Contact Mobile Number (+91)"
                     type="tel"
+                    placeholder="e.g. +91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     required
                   />
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <label className="text-xs font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                       Special Instructions / Problem Description (Optional)
                     </label>
                     <textarea
                       rows={3}
-                      placeholder="e.g. Please bring an extra 16A socket and call when you reach the security gate."
+                      placeholder="Share landmark details, gate entry instructions, or a brief note on the work needed."
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-base md:text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500 touch-manipulation"
+                      className="w-full px-3.5 py-2.5 rounded-2xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] text-base md:text-xs text-[#17243A] dark:text-[#F8F6F1] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] touch-manipulation"
                     />
                   </div>
                 </div>
@@ -525,40 +550,40 @@ function BookingCheckoutContent() {
 
           {/* Right Column: Order Summary & Instant Checkout */}
           <div className="lg:col-span-5 sticky top-24 space-y-4">
-            <Card glass className="border-slate-200 dark:border-slate-800 shadow-xl p-4 sm:p-6">
-              <h3 className="font-heading font-extrabold text-slate-900 dark:text-white text-base pb-3 border-b border-slate-200/60 dark:border-slate-800/60">
+            <Card className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] shadow-elevation-2 p-4 sm:p-6">
+              <h3 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-base pb-3 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                 Order Summary
               </h3>
 
               {/* Provider Info */}
-              <div className="py-3 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-brand-600 text-white font-extrabold flex items-center justify-center text-sm shrink-0">
-                  {provider.businessName.charAt(0)}
+              <div className="py-3 border-b border-[#E6E8EB] dark:border-[#1E2B40] flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] font-extrabold flex items-center justify-center text-sm shrink-0">
+                  {provider.businessName.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <h4 className="font-heading font-bold text-slate-900 dark:text-white text-sm">
+                  <h4 className="font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] text-sm">
                     {provider.businessName}
                   </h4>
-                  <span className="text-[11px] text-slate-500">{provider.category.name}</span>
+                  <span className="text-[11px] text-[#64748B] dark:text-[#82978A]">{provider.category.name}</span>
                 </div>
               </div>
 
               {/* Service & Time Breakdown */}
-              <div className="py-3 border-b border-slate-100 dark:border-slate-800 space-y-2 text-xs">
+              <div className="py-3 border-b border-[#E6E8EB] dark:border-[#1E2B40] space-y-2 text-xs">
                 <div className="flex justify-between items-start">
-                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                  <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">
                     {activeService.title}
                   </span>
-                  <span className="font-extrabold text-slate-900 dark:text-white shrink-0 ml-2">
+                  <span className="font-extrabold text-[#17243A] dark:text-[#E9A23B] shrink-0 ml-2 tabular-nums">
                     ₹{activeService.price}
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-brand-500" />
+                <div className="text-[11px] text-[#64748B] dark:text-[#82978A] flex items-center gap-1.5 tabular-nums">
+                  <Clock className="w-3.5 h-3.5 text-[#E9A23B]" />
                   <span>Duration: {activeService.durationMinutes} mins</span>
                 </div>
-                <div className="text-[11px] text-brand-700 dark:text-brand-300 font-semibold flex items-center gap-1.5 bg-brand-50/50 dark:bg-brand-950/30 p-2 rounded-xl">
-                  <Calendar className="w-3.5 h-3.5 text-brand-600" />
+                <div className="text-[11px] text-[#17243A] dark:text-[#F8F6F1] font-semibold flex items-center gap-1.5 bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] p-2.5 rounded-xl tabular-nums">
+                  <Calendar className="w-3.5 h-3.5 text-[#25845A]" />
                   <span>
                     {dateStr} &bull; {startTime} to {endTime} IST
                   </span>
@@ -566,29 +591,25 @@ function BookingCheckoutContent() {
               </div>
 
               {/* Pricing Breakdown */}
-              <div className="py-3 space-y-1.5 text-xs">
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>Inspection & Service Fee</span>
-                  <span>₹{activeService.price}</span>
+              <div className="py-3 space-y-2 text-xs">
+                <div className="flex justify-between text-[#64748B] dark:text-[#82978A]">
+                  <span>Inspection &amp; Service Fee</span>
+                  <span className="tabular-nums font-medium text-[#17243A] dark:text-[#F8F6F1]">₹{activeService.price}</span>
                 </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>Platform & Convenience Fee</span>
-                  <span className="text-emerald-600 font-bold">FREE</span>
+                <div className="flex justify-between text-[#64748B] dark:text-[#82978A]">
+                  <span>Platform &amp; Convenience Fee</span>
+                  <span className="text-[#25845A] font-bold">FREE</span>
                 </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>GST (18%)</span>
-                  <span className="text-slate-500">Included</span>
-                </div>
-                <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-between text-lg font-extrabold text-slate-900 dark:text-white">
+                <div className="pt-2.5 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex justify-between text-lg font-extrabold text-[#17243A] dark:text-[#F8F6F1]">
                   <span>Total Amount</span>
-                  <span className="text-brand-600 dark:text-brand-400">₹{activeService.price}</span>
+                  <span className="text-[#17243A] dark:text-[#E9A23B] tabular-nums">₹{activeService.price}</span>
                 </div>
               </div>
 
               {/* Confirmation Button */}
               <div className="pt-3">
                 {errorMessage && (
-                  <div className="mb-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-xs font-medium text-rose-600 dark:text-rose-400 flex items-start gap-2">
+                  <div className="mb-3 p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/40 text-xs font-medium text-[#C94C4C] flex items-start gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{errorMessage}</span>
                   </div>
@@ -596,7 +617,7 @@ function BookingCheckoutContent() {
                 <Button
                   type="submit"
                   form="booking-form"
-                  variant="primary"
+                  variant="amber"
                   size="lg"
                   className="w-full min-h-[48px] text-sm md:text-base font-bold touch-manipulation"
                   disabled={submitting || secondsRemaining === 0}
@@ -605,21 +626,21 @@ function BookingCheckoutContent() {
                   {submitting ? 'Confirming Booking...' : 'Confirm & Book Appointment'}
                 </Button>
 
-                <div className="flex items-center justify-center gap-1.5 text-[10px] text-slate-500 mt-2.5">
-                  <Lock className="w-3 h-3 text-emerald-500" />
-                  <span>Zero-Risk Booking &bull; Pay After Service or Online</span>
+                <div className="flex items-center justify-center gap-1.5 text-[10px] text-[#64748B] dark:text-[#82978A] mt-2.5">
+                  <Lock className="w-3 h-3 text-[#25845A]" />
+                  <span>Zero-Risk Booking &bull; Payment Due at Service</span>
                 </div>
               </div>
             </Card>
 
             {/* Booking Protection Info */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-xs space-y-2">
-              <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
-                <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-2xl p-4 text-xs space-y-2">
+              <div className="flex items-center gap-2 text-[#17243A] dark:text-[#F8F6F1] font-semibold">
+                <ShieldCheck className="w-4 h-4 text-[#25845A] shrink-0" />
                 <span>No Double Bookings</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-800 dark:text-slate-200 font-semibold">
-                <CheckCircle2 className="w-4 h-4 text-brand-500 shrink-0" />
+              <div className="flex items-center gap-2 text-[#17243A] dark:text-[#F8F6F1] font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-[#17243A] dark:text-[#E9A23B] shrink-0" />
                 <span>Transparent Upfront Pricing</span>
               </div>
             </div>
@@ -637,10 +658,10 @@ export default function BookingCheckoutPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
+        <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex items-center justify-center">
           <div className="flex flex-col items-center gap-2">
-            <div className="w-8 h-8 border-3 border-brand-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs font-semibold text-slate-500">Securing Your Slot & Preparing Checkout...</p>
+            <div className="w-8 h-8 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs font-semibold text-[#64748B] dark:text-[#82978A]">Securing Your Slot &amp; Preparing Checkout...</p>
           </div>
         </div>
       }

@@ -401,31 +401,31 @@ export default function AdminDashboardPage() {
 
   if (isAuthLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="w-10 h-10 border-4 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F6F1] dark:bg-[#0E1624]">
+        <div className="w-10 h-10 border-4 border-[#17243A] dark:border-[#E9A23B] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <Logo size="sm" />
             <ThemeToggle />
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#E9A23B]/15 text-[#9A5E08] dark:text-[#E9A23B] flex items-center justify-center mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">Admin Authentication Required</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 mb-6">
-            Please log in with an administrator account to access the Trust & Safety console.
+          <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">Admin Authentication Required</h2>
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-2 mb-6">
+            Please log in with an administrator account to access the Trust &amp; Safety console.
           </p>
           <Link href="/auth/login?redirect=/dashboard/admin">
-            <Button variant="primary" size="md">
+            <Button variant="amber" size="md">
               Log In to Admin Console
             </Button>
           </Link>
@@ -437,19 +437,19 @@ export default function AdminDashboardPage() {
 
   if (user?.role !== 'ADMIN') {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between">
-        <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
+      <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between">
+        <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <Logo size="sm" />
             <ThemeToggle />
           </div>
         </header>
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center mb-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#C94C4C]/15 text-[#C94C4C] flex items-center justify-center mb-4">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-heading font-bold text-slate-900 dark:text-white">Access Denied</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-2 mb-6">
+          <h2 className="text-lg font-heading font-bold text-[#17243A] dark:text-[#F8F6F1]">Access Denied</h2>
+          <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-2 mb-6">
             Your account ({user?.email}) does not have administrator privileges.
           </p>
           <Link href="/">
@@ -464,14 +464,14 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-between overflow-x-clip">
+    <div className="min-h-screen bg-[#F8F6F1] dark:bg-[#0E1624] flex flex-col justify-between overflow-x-clip">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-50 glass-nav border-b border-slate-200/60 dark:border-slate-800/60">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-50 bg-white/95 dark:bg-[#0E1624]/95 backdrop-blur-md border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Logo size="sm" className="shrink-0" />
             <div className="hidden sm:flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+              <span className="text-xs font-bold text-[#64748B] dark:text-[#82978A] uppercase tracking-widest">
                 Admin Console
               </span>
               <Badge variant="brand" size="sm">
@@ -498,7 +498,7 @@ export default function AdminDashboardPage() {
       </header>
 
       {/* Main Admin Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-8 flex-1 w-full">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-10 flex-1 w-full">
         {/* Toast */}
         <AnimatePresence>
           {toastMessage && (
@@ -506,9 +506,9 @@ export default function AdminDashboardPage() {
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-2xl flex items-center gap-2.5 text-xs font-bold"
+              className="fixed top-20 right-6 z-50 p-4 rounded-2xl bg-[#17243A] text-[#F8F6F1] dark:bg-[#F8F6F1] dark:text-[#17243A] shadow-elevation-2 flex items-center gap-2.5 text-xs font-bold"
             >
-              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <CheckCircle2 className="w-4 h-4 text-[#25845A]" />
               <span>{toastMessage}</span>
             </motion.div>
           )}
@@ -516,77 +516,77 @@ export default function AdminDashboardPage() {
 
         {/* Dashboard Title & Overview */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-slate-900 dark:text-white">
-            Trust & Safety Administration
+          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-[#17243A] dark:text-[#F8F6F1] tracking-tight">
+            Trust &amp; Safety Administration
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#82978A] mt-1">
             Review reported customer reviews, monitor anti-fraud flags, manage provider verification badges, and inspect system audit trails.
           </p>
         </div>
 
         {/* KPI Metrics Cards (Real Database Values) */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 mb-6">
-          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2">
+          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs font-semibold">Customers</span>
-              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-500" />
+              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#233B5D] dark:text-[#82978A]" />
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="text-lg sm:text-2xl font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
               {loadingStats ? '...' : stats?.totalCustomers || 0}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400">
+            <span className="text-[10px] sm:text-[11px] text-[#64748B] dark:text-[#82978A] tabular-nums">
               {stats?.totalUsers || 0} total users
             </span>
           </Card>
 
-          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2">
+          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs font-semibold">Providers</span>
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500" />
+              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#25845A]" />
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="text-lg sm:text-2xl font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
               {loadingStats ? '...' : stats?.totalProviders || 0}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-emerald-600 font-semibold">
+            <span className="text-[10px] sm:text-[11px] text-[#25845A] font-semibold tabular-nums">
               {stats?.verifiedProviders || 0} verified &bull; {stats?.pendingProviders ?? 0} pending
             </span>
           </Card>
 
-          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2">
+          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs font-semibold">Bookings</span>
-              <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-brand-500" />
+              <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#17243A] dark:text-[#E9A23B]" />
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="text-lg sm:text-2xl font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
               {loadingStats ? '...' : stats?.totalBookings || 0}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-500 font-semibold">
+            <span className="text-[10px] sm:text-[11px] text-[#64748B] dark:text-[#82978A] font-semibold tabular-nums">
               {stats?.confirmedBookings ?? 0} confirmed &bull; {stats?.cancelledBookings ?? 0} cancelled
             </span>
           </Card>
 
-          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2">
+          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+            <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs font-semibold">Booking Value</span>
-              <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
+              <DollarSign className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#E9A23B]" />
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="text-lg sm:text-2xl font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
               {loadingStats ? '...' : `₹${(stats?.totalBookingValue || 0).toLocaleString('en-IN')}`}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-slate-400">
+            <span className="text-[10px] sm:text-[11px] text-[#64748B] dark:text-[#82978A] tabular-nums">
               Collected: ₹{(stats?.collectedPaymentRevenue || 0).toLocaleString('en-IN')}
             </span>
           </Card>
 
-          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl border-slate-200 dark:border-slate-800 col-span-2 lg:col-span-1">
-            <div className="flex items-center justify-between text-slate-400 mb-1.5 sm:mb-2">
+          <Card className="p-3 sm:p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] col-span-2 lg:col-span-1">
+            <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-1.5 sm:mb-2">
               <span className="text-[11px] sm:text-xs font-semibold">Flagged</span>
-              <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-500" />
+              <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C94C4C]" />
             </div>
-            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            <div className="text-lg sm:text-2xl font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
               {loadingStats ? '...' : stats?.pendingFlagsCount || 0}
             </div>
-            <span className="text-[10px] sm:text-[11px] text-rose-600 font-semibold">
+            <span className="text-[10px] sm:text-[11px] text-[#C94C4C] font-semibold tabular-nums">
               {stats?.totalReviewsCount || 0} total reviews
             </span>
           </Card>
@@ -595,13 +595,13 @@ export default function AdminDashboardPage() {
         {/* Recent Activity Summary */}
         {(stats?.recentBookings?.length || stats?.recentProviders?.length) ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <Card className="p-4 sm:p-5 rounded-2xl border-slate-200 dark:border-slate-800">
+            <Card className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Bookings</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#82978A]">Recent Bookings</h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab('bookings')}
-                  className="text-[11px] font-semibold text-brand-600 hover:underline"
+                  className="text-[11px] font-semibold text-[#17243A] dark:text-[#E9A23B] hover:underline"
                 >
                   View all
                 </button>
@@ -609,33 +609,33 @@ export default function AdminDashboardPage() {
               {stats?.recentBookings?.length ? (
                 <div className="space-y-2 text-xs">
                   {stats.recentBookings.map((b) => (
-                    <div key={b.id} className="flex items-center justify-between py-1.5 border-b last:border-0 border-slate-100 dark:border-slate-800">
+                    <div key={b.id} className="flex items-center justify-between py-1.5 border-b last:border-0 border-[#E6E8EB] dark:border-[#1E2B40]">
                       <div>
-                        <span className="font-mono font-bold text-brand-600">{b.bookingNumber}</span>{' '}
-                        <span className="text-slate-700 dark:text-slate-300 font-medium">{b.serviceTitle}</span>
-                        <div className="text-[11px] text-slate-400">
+                        <span className="font-mono font-bold text-[#9A5E08] dark:text-[#E9A23B]">{b.bookingNumber}</span>{' '}
+                        <span className="text-[#17243A] dark:text-[#F8F6F1] font-medium">{b.serviceTitle}</span>
+                        <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                           {b.customerName} &rarr; {b.providerName} &bull; {formatIstDateTime(b.startTs)}
                         </div>
                       </div>
-                      <div className="text-right shrink-0 ml-2">
-                        <div className="font-bold text-slate-900 dark:text-white">₹{b.totalAmount}</div>
-                        <span className="text-[10px] uppercase font-bold text-slate-500">{b.status}</span>
+                      <div className="text-right shrink-0 ml-2 tabular-nums">
+                        <div className="font-bold text-[#17243A] dark:text-[#F8F6F1]">₹{b.totalAmount}</div>
+                        <span className="text-[10px] uppercase font-bold text-[#64748B] dark:text-[#82978A]">{b.status}</span>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">No bookings recorded yet.</p>
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">No bookings recorded yet.</p>
               )}
             </Card>
 
-            <Card className="p-4 sm:p-5 rounded-2xl border-slate-200 dark:border-slate-800">
+            <Card className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Recent Provider Registrations</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B] dark:text-[#82978A]">Recent Provider Registrations</h3>
                 <button
                   type="button"
                   onClick={() => setActiveTab('providers')}
-                  className="text-[11px] font-semibold text-brand-600 hover:underline"
+                  className="text-[11px] font-semibold text-[#17243A] dark:text-[#E9A23B] hover:underline"
                 >
                   Manage
                 </button>
@@ -643,10 +643,10 @@ export default function AdminDashboardPage() {
               {stats?.recentProviders?.length ? (
                 <div className="space-y-2 text-xs">
                   {stats.recentProviders.map((p) => (
-                    <div key={p.id} className="flex items-center justify-between py-1.5 border-b last:border-0 border-slate-100 dark:border-slate-800">
+                    <div key={p.id} className="flex items-center justify-between py-1.5 border-b last:border-0 border-[#E6E8EB] dark:border-[#1E2B40]">
                       <div>
-                        <span className="font-bold text-slate-900 dark:text-white">{p.businessName}</span>
-                        <div className="text-[11px] text-slate-400">
+                        <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">{p.businessName}</span>
+                        <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                           {p.categoryName} &bull; {p.city}
                         </div>
                       </div>
@@ -657,14 +657,14 @@ export default function AdminDashboardPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">No providers registered yet.</p>
+                <p className="text-xs text-[#64748B] dark:text-[#82978A]">No providers registered yet.</p>
               )}
             </Card>
           </div>
         ) : null}
 
         {tabError && (
-          <div className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs font-medium text-rose-600 dark:text-rose-400">
+          <div className="mb-4 p-3 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-xs font-medium text-[#C94C4C]">
             {tabError}
           </div>
         )}
@@ -693,10 +693,10 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setReviewSubTab('flagged')}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-xl transition-colors ${
+                  className={`text-xs font-bold px-3.5 py-1.5 rounded-xl transition-colors ${
                     reviewSubTab === 'flagged'
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                      : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                   }`}
                 >
                   Flagged Queue
@@ -704,10 +704,10 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setReviewSubTab('all_reviews')}
-                  className={`text-xs font-bold px-3 py-1.5 rounded-xl transition-colors ${
+                  className={`text-xs font-bold px-3.5 py-1.5 rounded-xl transition-colors ${
                     reviewSubTab === 'all_reviews'
-                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                      : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                      ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                      : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                   }`}
                 >
                   All Reviews
@@ -725,8 +725,8 @@ export default function AdminDashboardPage() {
                       onClick={() => setReviewFilter(f)}
                       className={`text-xs font-bold px-3 py-1.5 rounded-xl capitalize transition-colors ${
                         reviewFilter === f
-                          ? 'bg-brand-600 text-white'
-                          : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                          ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                          : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                       }`}
                     >
                       {f}
@@ -734,20 +734,20 @@ export default function AdminDashboardPage() {
                   ))}
                 </div>
                 {allReviewsLoading ? (
-                  <div className="py-16 text-center text-xs text-slate-400">Loading reviews...</div>
+                  <div className="py-16 text-center text-xs text-[#64748B] dark:text-[#82978A]">Loading reviews...</div>
                 ) : allReviews.length === 0 ? (
-                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center text-xs text-slate-400">
+                  <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center text-xs text-[#64748B] dark:text-[#82978A]">
                     No customer reviews match the selected filter.
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {allReviews.map((rev) => (
-                      <Card key={rev.id} className="p-4 border-slate-200 dark:border-slate-800">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+                      <Card key={rev.id} className="p-4 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                           <div className="text-xs">
-                            <span className="font-mono font-bold text-slate-400 mr-2">#{rev.booking?.bookingNumber}</span>
-                            <span className="font-bold text-slate-900 dark:text-white">{rev.customer?.name}</span>
-                            <span className="text-slate-400"> &rarr; {rev.provider?.businessName}</span>
+                            <span className="font-mono font-bold text-[#64748B] mr-2">#{rev.booking?.bookingNumber}</span>
+                            <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">{rev.customer?.name}</span>
+                            <span className="text-[#64748B] dark:text-[#82978A]"> &rarr; {rev.provider?.businessName}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Badge variant={rev.isFlagged ? 'destructive' : 'success'} size="sm">
@@ -763,8 +763,8 @@ export default function AdminDashboardPage() {
                             </Button>
                           </div>
                         </div>
-                        <p className="text-xs text-slate-700 dark:text-slate-300 mt-2">
-                          <strong className="text-amber-500 mr-1.5">{rev.rating}★</strong>
+                        <p className="text-xs text-[#475569] dark:text-[#CBD5E1] mt-2">
+                          <strong className="text-[#E9A23B] mr-1.5 tabular-nums">{rev.rating}★</strong>
                           {rev.comment}
                         </p>
                       </Card>
@@ -783,30 +783,30 @@ export default function AdminDashboardPage() {
                     onClick={() => setFlagFilter(f)}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl capitalize transition-colors ${
                       flagFilter === f
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                        : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                     }`}
                   >
                     {f.replace('_', ' ')}
                   </button>
                 ))}
               </div>
-              <span className="text-xs text-slate-400">{flags.length} records</span>
+              <span className="text-xs text-[#64748B] dark:text-[#82978A] tabular-nums">{flags.length} records</span>
             </div>
 
             {flagsLoading ? (
-              <div className="py-20 text-center text-xs text-slate-400">
-                <Clock className="w-6 h-6 animate-spin text-brand-600 mx-auto mb-2" />
+              <div className="py-20 text-center text-xs text-[#64748B] dark:text-[#82978A]">
+                <Clock className="w-6 h-6 animate-spin text-[#17243A] dark:text-[#E9A23B] mx-auto mb-2" />
                 Loading moderation queue...
               </div>
             ) : flags.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center">
-                <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
-                <h3 className="font-bold text-base text-slate-900 dark:text-white">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center">
+                <CheckCircle2 className="w-10 h-10 text-[#25845A] mx-auto mb-3" />
+                <h3 className="font-bold text-base text-[#17243A] dark:text-[#F8F6F1]">
                   Moderation Queue is Clear
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-                  No flagged reviews match the selected filter. The automated anti-fraud engine is monitoring incoming submissions.
+                <p className="text-xs text-[#64748B] dark:text-[#82978A] mt-1 max-w-sm mx-auto">
+                  No flagged reviews match the selected filter. The moderation engine is monitoring incoming submissions.
                 </p>
               </div>
             ) : (
@@ -814,11 +814,11 @@ export default function AdminDashboardPage() {
                 {flags.map((flag) => (
                   <Card
                     key={flag.id}
-                    className="p-5 border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow"
+                    className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40] shadow-elevation-1 hover:shadow-elevation-2 transition-shadow"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-mono font-bold text-slate-400">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E6E8EB] dark:border-[#1E2B40]">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-mono font-bold text-[#64748B]">
                           #{flag.review.bookingNumber}
                         </span>
                         <Badge
@@ -833,12 +833,12 @@ export default function AdminDashboardPage() {
                         >
                           {flag.status.replace('_', ' ')}
                         </Badge>
-                        <span className="text-[11px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 px-2 py-0.5 rounded-md border border-rose-200 dark:border-rose-900">
+                        <span className="text-[11px] font-bold uppercase tracking-wider bg-[#C94C4C]/10 text-[#C94C4C] px-2 py-0.5 rounded-md border border-[#C94C4C]/30">
                           Reason: {flag.reason.replace('_', ' ')}
                         </span>
                       </div>
-                      <span className="text-xs text-slate-400">
-                        Reported by: <strong>{flag.reportedByName}</strong>
+                      <span className="text-xs text-[#64748B] dark:text-[#82978A]">
+                        Reported by: <strong className="text-[#17243A] dark:text-[#F8F6F1]">{flag.reportedByName}</strong>
                       </span>
                     </div>
 
@@ -850,39 +850,39 @@ export default function AdminDashboardPage() {
                               key={i}
                               className={`w-3.5 h-3.5 ${
                                 i < flag.review.rating
-                                  ? 'text-amber-400 fill-amber-400'
-                                  : 'text-slate-200 dark:text-slate-700'
+                                  ? 'text-[#E9A23B] fill-[#E9A23B]'
+                                  : 'text-[#CBD5E1] dark:text-[#334155]'
                               }`}
                             />
                           ))}
                         </div>
-                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                        <span className="text-xs font-bold text-[#17243A] dark:text-[#F8F6F1]">
                           {flag.review.customerName} &bull; Reviewed {flag.review.providerName}
                         </span>
                       </div>
-                      <blockquote className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 italic leading-relaxed">
-                        "{flag.review.comment}"
+                      <blockquote className="text-xs sm:text-sm text-[#475569] dark:text-[#CBD5E1] bg-[#F8F6F1] dark:bg-[#0E1624] p-3.5 rounded-2xl border border-[#E6E8EB] dark:border-[#1E2B40] italic leading-relaxed">
+                        &ldquo;{flag.review.comment}&rdquo;
                       </blockquote>
                       {flag.details && (
-                        <p className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-2">
+                        <p className="text-xs text-[#C94C4C] font-medium mt-2">
                           Reporter notes: {flag.details}
                         </p>
                       )}
                       {flag.adminNotes && (
-                        <p className="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">
+                        <p className="text-xs text-[#17243A] dark:text-[#E9A23B] font-medium mt-1">
                           Admin resolution notes: {flag.adminNotes}
                         </p>
                       )}
                     </div>
 
                     {flag.status === 'pending' && (
-                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-2.5">
+                      <div className="pt-3 border-t border-[#E6E8EB] dark:border-[#1E2B40] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-2.5">
                         <Button
                           variant="ghost"
                           size="sm"
                           disabled={resolvingId === flag.id}
                           onClick={() => handleResolveFlag(flag.id, 'resolved_kept')}
-                          className="text-slate-600 hover:text-slate-900 dark:text-slate-400 min-h-[44px] sm:min-h-0 touch-manipulation"
+                          className="text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] min-h-[44px] sm:min-h-0 touch-manipulation"
                         >
                           Keep Review (Dismiss Flag)
                         </Button>
@@ -893,7 +893,7 @@ export default function AdminDashboardPage() {
                           onClick={() => handleResolveFlag(flag.id, 'resolved_removed')}
                           className="min-h-[44px] sm:min-h-0 touch-manipulation"
                         >
-                          Remove Review & Recalculate Rating
+                          Remove Review &amp; Recalculate Rating
                         </Button>
                       </div>
                     )}
@@ -912,13 +912,13 @@ export default function AdminDashboardPage() {
             {/* Search & Status Filter */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative max-w-md flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={providerSearch}
                   onChange={(e) => setProviderSearch(e.target.value)}
                   placeholder="Search provider by name, email, category, or city..."
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-9 pr-4 py-2.5 rounded-2xl text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 min-h-[44px] touch-manipulation"
+                  className="w-full bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] pl-9 pr-4 py-2.5 rounded-2xl text-base sm:text-xs text-[#17243A] dark:text-[#F8F6F1] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] min-h-[44px] touch-manipulation"
                 />
               </div>
 
@@ -930,8 +930,8 @@ export default function AdminDashboardPage() {
                     onClick={() => setProviderStatusFilter(status)}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl capitalize transition-colors ${
                       providerStatusFilter === status
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                        : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                     }`}
                   >
                     {status === 'unverified' ? 'Pending / Unverified' : status}
@@ -941,18 +941,18 @@ export default function AdminDashboardPage() {
             </div>
 
             {providersLoading ? (
-              <div className="py-20 text-center text-xs text-slate-400">Loading providers...</div>
+              <div className="py-20 text-center text-xs text-[#64748B]">Loading providers...</div>
             ) : filteredProviders.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center text-xs text-slate-400">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center text-xs text-[#64748B]">
                 No providers match your search or verification filter.
               </div>
             ) : (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl overflow-hidden shadow-elevation-1">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[780px]">
-                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                    <thead className="bg-[#F8F6F1] dark:bg-[#0E1624] text-[#64748B] dark:text-[#82978A] border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                       <tr>
-                        <th className="p-4 font-bold">Business & Owner</th>
+                        <th className="p-4 font-bold">Business &amp; Owner</th>
                         <th className="p-4 font-bold">Category</th>
                         <th className="p-4 font-bold">City / Location</th>
                         <th className="p-4 font-bold">Services / Bookings</th>
@@ -960,29 +960,29 @@ export default function AdminDashboardPage() {
                         <th className="p-4 font-bold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                    <tbody className="divide-y divide-[#E6E8EB] dark:divide-[#1E2B40] text-[#475569] dark:text-[#CBD5E1]">
                       {filteredProviders.map((prov) => (
-                        <tr key={prov.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                        <tr key={prov.id} className="hover:bg-[#F8F6F1]/60 dark:hover:bg-[#0E1624]/40">
                           <td className="p-4">
-                            <div className="font-bold text-slate-900 dark:text-white">{prov.businessName}</div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="font-bold text-[#17243A] dark:text-[#F8F6F1]">{prov.businessName}</div>
+                            <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                               {prov.user?.name} ({prov.user?.email})
                             </div>
                           </td>
                           <td className="p-4">{prov.category?.name}</td>
                           <td className="p-4">{prov.city}</td>
-                          <td className="p-4">
-                            <span className="font-semibold">{prov.services?.length || 0} services</span>{' '}
-                            <span className="text-slate-400">&bull; {prov._count?.bookings || 0} bookings</span>
+                          <td className="p-4 tabular-nums">
+                            <span className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">{prov.services?.length || 0} services</span>{' '}
+                            <span className="text-[#64748B]">&bull; {prov._count?.bookings || 0} bookings</span>
                           </td>
                           <td className="p-4">
                             {prov.isVerified ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#25845A] bg-[#25845A]/15 px-2.5 py-1 rounded-full">
                                 <ShieldCheck className="w-3.5 h-3.5" />
                                 Verified
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 bg-amber-50 dark:bg-amber-950/60 px-2.5 py-1 rounded-full">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9A5E08] dark:text-[#E9A23B] bg-[#E9A23B]/15 px-2.5 py-1 rounded-full">
                                 Pending / Unverified
                               </span>
                             )}
@@ -1008,11 +1008,11 @@ export default function AdminDashboardPage() {
                               </Button>
                             ) : (
                               <Button
-                                variant="primary"
+                                variant="amber"
                                 size="sm"
                                 disabled={togglingProviderId === prov.id}
                                 onClick={() => handleToggleVerification(prov.id, true)}
-                                className="text-xs"
+                                className="text-xs font-bold"
                               >
                                 Approve Provider
                               </Button>
@@ -1033,13 +1033,13 @@ export default function AdminDashboardPage() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative max-w-md flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   placeholder="Search customer by name or email..."
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-9 pr-4 py-2.5 rounded-2xl text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 min-h-[44px]"
+                  className="w-full bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] pl-9 pr-4 py-2.5 rounded-2xl text-base sm:text-xs text-[#17243A] dark:text-[#F8F6F1] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] min-h-[44px]"
                 />
               </div>
               <div className="flex gap-2">
@@ -1050,8 +1050,8 @@ export default function AdminDashboardPage() {
                     onClick={() => setCustomerStatusFilter(st)}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl capitalize transition-colors ${
                       customerStatusFilter === st
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                        : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                     }`}
                   >
                     {st}
@@ -1064,16 +1064,16 @@ export default function AdminDashboardPage() {
             </div>
 
             {customersLoading ? (
-              <div className="py-16 text-center text-xs text-slate-400">Loading customers...</div>
+              <div className="py-16 text-center text-xs text-[#64748B]">Loading customers...</div>
             ) : customers.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center text-xs text-slate-400">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center text-xs text-[#64748B]">
                 No customers match your search criteria.
               </div>
             ) : (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl overflow-hidden shadow-elevation-1">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[700px]">
-                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                    <thead className="bg-[#F8F6F1] dark:bg-[#0E1624] text-[#64748B] dark:text-[#82978A] border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                       <tr>
                         <th className="p-4 font-bold">Customer</th>
                         <th className="p-4 font-bold">Phone</th>
@@ -1083,16 +1083,16 @@ export default function AdminDashboardPage() {
                         <th className="p-4 font-bold text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                    <tbody className="divide-y divide-[#E6E8EB] dark:divide-[#1E2B40] text-[#475569] dark:text-[#CBD5E1]">
                       {customers.map((c) => (
-                        <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
+                        <tr key={c.id} className="hover:bg-[#F8F6F1]/60 dark:hover:bg-[#0E1624]/40">
                           <td className="p-4">
-                            <div className="font-bold text-slate-900 dark:text-white">{c.name}</div>
-                            <div className="text-[11px] text-slate-400">{c.email}</div>
+                            <div className="font-bold text-[#17243A] dark:text-[#F8F6F1]">{c.name}</div>
+                            <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">{c.email}</div>
                           </td>
                           <td className="p-4">{c.phone || '—'}</td>
-                          <td className="p-4">{formatIstDateTime(c.createdAt)}</td>
-                          <td className="p-4 font-semibold">{c.bookingsCount}</td>
+                          <td className="p-4 tabular-nums">{formatIstDateTime(c.createdAt)}</td>
+                          <td className="p-4 font-semibold tabular-nums">{c.bookingsCount}</td>
                           <td className="p-4">
                             <Badge variant={c.isDisabled ? 'destructive' : 'success'} size="sm">
                               {c.isDisabled ? 'Disabled' : 'Active'}
@@ -1130,13 +1130,13 @@ export default function AdminDashboardPage() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="relative max-w-md flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={bookingSearch}
                   onChange={(e) => setBookingSearch(e.target.value)}
                   placeholder="Search by booking number, customer, or provider..."
-                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 pl-9 pr-4 py-2.5 rounded-2xl text-base sm:text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 min-h-[44px]"
+                  className="w-full bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] pl-9 pr-4 py-2.5 rounded-2xl text-base sm:text-xs text-[#17243A] dark:text-[#F8F6F1] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#E9A23B] min-h-[44px]"
                 />
               </div>
               <div className="flex gap-2 flex-wrap">
@@ -1147,8 +1147,8 @@ export default function AdminDashboardPage() {
                     onClick={() => setBookingStatusFilter(st)}
                     className={`text-xs font-bold px-3 py-1.5 rounded-xl capitalize transition-colors ${
                       bookingStatusFilter === st
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+                        ? 'bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A]'
+                        : 'bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] text-[#64748B] dark:text-[#82978A]'
                     }`}
                   >
                     {st}
@@ -1161,19 +1161,19 @@ export default function AdminDashboardPage() {
             </div>
 
             {bookingsLoading ? (
-              <div className="py-16 text-center text-xs text-slate-400">Loading bookings...</div>
+              <div className="py-16 text-center text-xs text-[#64748B]">Loading bookings...</div>
             ) : bookings.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center text-xs text-slate-400">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center text-xs text-[#64748B]">
                 No bookings match the selected search or status filter.
               </div>
             ) : (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-xs">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl overflow-hidden shadow-elevation-1">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[780px]">
-                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                    <thead className="bg-[#F8F6F1] dark:bg-[#0E1624] text-[#64748B] dark:text-[#82978A] border-b border-[#E6E8EB] dark:border-[#1E2B40]">
                       <tr>
                         <th className="p-4 font-bold">Booking #</th>
-                        <th className="p-4 font-bold">Service & Time (IST)</th>
+                        <th className="p-4 font-bold">Service &amp; Time (IST)</th>
                         <th className="p-4 font-bold">Customer</th>
                         <th className="p-4 font-bold">Provider</th>
                         <th className="p-4 font-bold">Amount</th>
@@ -1181,20 +1181,20 @@ export default function AdminDashboardPage() {
                         <th className="p-4 font-bold text-right">View</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300">
+                    <tbody className="divide-y divide-[#E6E8EB] dark:divide-[#1E2B40] text-[#475569] dark:text-[#CBD5E1]">
                       {bookings.map((b) => (
-                        <tr key={b.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30">
-                          <td className="p-4 font-mono font-bold text-brand-600">{b.bookingNumber}</td>
+                        <tr key={b.id} className="hover:bg-[#F8F6F1]/60 dark:hover:bg-[#0E1624]/40">
+                          <td className="p-4 font-mono font-bold text-[#9A5E08] dark:text-[#E9A23B]">{b.bookingNumber}</td>
                           <td className="p-4">
-                            <div className="font-bold text-slate-900 dark:text-white">{b.service?.title}</div>
-                            <div className="text-[11px] text-slate-400">{formatIstDateTime(b.startTs)}</div>
+                            <div className="font-bold text-[#17243A] dark:text-[#F8F6F1]">{b.service?.title}</div>
+                            <div className="text-[11px] text-[#64748B] dark:text-[#82978A] tabular-nums">{formatIstDateTime(b.startTs)}</div>
                           </td>
                           <td className="p-4">
-                            <div>{b.customer?.name}</div>
-                            <div className="text-[11px] text-slate-400">{b.customer?.email}</div>
+                            <div className="text-[#17243A] dark:text-[#F8F6F1]">{b.customer?.name}</div>
+                            <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">{b.customer?.email}</div>
                           </td>
                           <td className="p-4">{b.provider?.businessName}</td>
-                          <td className="p-4 font-bold">₹{b.totalAmount}</td>
+                          <td className="p-4 font-bold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">₹{b.totalAmount}</td>
                           <td className="p-4">
                             <Badge
                               variant={
@@ -1224,11 +1224,11 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 3: SYSTEM AUDIT TRAIL */}
+        {/* TAB 5: SYSTEM AUDIT TRAIL */}
         {activeTab === 'logs' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-slate-500 font-semibold">
+              <span className="text-xs text-[#64748B] dark:text-[#82978A] font-semibold">
                 Immutable Administrator Actions Log
               </span>
               <Button variant="ghost" size="sm" onClick={fetchAuditLogs}>
@@ -1237,30 +1237,30 @@ export default function AdminDashboardPage() {
             </div>
 
             {logsLoading ? (
-              <div className="py-20 text-center text-xs text-slate-400">Loading audit trail...</div>
+              <div className="py-20 text-center text-xs text-[#64748B]">Loading audit trail...</div>
             ) : auditLogs.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center text-xs text-slate-400">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl p-12 text-center text-xs text-[#64748B]">
                 No audit entries recorded yet. Actions taken on flags and verification will appear here.
               </div>
             ) : (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden">
-                <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <div className="bg-white dark:bg-[#141F30] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-3xl overflow-hidden shadow-elevation-1">
+                <div className="divide-y divide-[#E6E8EB] dark:divide-[#1E2B40]">
                   {auditLogs.map((log) => (
-                    <div key={log.id} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/30 text-xs">
+                    <div key={log.id} className="p-4 hover:bg-[#F8F6F1]/60 dark:hover:bg-[#0E1624]/40 text-xs">
                       <div className="flex items-center justify-between gap-3 mb-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold bg-brand-50 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400 px-2 py-0.5 rounded-md">
+                          <span className="font-mono font-bold bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] px-2 py-0.5 rounded-md">
                             {log.action}
                           </span>
-                          <span className="font-bold text-slate-900 dark:text-white">
+                          <span className="font-bold text-[#17243A] dark:text-[#F8F6F1]">
                             by {log.adminName}
                           </span>
                         </div>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-[#64748B] dark:text-[#82978A] tabular-nums">
                           {formatIstDateTime(log.createdAt)}
                         </span>
                       </div>
-                      <p className="text-slate-500 font-mono text-[11px] mt-1 break-words">
+                      <p className="text-[#64748B] dark:text-[#82978A] font-mono text-[11px] mt-1 break-words">
                         Entity: {log.entityType} ({log.entityId}) &bull; Details:{' '}
                         {JSON.stringify(log.details)}
                       </p>
@@ -1272,79 +1272,79 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 5: REAL DATABASE ANALYTICS */}
+        {/* TAB 6: REAL DATABASE ANALYTICS */}
         {activeTab === 'analytics' && (
           <div className="space-y-6">
             {analyticsLoading ? (
-              <div className="py-16 text-center text-xs text-slate-400">Loading platform analytics...</div>
+              <div className="py-16 text-center text-xs text-[#64748B]">Loading platform analytics...</div>
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Total Booking Value</span>
-                      <DollarSign className="w-4 h-4 text-brand-600" />
+                      <DollarSign className="w-4 h-4 text-[#E9A23B]" />
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#E9A23B] tabular-nums">
                       ₹{(stats?.totalBookingValue || 0).toLocaleString('en-IN')}
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">Confirmed, active &amp; completed bookings</p>
+                    <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#82978A]">Confirmed, active &amp; completed bookings</p>
                   </Card>
 
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Collected Payments</span>
-                      <FileText className="w-4 h-4 text-emerald-600" />
+                      <FileText className="w-4 h-4 text-[#25845A]" />
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
                       ₹{(stats?.collectedPaymentRevenue || 0).toLocaleString('en-IN')}
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">Completed payment records only</p>
+                    <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#82978A]">Completed payment records only</p>
                   </Card>
 
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Hold-to-Booking Rate</span>
-                      <Percent className="w-4 h-4 text-emerald-600" />
+                      <Percent className="w-4 h-4 text-[#25845A]" />
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
                       {analyticsData?.conversion?.holdToBookingConversionRate ?? 0}%
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">Based on real booking records</p>
+                    <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#82978A]">Based on real booking records</p>
                   </Card>
 
-                  <Card className="p-5 border-slate-200 dark:border-slate-800" glass>
-                    <div className="flex items-center justify-between text-slate-500 mb-2">
+                  <Card className="p-5 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                    <div className="flex items-center justify-between text-[#64748B] dark:text-[#82978A] mb-2">
                       <span className="text-xs font-bold uppercase tracking-wider">Moderation SLA</span>
-                      <Activity className="w-4 h-4 text-purple-600" />
+                      <Activity className="w-4 h-4 text-[#233B5D] dark:text-[#E9A23B]" />
                     </div>
-                    <div className="text-2xl font-heading font-extrabold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-heading font-extrabold text-[#17243A] dark:text-[#F8F6F1] tabular-nums">
                       {analyticsData?.moderationSLA?.averageResolutionHours ?? 0}h
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">Average flag resolution time</p>
+                    <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#82978A]">Average flag resolution time</p>
                   </Card>
                 </div>
 
-                <Card className="p-6 border-slate-200 dark:border-slate-800" glass>
-                  <h3 className="font-heading font-bold text-sm text-slate-900 dark:text-white mb-4">
+                <Card className="p-6 bg-white dark:bg-[#141F30] border-[#E6E8EB] dark:border-[#1E2B40]">
+                  <h3 className="font-heading font-bold text-sm text-[#17243A] dark:text-[#F8F6F1] mb-4">
                     Real Locality Demand Breakdown
                   </h3>
                   {analyticsData?.localityDemand?.length ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       {analyticsData.localityDemand.map((item: any) => (
-                        <div key={item.locality} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
-                          <div className="font-bold text-slate-900 dark:text-white text-xs">{item.locality}</div>
-                          <div className="text-lg font-heading font-extrabold text-slate-900 dark:text-white mt-1">
+                        <div key={item.locality} className="p-4 rounded-2xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40]">
+                          <div className="font-bold text-[#17243A] dark:text-[#F8F6F1] text-xs">{item.locality}</div>
+                          <div className="text-lg font-heading font-extrabold text-[#17243A] dark:text-[#E9A23B] mt-1 tabular-nums">
                             ₹{(item.revenue || 0).toLocaleString('en-IN')}
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-1">
+                          <div className="text-[11px] text-[#64748B] dark:text-[#82978A] mt-1 tabular-nums">
                             {item.bookingCount} bookings ({item.percentageShare}%)
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-400">No locality demand data recorded yet.</p>
+                    <p className="text-xs text-[#64748B]">No locality demand data recorded yet.</p>
                   )}
                 </Card>
               </>
@@ -1360,32 +1360,32 @@ export default function AdminDashboardPage() {
         title={selectedProviderDetail?.businessName || 'Provider Details'}
       >
         {selectedProviderDetail && (
-          <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+          <div className="space-y-3 text-xs text-[#475569] dark:text-[#CBD5E1]">
             <div>
-              <strong>Owner:</strong> {selectedProviderDetail.user?.name} ({selectedProviderDetail.user?.email})
+              <strong className="text-[#17243A] dark:text-[#F8F6F1]">Owner:</strong> {selectedProviderDetail.user?.name} ({selectedProviderDetail.user?.email})
             </div>
             <div>
-              <strong>Phone:</strong> {selectedProviderDetail.user?.phone || 'Not provided'}
+              <strong className="text-[#17243A] dark:text-[#F8F6F1]">Phone:</strong> {selectedProviderDetail.user?.phone || 'Not provided'}
             </div>
             <div>
-              <strong>Address:</strong> {selectedProviderDetail.address}, {selectedProviderDetail.city} {selectedProviderDetail.postalCode}
+              <strong className="text-[#17243A] dark:text-[#F8F6F1]">Address:</strong> {selectedProviderDetail.address}, {selectedProviderDetail.city} {selectedProviderDetail.postalCode}
             </div>
             <div>
-              <strong>Bio:</strong> {selectedProviderDetail.bio}
+              <strong className="text-[#17243A] dark:text-[#F8F6F1]">Bio:</strong> {selectedProviderDetail.bio}
             </div>
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-              <strong className="block mb-1.5">Services ({selectedProviderDetail.services?.length || 0}):</strong>
+            <div className="pt-2 border-t border-[#E6E8EB] dark:border-[#1E2B40]">
+              <strong className="block mb-1.5 text-[#17243A] dark:text-[#F8F6F1]">Services ({selectedProviderDetail.services?.length || 0}):</strong>
               {selectedProviderDetail.services?.length ? (
                 <ul className="space-y-1">
                   {selectedProviderDetail.services.map((s: any) => (
                     <li key={s.id} className="flex justify-between">
                       <span>{s.title} ({s.durationMinutes} mins)</span>
-                      <span className="font-bold">₹{s.price}</span>
+                      <span className="font-bold text-[#17243A] dark:text-[#E9A23B] tabular-nums">₹{s.price}</span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <span className="text-slate-400">No services listed yet.</span>
+                <span className="text-[#64748B]">No services listed yet.</span>
               )}
             </div>
           </div>
@@ -1403,15 +1403,15 @@ export default function AdminDashboardPage() {
       >
         {rejectTargetProvider && (
           <div className="space-y-4 text-xs">
-            <p className="text-slate-600 dark:text-slate-400">
-              Revoking verification for <strong>{rejectTargetProvider.businessName}</strong> hides them from public search without deleting their account or bookings.
+            <p className="text-[#64748B] dark:text-[#82978A]">
+              Revoking verification for <strong className="text-[#17243A] dark:text-[#F8F6F1]">{rejectTargetProvider.businessName}</strong> hides them from public search without deleting their account or bookings.
             </p>
             <textarea
               value={rejectionReason}
               onChange={(e) => setRejectionReason(e.target.value)}
               placeholder="Reason for rejection or revocation (recorded in Audit Log)..."
               rows={3}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs"
+              className="w-full rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] bg-[#F8F6F1] dark:bg-[#0E1624] p-3 text-xs text-[#17243A] dark:text-[#F8F6F1]"
             />
             <div className="flex justify-end gap-2">
               <Button variant="ghost" size="sm" onClick={() => setRejectTargetProvider(null)}>
@@ -1438,29 +1438,29 @@ export default function AdminDashboardPage() {
       >
         {selectedCustomerDetail && (
           <div className="space-y-3 text-xs">
-            <div className="text-slate-500">
+            <div className="text-[#64748B] dark:text-[#82978A]">
               {selectedCustomerDetail.email} &bull; Total bookings: {selectedCustomerDetail.bookingsCount}
             </div>
             {selectedCustomerDetail.recentBookings?.length ? (
               <div className="space-y-2">
                 {selectedCustomerDetail.recentBookings.map((b: any) => (
-                  <div key={b.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex justify-between">
+                  <div key={b.id} className="p-3 rounded-xl bg-[#F8F6F1] dark:bg-[#0E1624] border border-[#E6E8EB] dark:border-[#1E2B40] flex justify-between">
                     <div>
-                      <div className="font-mono font-bold text-brand-600">{b.bookingNumber}</div>
-                      <div className="font-semibold">{b.serviceTitle}</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="font-mono font-bold text-[#9A5E08] dark:text-[#E9A23B]">{b.bookingNumber}</div>
+                      <div className="font-semibold text-[#17243A] dark:text-[#F8F6F1]">{b.serviceTitle}</div>
+                      <div className="text-[11px] text-[#64748B] dark:text-[#82978A]">
                         {b.providerName} &bull; {formatIstDateTime(b.startTs)}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-bold">₹{b.totalAmount}</div>
+                    <div className="text-right tabular-nums">
+                      <div className="font-bold text-[#17243A] dark:text-[#F8F6F1]">₹{b.totalAmount}</div>
                       <Badge variant="default" size="sm">{b.status}</Badge>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-slate-400">No bookings recorded for this customer.</p>
+              <p className="text-[#64748B]">No bookings recorded for this customer.</p>
             )}
           </div>
         )}
@@ -1473,16 +1473,16 @@ export default function AdminDashboardPage() {
         title={`Booking #${selectedBookingDetail?.bookingNumber || ''}`}
       >
         {selectedBookingDetail && (
-          <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
-            <div><strong>Status:</strong> {selectedBookingDetail.status}</div>
-            <div><strong>Service:</strong> {selectedBookingDetail.service?.title} (₹{selectedBookingDetail.totalAmount})</div>
-            <div><strong>Scheduled (IST):</strong> {formatIstDateTime(selectedBookingDetail.startTs)}</div>
-            <div><strong>Customer:</strong> {selectedBookingDetail.customer?.name} ({selectedBookingDetail.customer?.email})</div>
-            <div><strong>Provider:</strong> {selectedBookingDetail.provider?.businessName}</div>
-            <div><strong>Address:</strong> {selectedBookingDetail.customerAddress}</div>
-            {selectedBookingDetail.notes && <div><strong>Notes:</strong> {selectedBookingDetail.notes}</div>}
+          <div className="space-y-2.5 text-xs text-[#475569] dark:text-[#CBD5E1]">
+            <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Status:</strong> {selectedBookingDetail.status}</div>
+            <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Service:</strong> {selectedBookingDetail.service?.title} (₹{selectedBookingDetail.totalAmount})</div>
+            <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Scheduled (IST):</strong> {formatIstDateTime(selectedBookingDetail.startTs)}</div>
+            <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Customer:</strong> {selectedBookingDetail.customer?.name} ({selectedBookingDetail.customer?.email})</div>
+            <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Provider:</strong> {selectedBookingDetail.provider?.businessName}</div>
+            <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Address:</strong> {selectedBookingDetail.customerAddress}</div>
+            {selectedBookingDetail.notes && <div><strong className="text-[#17243A] dark:text-[#F8F6F1]">Notes:</strong> {selectedBookingDetail.notes}</div>}
             {(selectedBookingDetail.status === 'cancelled' || selectedBookingDetail.cancellationReason) && (
-              <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 space-y-0.5">
+              <div className="p-2.5 rounded-xl bg-[#C94C4C]/10 border border-[#C94C4C]/30 text-[#C94C4C] space-y-0.5">
                 {formatCancellationActorLabel(selectedBookingDetail.cancelledByRole) && (
                   <div>
                     <strong>Actor:</strong> {formatCancellationActorLabel(selectedBookingDetail.cancelledByRole)}
@@ -1499,7 +1499,7 @@ export default function AdminDashboardPage() {
               </div>
             )}
             <div>
-              <strong>Payment:</strong>{' '}
+              <strong className="text-[#17243A] dark:text-[#F8F6F1]">Payment:</strong>{' '}
               {selectedBookingDetail.payment
                 ? `${selectedBookingDetail.payment.status} (₹${selectedBookingDetail.payment.amount})`
                 : 'No payment record'}

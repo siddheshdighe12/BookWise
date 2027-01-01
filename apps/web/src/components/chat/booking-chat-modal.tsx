@@ -206,55 +206,55 @@ export function BookingChatModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0E1624]/70 backdrop-blur-xs">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col h-[600px] max-h-[85vh] sm:max-h-[90vh] overflow-hidden pb-safe"
+        className="w-full max-w-lg bg-white dark:bg-[#141F30] rounded-2xl sm:rounded-3xl shadow-elevation-2 border border-[#E6E8EB] dark:border-[#1E2B40] flex flex-col h-[600px] max-h-[85vh] sm:max-h-[90vh] overflow-hidden pb-safe"
       >
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+        <div className="p-4 border-b border-[#E6E8EB] dark:border-[#1E2B40] flex items-center justify-between bg-[#F8F6F1]/70 dark:bg-[#0E1624]/70">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-brand-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-              {counterpartyName.charAt(0)}
+            <div className="w-10 h-10 rounded-2xl bg-[#17243A] dark:bg-[#E9A23B] text-[#F8F6F1] dark:text-[#17243A] flex items-center justify-center font-bold text-sm">
+              {counterpartyName.charAt(0).toUpperCase()}
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+                <h3 className="font-bold text-sm text-[#17243A] dark:text-[#F8F6F1]">
                   {counterpartyName}
                 </h3>
-                <ShieldCheck className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#25845A]" />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+              <p className="text-xs text-[#64748B] dark:text-[#82978A] truncate max-w-[240px]">
                 {serviceTitle} • #{bookingNumber}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors touch-manipulation"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl text-[#64748B] hover:text-[#17243A] dark:text-[#82978A] dark:hover:text-[#F8F6F1] hover:bg-[#17243A]/5 dark:hover:bg-white/10 transition-colors touch-manipulation"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Message Thread */}
-        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/30 dark:bg-slate-950/30">
+        <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#F8F6F1]/50 dark:bg-[#0E1624]/40">
           {isLoading ? (
-            <div className="flex items-center justify-center h-full text-xs text-slate-400 gap-2">
-              <Clock className="w-4 h-4 animate-spin text-brand-600" />
+            <div className="flex items-center justify-center h-full text-xs text-[#64748B] gap-2">
+              <Clock className="w-4 h-4 animate-spin text-[#17243A] dark:text-[#E9A23B]" />
               Loading conversation...
             </div>
           ) : messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-6">
-              <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-[#17243A]/5 dark:bg-white/10 text-[#17243A] dark:text-[#E9A23B] flex items-center justify-center mb-3">
                 <MessageSquare className="w-6 h-6" />
               </div>
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
+              <p className="text-sm font-bold text-[#17243A] dark:text-[#F8F6F1]">
                 Direct Appointment Chat
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mt-1">
+              <p className="text-xs text-[#64748B] dark:text-[#82978A] max-w-xs mt-1">
                 Coordinate gate entry, location landmarks, or timing updates directly with {counterpartyName}.
               </p>
             </div>
@@ -269,21 +269,21 @@ export function BookingChatModal({
                   <div
                     className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-xs ${
                       isMine
-                        ? 'bg-brand-600 text-white rounded-br-xs'
-                        : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700/60 rounded-bl-xs'
+                        ? 'bg-[#17243A] text-[#F8F6F1] rounded-br-xs'
+                        : 'bg-white dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] border border-[#E6E8EB] dark:border-[#1E2B40] rounded-bl-xs'
                     }`}
                   >
                     <p className="break-words">{m.content}</p>
                     <div
-                      className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
-                        isMine ? 'text-brand-200' : 'text-slate-400'
+                      className={`flex items-center justify-end gap-1 mt-1 text-[10px] tabular-nums ${
+                        isMine ? 'text-[#F8F6F1]/70' : 'text-[#64748B] dark:text-[#82978A]'
                       }`}
                     >
                       <span>{formatMessageTime(m.createdAt)}</span>
                       {isMine && (
                         <span>
                           {m.isRead ? (
-                            <CheckCheck className="w-3.5 h-3.5 text-sky-200 inline" />
+                            <CheckCheck className="w-3.5 h-3.5 text-[#E9A23B] inline" />
                           ) : (
                             <Check className="w-3.5 h-3.5 inline" />
                           )}
@@ -297,15 +297,15 @@ export function BookingChatModal({
           )}
 
           {isCounterpartyTyping && (
-            <div className="flex items-center gap-1.5 text-xs text-slate-400 italic px-2">
+            <div className="flex items-center gap-1.5 text-xs text-[#64748B] italic px-2">
               <div className="flex gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#82978A] animate-bounce" />
                 <span
-                  className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce"
+                  className="w-1.5 h-1.5 rounded-full bg-[#82978A] animate-bounce"
                   style={{ animationDelay: '0.2s' }}
                 />
                 <span
-                  className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce"
+                  className="w-1.5 h-1.5 rounded-full bg-[#82978A] animate-bounce"
                   style={{ animationDelay: '0.4s' }}
                 />
               </div>
@@ -317,33 +317,33 @@ export function BookingChatModal({
         </div>
 
         {/* Quick Reply Chips */}
-        <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="px-3 py-2 border-t border-[#E6E8EB] dark:border-[#1E2B40] bg-white dark:bg-[#141F30] flex gap-1.5 overflow-x-auto no-scrollbar">
           {QUICK_REPLIES.map((reply, i) => (
             <button
               key={i}
               onClick={() => handleSendMessage(reply)}
-              className="shrink-0 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-950/60 dark:hover:text-brand-400 px-2.5 py-1.5 rounded-xl transition-colors border border-slate-200/50 dark:border-slate-700/50 flex items-center gap-1 touch-manipulation min-h-[36px]"
+              className="shrink-0 text-[11px] font-medium text-[#17243A] dark:text-[#F8F6F1] bg-[#F8F6F1] dark:bg-[#0E1624] hover:border-[#17243A] dark:hover:border-[#E9A23B] px-2.5 py-1.5 rounded-xl transition-colors border border-[#E6E8EB] dark:border-[#1E2B40] flex items-center gap-1 touch-manipulation min-h-[36px]"
             >
-              <Sparkles className="w-3 h-3 text-brand-500" />
+              <Sparkles className="w-3 h-3 text-[#E9A23B]" />
               <span>{reply}</span>
             </button>
           ))}
         </div>
 
         {/* Input Box */}
-        <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2">
+        <div className="p-3 border-t border-[#E6E8EB] dark:border-[#1E2B40] bg-white dark:bg-[#141F30] flex items-center gap-2">
           <input
             type="text"
             value={inputContent}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             placeholder={`Message ${counterpartyName}...`}
-            className="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-base sm:text-sm px-4 py-2.5 rounded-xl border border-transparent focus:border-brand-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none transition-all placeholder:text-slate-400 min-h-[44px] touch-manipulation"
+            className="flex-1 bg-[#F8F6F1] dark:bg-[#0E1624] text-[#17243A] dark:text-[#F8F6F1] text-base sm:text-sm px-4 py-2.5 rounded-xl border border-[#E6E8EB] dark:border-[#1E2B40] focus:border-[#17243A] dark:focus:border-[#E9A23B] focus:outline-none transition-all placeholder:text-[#94A3B8] min-h-[44px] touch-manipulation"
           />
           <button
             onClick={() => handleSendMessage()}
             disabled={!inputContent.trim() || isSending}
-            className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white font-semibold transition-all shadow-md shadow-brand-500/20 flex items-center justify-center touch-manipulation"
+            className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-[#E9A23B] hover:bg-[#D68E28] disabled:opacity-50 text-[#17243A] font-semibold transition-all shadow-sm flex items-center justify-center touch-manipulation"
           >
             <Send className="w-4 h-4" />
           </button>
